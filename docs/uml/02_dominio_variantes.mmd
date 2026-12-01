@@ -1,0 +1,82 @@
+classDiagram
+direction TB
+%% CAPA 1: variantes y patrones creacionales (diseño pendiente).
+class IGameRules~TCell_TMove_TState~ {
+  <<interface>>
+  +isValid(board,move,state) bool
+  +apply(board,move,state) TState
+  +resolve(board,state) RuleResolution
+  +evaluateEnd(board,state) GameStatus
+}
+class LinesRules
+class FitRules
+class SortRules
+class MergeRules
+class LinesState {
+  +score : int
+  +combo : int
+}
+class FitState {
+  +levelId : String
+  +moveCount : int
+}
+class SortState {
+  +levelId : String
+  +goalsReached : int
+}
+class MergeState {
+  +score : int
+  +targetValue : int
+}
+class PlacePieceMove {
+  +pieceId : String
+  +target : HexCoord
+}
+class FitMove {
+  +action : String
+  +pieceId : String
+  +target : HexCoord
+}
+class PlaceStackMove {
+  +stackId : String
+  +target : HexCoord
+}
+class SlideMove {
+  +direction : HexDirection
+}
+class IGameFactory~TCell_TMove_TState_TPiece~ {
+  <<interface>>
+  +createBoard(level) HexBoard
+  +createRules(source) IGameRules
+  +createInitialState(level) TState
+}
+class LinesFactory
+class FitFactory
+class SortFactory
+class MergeFactory
+class ILevelBuilder~TPiece~ {
+  <<interface>>
+  +setShape(shape) void
+  +setPieces(pieces) void
+  +setGoals(goals) void
+  +build() LevelDefinition
+}
+class LevelBuilder~TPiece~ {
+  +build() LevelDefinition
+}
+class LevelDefinition~TPiece~ {
+  +gameId : String
+  +levelId : String
+  +goals : List
+  +pieces : List
+}
+IGameRules <|.. LinesRules
+IGameRules <|.. FitRules
+IGameRules <|.. SortRules
+IGameRules <|.. MergeRules
+IGameFactory <|.. LinesFactory
+IGameFactory <|.. FitFactory
+IGameFactory <|.. SortFactory
+IGameFactory <|.. MergeFactory
+ILevelBuilder <|.. LevelBuilder
+LevelBuilder ..> LevelDefinition : Builder

@@ -1,0 +1,63 @@
+classDiagram
+direction TB
+%% CAPA 1 - DOMINIO. Diseño objetivo; solo geometría y tablero implementados.
+class HexCoord {
+  +q : int
+  +r : int
+  +s : int
+}
+class HexGeometry {
+  +neighbors(coord) List
+  +distance(a,b) int
+  +rotate(coord,steps) HexCoord
+}
+class BoardShape {
+  +contains(coord) bool
+  +getCoordinates() List
+}
+class Cell~TCell~ {
+  -position : HexCoord
+  -content : TCell
+  +isEmpty() bool
+}
+class HexBoard~TCell~ {
+  -cells : Map
+  -shape : BoardShape
+  +getCell(coord) Cell
+  +setContent(coord,value) void
+  +getNeighbors(coord) List
+}
+class GameSession~TState~ {
+  -state : TState
+  -status : GameStatus
+}
+class GameEngine~TCell_TMove_TState~ {
+  -board : HexBoard
+  -rules : IGameRules
+  -session : GameSession
+  +processMove(move: TMove) MoveResult
+}
+class IGameRules~TCell_TMove_TState~ {
+  <<interface>>
+  +isValid(board,move,state) bool
+  +apply(board,move,state) TState
+  +resolve(board,state) RuleResolution
+  +evaluateEnd(board,state) GameStatus
+}
+class IScoringPolicy~TState~ {
+  <<interface>>
+  +applyScore(state,events) TState
+}
+class IGameEventPublisher {
+  <<interface>>
+  +publish(event) void
+}
+HexBoard "1" *-- "1..*" Cell : contiene
+Cell --> HexCoord
+HexBoard --> BoardShape
+HexBoard ..> HexGeometry
+GameEngine --> HexBoard
+GameEngine --> GameSession
+GameEngine --> IGameRules : Strategy
+GameEngine --> IScoringPolicy : Strategy
+GameEngine --> IGameEventPublisher : eventos

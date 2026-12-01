@@ -1,0 +1,59 @@
+classDiagram
+direction TB
+%% CAPA 3 - ADAPTADORES / CAPA 4 - INFRAESTRUCTURA
+class GameViewModel {
+  +start(request) void
+  +submit(move) void
+  +undo() void
+}
+class GameInputMapper {
+  <<interface>>
+  +toMove(action) Move
+}
+class ProgressLocalAdapter {
+  +save(progress) void
+  +find(gameId) PlayerProgress
+}
+class LevelApiAdapter {
+  +get(gameId,levelId) LevelDefinition
+}
+class LeaderboardApiAdapter {
+  +get(gameId,levelId) List
+}
+class GameEventBus {
+  +publish(event) void
+  +subscribe(listener) void
+}
+class TracingUseCaseDecorator {
+  +execute(request) Result
+}
+class IProgressRepository {
+  <<application-port>>
+}
+class ILevelRepository {
+  <<application-port>>
+}
+class ILeaderboardGateway {
+  <<application-port>>
+}
+class IGameEventPublisher {
+  <<domain-port>>
+}
+class LocalStorageDriver {
+  <<infrastructure>>
+}
+class HttpClientDriver {
+  <<infrastructure>>
+}
+class FlutterUi {
+  <<infrastructure>>
+}
+GameViewModel --> GameInputMapper
+IProgressRepository <|.. ProgressLocalAdapter
+ILevelRepository <|.. LevelApiAdapter
+ILeaderboardGateway <|.. LeaderboardApiAdapter
+IGameEventPublisher <|.. GameEventBus
+ProgressLocalAdapter --> LocalStorageDriver
+LevelApiAdapter --> HttpClientDriver
+LeaderboardApiAdapter --> HttpClientDriver
+FlutterUi ..> GameViewModel

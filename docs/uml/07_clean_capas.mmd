@@ -1,0 +1,11 @@
+flowchart TB
+  INF["4. INFRAESTRUCTURA: Flutter, HTTP, almacenamiento local"]
+  AD["3. ADAPTADORES: ViewModels, mappers y adaptadores"]
+  APP["2. APLICACION: casos de uso + puertos de salida"]
+  DOM["1. DOMINIO: geometría, HexBoard, reglas, motor"]
+  INF --> AD
+  AD --> APP
+  APP --> DOM
+  PORT["Puertos definidos en Aplicación"]
+  APP --> PORT
+  AD -. "implementa" .-> PORT

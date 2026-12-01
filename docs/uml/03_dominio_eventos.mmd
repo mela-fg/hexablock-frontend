@@ -1,0 +1,47 @@
+classDiagram
+direction TB
+%% CAPA 1: eventos e historial. Diseño futuro.
+class IGameEventPublisher {
+  <<interface>>
+  +publish(event: GameEvent) void
+}
+class GameEvent {
+  +type : String
+  +details : Map
+}
+class GameEngine~TCell_TMove_TState~ {
+  +processMove(move: TMove) MoveResult
+  +snapshot() GameSnapshot
+  +restore(snapshot) void
+}
+class IGameCommand {
+  <<interface>>
+  +execute() MoveResult
+  +undo() void
+  +redo() MoveResult
+}
+class MoveCommand~TCell_TMove_TState~ {
+  -before : GameSnapshot
+  -after : GameSnapshot
+}
+class CommandHistory {
+  -undoStack : List
+  -redoStack : List
+  +execute(command) MoveResult
+  +undo() void
+  +redo() MoveResult
+}
+class IUndoPolicy {
+  <<interface>>
+  +canUndo(depth) bool
+}
+class UnlimitedUndoPolicy
+class SingleStepUndoPolicy
+IGameEventPublisher ..> GameEvent
+GameEngine --> IGameEventPublisher
+IGameCommand <|.. MoveCommand
+MoveCommand --> GameEngine
+CommandHistory --> IGameCommand
+CommandHistory --> IUndoPolicy
+IUndoPolicy <|.. UnlimitedUndoPolicy
+IUndoPolicy <|.. SingleStepUndoPolicy

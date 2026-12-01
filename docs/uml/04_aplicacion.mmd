@@ -1,0 +1,56 @@
+classDiagram
+direction TB
+%% CAPA 2 - APLICACION. Objetivo para siguiente etapa.
+class StartGameUseCase {
+  -factory : IGameFactory
+  -levels : ILevelRepository
+  +execute(request) GameEngine
+}
+class ApplyMoveUseCase {
+  -engine : GameEngine
+  +execute(move) MoveResult
+}
+class UndoMoveUseCase {
+  -history : CommandHistory
+  +execute() MoveResult
+}
+class SaveProgressUseCase {
+  -repository : IProgressRepository
+  +execute(progress) void
+}
+class SyncProgressUseCase {
+  -gateway : IProgressSyncGateway
+  +execute(progress) SyncResult
+}
+class GetLeaderboardUseCase {
+  -gateway : ILeaderboardGateway
+  +execute(gameId,levelId) List
+}
+class GetLevelUseCase {
+  -levels : ILevelRepository
+  +execute(gameId,levelId) LevelDefinition
+}
+class IProgressRepository {
+  <<interface>>
+  +save(progress) void
+  +find(gameId) PlayerProgress
+}
+class IProgressSyncGateway {
+  <<interface>>
+  +upsert(progress) SyncResult
+}
+class ILeaderboardGateway {
+  <<interface>>
+  +get(gameId,levelId) List
+}
+class ILevelRepository {
+  <<interface>>
+  +get(gameId,levelId) LevelDefinition
+}
+StartGameUseCase --> ILevelRepository
+ApplyMoveUseCase --> GameEngine
+UndoMoveUseCase --> CommandHistory
+SaveProgressUseCase --> IProgressRepository
+SyncProgressUseCase --> IProgressSyncGateway
+GetLeaderboardUseCase --> ILeaderboardGateway
+GetLevelUseCase --> ILevelRepository
