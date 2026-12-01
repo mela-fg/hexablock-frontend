@@ -13,7 +13,7 @@ HexaBlock Suite es una **app móvil Flutter/Dart** de cuatro rompecabezas hexago
 - Menú inicial con **Hexa Lines / Hexa Fit / Hexa Sort / Hexa Merge**; **todavía no son pantallas jugables**.
 - Dominio inicial: `HexCoord`, `HexGeometry`, `HexDirection`, `HexAxis`, `BoardShape`, `Cell<TCell>` y `HexBoard<TCell>`.
 - Bug de las excepciones: se reemplazaron usos incorrectos de `RangeError.value(...)` por `ArgumentError.value(...)`; pruebas asociadas ajustadas.
-- **11/11 pruebas** del starter en GitHub y en local; posteriormente **19/19 pruebas en el equipo local** tras añadir `GameStatus`, `GameSession<TState>` y ocho pruebas nuevas. Las nuevas clases/tests se incorporan en la PR de este informe y requieren validar GitHub Actions antes de considerarlas integradas en `main`.
+- **11/11 pruebas** del starter en GitHub y en local; posteriormente **19/19 pruebas en el equipo local** tras añadir `GameStatus`, `GameSession<TState>` y ocho pruebas nuevas. Las nuevas clases y pruebas se integraron en `main` mediante la PR #2, con GitHub Actions aprobada.
 - GitHub: frontend sincronizado tras PR #1 (fusión a `main`); documentación Mermaid bajo `docs/uml`. Backend inicial con `GET /health`, prueba HTTP y CI **verde** después de corregir cache sin lockfile y autorización de `esbuild`.
 - `IGameRules<TCell,TMove,TState>` fue **propuesto** en conversación para Strategy; **no se ha confirmado su implementación local ni pruebas**. `GameEngine` y las cuatro reglas **aún no están implementados**.
 
@@ -104,10 +104,10 @@ La lista anterior refleja observaciones del compañero; **las referencias a secc
 Si no hay cuatro personas disponibles, priorizar **motor + un juego totalmente jugable + API mínima + evidencia**, y ampliar variantes de manera incremental según la rúbrica.
 
 ## 9. Estado real de repositorios y sincronización
-- **Frontend `main`:** fusionada PR #1, contiene 11 tests iniciales y los UML existentes. Esta actualización propone subir **GameStatus + GameSession + 8 tests y este informe** mediante PR adicional. Antes de fusionar, revisar GitHub Actions.
+- **Frontend `main`:** fusionadas PR #1 y PR #2; contiene el starter, los UML, **GameStatus, GameSession y sus 8 pruebas nuevas**, además de este informe. GitHub Actions de PR #2 pasó correctamente.
 - **Local Windows:** `C:\desarrollo\frontend`. Se observaron 19 tests aprobados (`+19 All tests passed`). El código nuevo se preparó a partir del material exacto trabajado en conversación; **no se puede certificar que incluya otros cambios locales no compartidos**.
 - **Backend `main`:** Express starter y `GET /health`, CI verde tras dos arreglos de configuración. **No** contiene todavía persistencia, auth, ranking ni niveles funcionales.
-- **Siguiente sincronización local:** después de fusionar PR nueva, ejecutar desde frontend `git status` y `git pull --ff-only origin main` en rama `main` y árbol limpio; **no sobrescribir los archivos sin revisar**.
+- **Siguiente sincronización local:** con la PR #2 ya fusionada, ejecutar desde frontend `git status` y `git pull --ff-only origin main` en rama `main` y árbol limpio; **no sobrescribir los archivos sin revisar**.
 
 ## 10. Definición de terminado (Definition of Done)
 Para declarar una historia terminada: comportamiento observable, tests con nombre exigido, `flutter analyze` / `pnpm typecheck` limpio, CI verde, vínculo a RF, UML actualizado si cambia contrato, README/uso de IA ajustados si corresponde, evidencia demostrable y PR revisada. **No contar como implementado lo dibujado únicamente en UML.**
