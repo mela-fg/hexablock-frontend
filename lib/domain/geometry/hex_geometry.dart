@@ -3,7 +3,7 @@ import 'hex_axis.dart';
 import 'hex_coord.dart';
 import 'hex_direction.dart';
 
-/// Reusable geometry: no game-variant rules and no Flutter imports.
+/// Reusable geometry: contains no game-variant rules or Flutter imports.
 abstract final class HexGeometry {
   static const Map<HexDirection, HexCoord> _offsets = {
     HexDirection.e: HexCoord(1, 0),
@@ -24,7 +24,7 @@ abstract final class HexGeometry {
   static int distance(HexCoord a, HexCoord b) =>
       ((a.q - b.q).abs() + (a.r - b.r).abs() + (a.s - b.s).abs()) ~/ 2;
 
-  /// Clockwise rotations of 60 degrees around origin.
+  /// Clockwise steps of 60 degrees around (0,0).
   static HexCoord rotate(HexCoord coord, int clockwiseSteps) {
     var result = coord;
     final turns = clockwiseSteps % 6;
