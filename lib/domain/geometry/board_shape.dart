@@ -1,6 +1,6 @@
 import 'hex_coord.dart';
 
-/// Positions belonging to the board, independently of the cell contents.
+/// Which positions exist on a board; independent of its cell contents.
 final class BoardShape {
   BoardShape(Iterable<HexCoord> coordinates)
       : coordinates = Set<HexCoord>.unmodifiable(coordinates);

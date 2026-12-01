@@ -22,10 +22,7 @@ void main() {
 
     test('off_board_writes_fail', () {
       final board = HexBoard<int>.empty(BoardShape.hexagon(2));
-      expect(
-        () => board.setContent(const HexCoord(8, 8), 4),
-        throwsArgumentError,
-      );
+      expect(() => board.setContent(const HexCoord(8, 8), 4), throwsArgumentError);
     });
 
     test('center_has_six_neighbors_and_corner_has_three', () {

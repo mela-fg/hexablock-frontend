@@ -4,7 +4,7 @@ import '../geometry/hex_coord.dart';
 import '../geometry/hex_geometry.dart';
 import 'cell.dart';
 
-/// Same board implementation stores colors, stacks, IDs or numbers.
+/// The same board implementation can hold colors, stacks, IDs or numbers.
 final class HexBoard<TCell> {
   HexBoard._(this.shape, this._cells);
 

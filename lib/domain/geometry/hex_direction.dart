@@ -1,3 +1,3 @@
 /// Six neighbours of a pointy-top axial hex grid.
-/// Clockwise: E, SE, SW, W, NW, NE.
+/// The enum order is clockwise: E, SE, SW, W, NW, NE.
 enum HexDirection { e, se, sw, w, nw, ne }
