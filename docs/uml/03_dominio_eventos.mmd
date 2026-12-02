@@ -1,47 +1,118 @@
 classDiagram
 direction TB
-%% CAPA 1: eventos e historial. Diseño futuro.
+
+%% Layer 1 - Domain Events (Observer), Atomic Snapshots (Prototype) & Move History (Command)
+
+class GameEventType {
+  <<enumeration>>
+  lineCleared
+  stackMerged
+  tileMerged
+  levelCompleted
+  gameOver
+  moveRejected
+}
+
+class GameEvent {
+  +type : GameEventType
+  +timestamp : DateTime
+  +details : Map~String, Object~
+}
+
+class IGameEventListener {
+  <<interface>>
+  +onEvent(event: GameEvent) void
+}
+
 class IGameEventPublisher {
   <<interface>>
+  +subscribe(listener: IGameEventListener) void
+  +unsubscribe(listener: IGameEventListener) void
   +publish(event: GameEvent) void
 }
-class GameEvent {
-  +type : String
-  +details : Map
+
+class GameSnapshot~TCell, TState extends Object~ {
+  +board : HexBoard~TCell~
+  +session : GameSession~TState~
+  +timestamp : DateTime
 }
-class GameEngine~TCell_TMove_TState~ {
-  +processMove(move: TMove) MoveResult
-  +snapshot() GameSnapshot
-  +restore(snapshot) void
+
+class GameEngine~TCell, TMove, TState extends Object~ {
+  +processMove(move: TMove) MoveResult~TState~
+  +snapshot() GameSnapshot~TCell, TState~
+  +restore(snapshot: GameSnapshot~TCell, TState~) void
 }
-class IGameCommand {
+
+class IGameCommand~TState extends Object~ {
   <<interface>>
-  +execute() MoveResult
+  +execute() MoveResult~TState~
   +undo() void
-  +redo() MoveResult
+  +redo() MoveResult~TState~
 }
-class MoveCommand~TCell_TMove_TState~ {
-  -before : GameSnapshot
-  -after : GameSnapshot
-}
-class CommandHistory {
-  -undoStack : List
-  -redoStack : List
-  +execute(command) MoveResult
+
+class MoveCommand~TCell, TMove, TState extends Object~ {
+  -engine : GameEngine~TCell, TMove, TState~
+  -move : TMove
+  -before : GameSnapshot~TCell, TState~?
+  -after : GameSnapshot~TCell, TState~?
+  +execute() MoveResult~TState~
   +undo() void
-  +redo() MoveResult
+  +redo() MoveResult~TState~
 }
+
 class IUndoPolicy {
   <<interface>>
-  +canUndo(depth) bool
+  +canUndo(historyDepth: int) bool
+  +maxHistoryDepth : int?
 }
-class UnlimitedUndoPolicy
-class SingleStepUndoPolicy
-IGameEventPublisher ..> GameEvent
-GameEngine --> IGameEventPublisher
-IGameCommand <|.. MoveCommand
+
+class NoUndoPolicy {
+  <<Lines / Sort>>
+  +canUndo(historyDepth: int) bool
+}
+
+class SingleStepUndoPolicy {
+  <<Merge>>
+  +canUndo(historyDepth: int) bool
+}
+
+class UnlimitedUndoPolicy {
+  <<Fit>>
+  +canUndo(historyDepth: int) bool
+}
+
+class CommandHistory~TState extends Object~ {
+  -undoStack : List~IGameCommand~
+  -redoStack : List~IGameCommand~
+  -policy : IUndoPolicy
+  +canUndo : bool
+  +canRedo : bool
+  +execute(command: IGameCommand~TState~) MoveResult~TState~
+  +undo() void
+  +redo() MoveResult~TState~
+}
+
+class EventsLegend {
+  <<Legend>>
+  Teal = Layer 1 Domain Events and Command
+}
+
+GameEvent --> GameEventType
+IGameEventPublisher ..> GameEvent : publishes
+IGameEventPublisher --> IGameEventListener : notifies
+GameEngine --> IGameEventPublisher : Observer
+GameEngine ..> GameSnapshot : creates/restores
+IGameCommand <|.. MoveCommand : Command
 MoveCommand --> GameEngine
-CommandHistory --> IGameCommand
-CommandHistory --> IUndoPolicy
-IUndoPolicy <|.. UnlimitedUndoPolicy
+MoveCommand --> GameSnapshot
+CommandHistory --> IGameCommand : tracks
+CommandHistory --> IUndoPolicy : Strategy
+IUndoPolicy <|.. NoUndoPolicy
 IUndoPolicy <|.. SingleStepUndoPolicy
+IUndoPolicy <|.. UnlimitedUndoPolicy
+
+classDef domainEvent fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
+
+cssClass "GameEventType,GameEvent,IGameEventListener,IGameEventPublisher,GameSnapshot,GameEngine,IGameCommand,MoveCommand,IUndoPolicy,NoUndoPolicy,SingleStepUndoPolicy,UnlimitedUndoPolicy,CommandHistory" domainEvent
+cssClass "EventsLegend" legendStyle

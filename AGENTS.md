@@ -1,0 +1,25 @@
+# HexaBlock Frontend — Flutter / Dart Agent Guidelines
+
+Stack: **Flutter 3.44+ / Dart 3.12+**, **Riverpod (MVVM)**, `http`, `shared_preferences`, `intl`, `mocktail`.
+
+## Layer Structure (`lib/`)
+1. `lib/domain/` (**Layer 1 — Pure Dart ONLY**): Zero imports from `flutter`, `riverpod`, `http`, or `shared_preferences`. Houses `geometry/`, `board/`, `engine/`, `rules/`, `pieces/`, `events/`, `commands/`, and domain models.
+2. `lib/application/` (**Layer 2 — Pure Dart ONLY**): Generic use cases implementing `IUseCase<TReq, TRes>` (`StartGameUseCase`, `ApplyMoveUseCase`, `UndoMoveUseCase`, `RedoMoveUseCase`, `SaveProgressUseCase`, `SyncProgressUseCase`, `GetLeaderboardUseCase`, `GetLevelUseCase`, auth use cases) and output ports (`IProgressRepository`, `IProgressSyncGateway`, `ILevelRepository`, `ILeaderboardGateway`, `IAuthGateway`, `ISessionStore`, `IAudioService`).
+3. `lib/presentation/` (**Layer 3 — Interface Adapters**): Riverpod ViewModels, input/DTO mappers, and screens/widgets (`flutter` allowed here and in infrastructure).
+4. `lib/infrastructure/` (**Layer 4 — Frameworks & Drivers**): HTTP adapters, `SharedPreferences` local storage, audio driver, and AOP decorators (`TracingUseCaseDecorator<TReq, TRes>`).
+5. `lib/config/`: Composition root wiring factories, ports, adapters, and AOP decorators.
+
+## Engine & Variant Rules
+- **Atomic Turns & Snapshots:** `HexBoard<TCell>` is mutable; provide `HexBoard<TCell>.clone()` and immutable `GameSnapshot<TCell, TState>` before applying moves so failed moves never leave partial board mutations.
+- **Consistent Command Flow:** `ApplyMoveUseCase` MUST execute moves via `CommandHistory` (wrapping `MoveCommand` -> `GameEngine.processMove`), so `UndoMoveUseCase` and `RedoMoveUseCase` share one consistent history governed by `IUndoPolicy` (`NoUndoPolicy`, `SingleStepUndoPolicy`, `UnlimitedUndoPolicy`).
+- **Interface Segregation (ISP):** Separate `IUndoable`, `ITimed`, and `IRandomSeeded` instead of bloating `IGameRules<TCell, TMove, TState>`.
+- **4 Variant Instantiations:**
+  - **Hexa Lines** (`radius=4`, 61 cells, 3-piece tray, 3-axis line clear, combo/streak, no undo): `<HexColor, PlacePieceMove, LinesState>`
+  - **Hexa Fit** (arbitrary closed shape, >=15 JSON levels, 60° rotation, unlimited undo/redo, stars by moves & time): `<PieceId, FitMove, FitState>`
+  - **Hexa Sort** (`radius=2`, 19 cells, color stacks, cascade transfers, clear 10 matching, >=10 levels, no undo): `<ColorStack, PlaceStackMove, SortState>`
+  - **Hexa Merge** (`radius=2`, 6-direction slide, merge equal tiles, seeded 2/4 spawn, 1-step undo, target/endless): `<MergeTile, SlideMove, MergeState>` (where `MergeTile implements IMergeable<MergeTile>`).
+
+## Required Verification Commands
+Run before opening or merging any PR:
+- `flutter analyze` (zero errors/warnings)
+- `flutter test` (all tests pass, following `should_[expected]_when_[condition]` and AAA)

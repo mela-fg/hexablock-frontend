@@ -1,56 +1,180 @@
 classDiagram
 direction TB
-%% CAPA 2 - APLICACION. Objetivo para siguiente etapa.
-class StartGameUseCase {
-  -factory : IGameFactory
+
+%% Layer 2 - Application Layer (Generic Use Cases & Output Ports)
+
+class IUseCase~TRequest, TResponse~ {
+  <<interface>>
+  +execute(request: TRequest) Future~TResponse~
+}
+
+class StartGameUseCase~TCell, TMove, TState extends Object, TPiece~ {
+  -factory : IGameFactory~TCell, TMove, TState, TPiece~
   -levels : ILevelRepository
-  +execute(request) GameEngine
+  -rng : IRandomSeeded?
+  +execute(request: StartGameRequest) Future~StartedSession~
 }
-class ApplyMoveUseCase {
-  -engine : GameEngine
-  +execute(move) MoveResult
+
+class ApplyMoveUseCase~TCell, TMove, TState extends Object~ {
+  -engine : GameEngine~TCell, TMove, TState~
+  -history : CommandHistory~TState~
+  +execute(move: TMove) Future~MoveResult~TState~~
 }
-class UndoMoveUseCase {
-  -history : CommandHistory
-  +execute() MoveResult
+
+class UndoMoveUseCase~TState extends Object~ {
+  -history : CommandHistory~TState~
+  +execute(request: NoParams) Future~void~
 }
+
+class RedoMoveUseCase~TState extends Object~ {
+  -history : CommandHistory~TState~
+  +execute(request: NoParams) Future~MoveResult~TState~~
+}
+
 class SaveProgressUseCase {
   -repository : IProgressRepository
-  +execute(progress) void
+  +execute(progress: PlayerProgress) Future~void~
 }
+
 class SyncProgressUseCase {
   -gateway : IProgressSyncGateway
-  +execute(progress) SyncResult
+  -sessionStore : ISessionStore
+  +execute(progress: PlayerProgress) Future~SyncResult~
 }
+
 class GetLeaderboardUseCase {
   -gateway : ILeaderboardGateway
-  +execute(gameId,levelId) List
+  +execute(query: LeaderboardQuery) Future~List~LeaderboardEntry~~
 }
+
 class GetLevelUseCase {
   -levels : ILevelRepository
-  +execute(gameId,levelId) LevelDefinition
+  +execute(query: LevelQuery) Future~LevelDefinition~
 }
+
+class RegisterUserUseCase {
+  -authGateway : IAuthGateway
+  -sessionStore : ISessionStore
+  +execute(credentials: AuthCredentials) Future~AuthSession~
+}
+
+class LoginUseCase {
+  -authGateway : IAuthGateway
+  -sessionStore : ISessionStore
+  +execute(credentials: AuthCredentials) Future~AuthSession~
+}
+
 class IProgressRepository {
-  <<interface>>
-  +save(progress) void
-  +find(gameId) PlayerProgress
+  <<port>>
+  +save(progress: PlayerProgress) Future~void~
+  +findByGame(gameId: String) Future~PlayerProgress?~
 }
+
 class IProgressSyncGateway {
-  <<interface>>
-  +upsert(progress) SyncResult
+  <<port>>
+  +upsert(progress: PlayerProgress, token: String) Future~SyncResult~
+  +fetch(gameId: String, token: String) Future~PlayerProgress?~
 }
+
 class ILeaderboardGateway {
-  <<interface>>
-  +get(gameId,levelId) List
+  <<port>>
+  +getTop(gameId: String, levelId: String?) Future~List~LeaderboardEntry~~
+  +submitScore(entry: ScoreSubmission, token: String) Future~void~
 }
+
 class ILevelRepository {
-  <<interface>>
-  +get(gameId,levelId) LevelDefinition
+  <<port>>
+  +get(gameId: String, levelId: String) Future~LevelDefinition~
+  +listByGame(gameId: String) Future~List~LevelDefinition~~
 }
+
+class IAuthGateway {
+  <<port>>
+  +register(email: String, password: String) Future~AuthSession~
+  +login(email: String, password: String) Future~AuthSession~
+}
+
+class ISessionStore {
+  <<port>>
+  +saveSession(session: AuthSession) Future~void~
+  +getSession() Future~AuthSession?~
+  +clearSession() Future~void~
+}
+
+class IAudioService {
+  <<port>>
+  +playEffect(effectId: String) Future~void~
+  +setMuted(muted: bool) Future~void~
+}
+
+class PlayerProgress {
+  +gameId : String
+  +bestScore : int
+  +completedLevels : Set~String~
+  +starsByLevel : Map~String, int~
+}
+
+class SyncResult {
+  +synced : bool
+  +syncedAt : DateTime
+}
+
+class IGameFactory {
+  <<domain>>
+}
+
+class GameEngine {
+  <<domain>>
+}
+
+class CommandHistory {
+  <<domain>>
+}
+
+class MoveCommand {
+  <<domain>>
+}
+
+class AppLegend {
+  <<Legend>>
+  Amber = Layer 2 Application Use Cases & Ports
+  Teal = Layer 1 Domain References
+}
+
+IUseCase <|.. StartGameUseCase
+IUseCase <|.. ApplyMoveUseCase
+IUseCase <|.. UndoMoveUseCase
+IUseCase <|.. RedoMoveUseCase
+IUseCase <|.. SaveProgressUseCase
+IUseCase <|.. SyncProgressUseCase
+IUseCase <|.. GetLeaderboardUseCase
+IUseCase <|.. GetLevelUseCase
+IUseCase <|.. RegisterUserUseCase
+IUseCase <|.. LoginUseCase
+
+StartGameUseCase --> IGameFactory : creates engine
 StartGameUseCase --> ILevelRepository
-ApplyMoveUseCase --> GameEngine
+ApplyMoveUseCase --> CommandHistory : executes via
+ApplyMoveUseCase ..> MoveCommand : wraps
+MoveCommand --> GameEngine
 UndoMoveUseCase --> CommandHistory
+RedoMoveUseCase --> CommandHistory
 SaveProgressUseCase --> IProgressRepository
+SaveProgressUseCase ..> PlayerProgress
 SyncProgressUseCase --> IProgressSyncGateway
+SyncProgressUseCase --> ISessionStore
+SyncProgressUseCase ..> SyncResult
 GetLeaderboardUseCase --> ILeaderboardGateway
 GetLevelUseCase --> ILevelRepository
+RegisterUserUseCase --> IAuthGateway
+RegisterUserUseCase --> ISessionStore
+LoginUseCase --> IAuthGateway
+LoginUseCase --> ISessionStore
+
+classDef appLayer fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+classDef domainRef fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
+
+cssClass "IUseCase,StartGameUseCase,ApplyMoveUseCase,UndoMoveUseCase,RedoMoveUseCase,SaveProgressUseCase,SyncProgressUseCase,GetLeaderboardUseCase,GetLevelUseCase,RegisterUserUseCase,LoginUseCase,IProgressRepository,IProgressSyncGateway,ILeaderboardGateway,ILevelRepository,IAuthGateway,ISessionStore,IAudioService,PlayerProgress,SyncResult" appLayer
+cssClass "IGameFactory,GameEngine,CommandHistory,MoveCommand" domainRef
+cssClass "AppLegend" legendStyle

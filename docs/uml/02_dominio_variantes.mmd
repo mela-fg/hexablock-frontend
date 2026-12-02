@@ -1,82 +1,249 @@
 classDiagram
 direction TB
-%% CAPA 1: variantes y patrones creacionales (diseño pendiente).
-class IGameRules~TCell_TMove_TState~ {
+
+%% Layer 1 - Domain Variants, Bounded Generics, Strategy, Abstract Factory, Builder, ISP
+
+class IGameRules~TCell, TMove, TState extends Object~ {
   <<interface>>
-  +isValid(board,move,state) bool
-  +apply(board,move,state) TState
-  +resolve(board,state) RuleResolution
-  +evaluateEnd(board,state) GameStatus
+  +isValid(board: HexBoard~TCell~, move: TMove, state: TState) bool
+  +apply(board: HexBoard~TCell~, move: TMove, state: TState) TState
+  +resolve(board: HexBoard~TCell~, state: TState) RuleResolution~TState~
+  +evaluateEnd(board: HexBoard~TCell~, state: TState) GameStatus
 }
-class LinesRules
-class FitRules
-class SortRules
-class MergeRules
-class LinesState {
-  +score : int
-  +combo : int
+
+class IMergeable~T~ {
+  <<interface>>
+  +canMergeWith(other: T) bool
+  +mergeWith(other: T) T
 }
-class FitState {
-  +levelId : String
-  +moveCount : int
+
+class IUndoable {
+  <<interface>>
+  +supportsUndo : bool
 }
-class SortState {
-  +levelId : String
-  +goalsReached : int
+
+class ITimed {
+  <<interface>>
+  +elapsedSeconds : int
 }
-class MergeState {
-  +score : int
-  +targetValue : int
+
+class IRandomSeeded {
+  <<interface>>
+  +seed : int
+  +nextInt(max: int) int
 }
+
+class IPieceSource~TPiece~ {
+  <<interface>>
+  +nextBatch() List~TPiece~
+  +hasRemaining() bool
+}
+
+class IScoringPolicy~TState extends Object~ {
+  <<interface>>
+  +applyScore(state: TState, resolution: RuleResolution~TState~) TState
+}
+
+class IProgressModel~TState extends Object~ {
+  <<interface>>
+  +evaluateProgress(session: GameSession~TState~) PlayerProgress
+}
+
+class HexColor {
+  <<enumeration>>
+  red
+  blue
+  green
+  amber
+  purple
+  teal
+}
+
+class PieceId {
+  +value : String
+}
+
+class PolyHexPiece {
+  +id : PieceId
+  +offsets : List~HexCoord~
+  +color : HexColor
+  +rotate(steps: int) PolyHexPiece
+}
+
+class ColorStack {
+  +layers : List~HexColor~
+  +topColor : HexColor?
+  +topCount : int
+  +length : int
+}
+
+class MergeTile {
+  +value : int
+  +canMergeWith(other: MergeTile) bool
+  +mergeWith(other: MergeTile) MergeTile
+}
+
 class PlacePieceMove {
-  +pieceId : String
+  +piece : PolyHexPiece
   +target : HexCoord
 }
+
+class FitMoveAction {
+  <<enumeration>>
+  place
+  remove
+  rotate
+}
+
 class FitMove {
-  +action : String
-  +pieceId : String
-  +target : HexCoord
+  +action : FitMoveAction
+  +pieceId : PieceId
+  +target : HexCoord?
+  +rotationSteps : int
 }
+
 class PlaceStackMove {
-  +stackId : String
+  +stack : ColorStack
   +target : HexCoord
 }
+
 class SlideMove {
   +direction : HexDirection
 }
-class IGameFactory~TCell_TMove_TState_TPiece~ {
-  <<interface>>
-  +createBoard(level) HexBoard
-  +createRules(source) IGameRules
-  +createInitialState(level) TState
+
+class LinesState {
+  +score : int
+  +combo : int
+  +streak : int
+  +tray : List~PolyHexPiece~
 }
-class LinesFactory
-class FitFactory
-class SortFactory
-class MergeFactory
+
+class FitState {
+  +levelId : String
+  +moveCount : int
+  +elapsedSeconds : int
+  +remainingPieces : List~PolyHexPiece~
+}
+
+class SortState {
+  +levelId : String
+  +goalsReached : int
+  +targetGoals : int
+  +tray : List~ColorStack~
+}
+
+class MergeState {
+  +score : int
+  +targetValue : int
+  +seed : int
+}
+
+class LinesRules {
+  <<bind HexColor, PlacePieceMove, LinesState>>
+}
+
+class FitRules {
+  <<bind PieceId, FitMove, FitState>>
+}
+
+class SortRules {
+  <<bind ColorStack, PlaceStackMove, SortState>>
+}
+
+class MergeRules {
+  <<bind MergeTile, SlideMove, MergeState>>
+}
+
+class IGameFactory~TCell, TMove, TState extends Object, TPiece~ {
+  <<interface>>
+  +createBoard(level: LevelDefinition~TPiece~?) HexBoard~TCell~
+  +createPieceSource(level: LevelDefinition~TPiece~?, rng: IRandomSeeded?) IPieceSource~TPiece~
+  +createRules(source: IPieceSource~TPiece~) IGameRules~TCell, TMove, TState~
+  +createScoringPolicy() IScoringPolicy~TState~
+  +createProgressModel() IProgressModel~TState~
+  +createUndoPolicy() IUndoPolicy
+  +createInitialState(level: LevelDefinition~TPiece~?) TState
+}
+
+class LinesFactory {
+  <<bind HexColor, PlacePieceMove, LinesState, PolyHexPiece>>
+}
+
+class FitFactory {
+  <<bind PieceId, FitMove, FitState, PolyHexPiece>>
+}
+
+class SortFactory {
+  <<bind ColorStack, PlaceStackMove, SortState, ColorStack>>
+}
+
+class MergeFactory {
+  <<bind MergeTile, SlideMove, MergeState, MergeTile>>
+}
+
 class ILevelBuilder~TPiece~ {
   <<interface>>
-  +setShape(shape) void
-  +setPieces(pieces) void
-  +setGoals(goals) void
-  +build() LevelDefinition
+  +setGameId(gameId: String) void
+  +setShape(shape: BoardShape) void
+  +setPieces(pieces: List~TPiece~) void
+  +setGoals(goals: Map) void
+  +build() LevelDefinition~TPiece~
 }
+
 class LevelBuilder~TPiece~ {
-  +build() LevelDefinition
+  +build() LevelDefinition~TPiece~
 }
+
 class LevelDefinition~TPiece~ {
   +gameId : String
   +levelId : String
-  +goals : List
-  +pieces : List
+  +shape : BoardShape
+  +pieces : List~TPiece~
+  +goals : Map
 }
-IGameRules <|.. LinesRules
-IGameRules <|.. FitRules
-IGameRules <|.. SortRules
-IGameRules <|.. MergeRules
-IGameFactory <|.. LinesFactory
-IGameFactory <|.. FitFactory
-IGameFactory <|.. SortFactory
-IGameFactory <|.. MergeFactory
+
+class VariantLegend {
+  <<Legend>>
+  Teal = Layer 1 Contracts and Models
+  Blue = Layer 1 Variant Implementations
+}
+
+IMergeable <|.. MergeTile : bounded generic
+ITimed <|.. FitState : ISP
+IUndoable <|.. FitRules : ISP
+IUndoable <|.. MergeRules : ISP
+
+IGameRules <|.. LinesRules : Strategy
+IGameRules <|.. FitRules : Strategy
+IGameRules <|.. SortRules : Strategy
+IGameRules <|.. MergeRules : Strategy
+
+MergeRules ..> IMergeable : merges
+MergeRules ..> IRandomSeeded : seeded spawn
+LinesFactory ..> IRandomSeeded : seeded tray
+SortFactory ..> IRandomSeeded : seeded tray
+
+IGameFactory <|.. LinesFactory : Abstract Factory
+IGameFactory <|.. FitFactory : Abstract Factory
+IGameFactory <|.. SortFactory : Abstract Factory
+IGameFactory <|.. MergeFactory : Abstract Factory
+
+LinesFactory ..> LinesRules : creates
+FitFactory ..> FitRules : creates
+SortFactory ..> SortRules : creates
+MergeFactory ..> MergeRules : creates
+
 ILevelBuilder <|.. LevelBuilder
 LevelBuilder ..> LevelDefinition : Builder
+FitMove --> FitMoveAction
+FitMove --> PieceId
+PlacePieceMove --> PolyHexPiece
+PlaceStackMove --> ColorStack
+
+classDef domainCore fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+classDef domainVariant fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
+
+cssClass "IGameRules,IMergeable,IUndoable,ITimed,IRandomSeeded,IPieceSource,IScoringPolicy,IProgressModel,IGameFactory,ILevelBuilder,LevelBuilder,LevelDefinition" domainCore
+cssClass "HexColor,PieceId,PolyHexPiece,ColorStack,MergeTile,PlacePieceMove,FitMoveAction,FitMove,PlaceStackMove,SlideMove,LinesState,FitState,SortState,MergeState,LinesRules,FitRules,SortRules,MergeRules,LinesFactory,FitFactory,SortFactory,MergeFactory" domainVariant
+cssClass "VariantLegend" legendStyle

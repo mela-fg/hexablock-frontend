@@ -1,0 +1,55 @@
+flowchart TB
+
+%% Extensibility Diagram - Open/Closed Principle (OCP) & Extension Points for 5th Variant
+
+subgraph CORE["CORE ENGINE — CLOSED FOR MODIFICATION (Layer 1 & 2)"]
+  direction TB
+  BOARD["HexBoard&lt;TCell&gt; + HexGeometry + BoardShape"]
+  ENGINE["GameEngine&lt;TCell, TMove, TState&gt; + GameSession&lt;TState&gt;"]
+  CMD["CommandHistory + MoveCommand + GameSnapshot"]
+  UC["Generic Use Cases (StartGame, ApplyMove, UndoMove, RedoMove)"]
+  ENGINE --> BOARD
+  CMD --> ENGINE
+  UC --> CMD
+end
+
+subgraph EXT["EXTENSION POINTS — STABLE CONTRACTS"]
+  direction LR
+  RULES["IGameRules&lt;TCell, TMove, TState&gt;"]
+  FAC["IGameFactory&lt;TCell, TMove, TState, TPiece&gt;"]
+  SRC["IPieceSource&lt;TPiece&gt;"]
+  SCORE["IScoringPolicy&lt;TState&gt;"]
+  PROG["IProgressModel&lt;TState&gt;"]
+  UNDO["IUndoPolicy"]
+  ISP["Optional ISP: IUndoable / ITimed / IRandomSeeded"]
+end
+
+ENGINE --> RULES
+ENGINE --> SCORE
+UC --> FAC
+CMD --> UNDO
+
+subgraph VARIANTS["CONCRETE VARIANTS — OPEN FOR EXTENSION"]
+  direction LR
+  V1["Hexa Lines (Implemented: Planned)\n&lt;HexColor, PlacePieceMove, LinesState&gt;\nLinesRules + LinesFactory + NoUndoPolicy"]
+  V2["Hexa Fit\n&lt;PieceId, FitMove, FitState&gt;\nFitRules + FitFactory + UnlimitedUndoPolicy + ITimed"]
+  V3["Hexa Sort\n&lt;ColorStack, PlaceStackMove, SortState&gt;\nSortRules + SortFactory + NoUndoPolicy"]
+  V4["Hexa Merge\n&lt;MergeTile, SlideMove, MergeState&gt;\nMergeRules + IMergeable + SingleStepUndoPolicy"]
+  V5["5th Variant Proof: Hexa Fill\n&lt;FillColor, PaintCellMove, FillState&gt;\nFillRules + FillFactory + UnlimitedUndoPolicy\n(Zero changes to CORE ENGINE)"]
+end
+
+V1 -. "implements" .-> EXT
+V2 -. "implements" .-> EXT
+V3 -. "implements" .-> EXT
+V4 -. "implements" .-> EXT
+V5 -. "extends without modifying core" .-> EXT
+
+classDef coreStyle fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+classDef extStyle fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+classDef varStyle fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+classDef fifthStyle fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,stroke-dasharray:5 5,color:#2c1254
+
+class BOARD,ENGINE,CMD,UC coreStyle
+class RULES,FAC,SRC,SCORE,PROG,UNDO,ISP extStyle
+class V1,V2,V3,V4 varStyle
+class V5 fifthStyle

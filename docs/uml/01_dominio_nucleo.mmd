@@ -1,63 +1,186 @@
 classDiagram
 direction TB
-%% CAPA 1 - DOMINIO. Diseño objetivo; solo geometría y tablero implementados.
+
+%% Layer 1 - Domain Core (Hex Geometry, Generic Board, Session, Generic Engine Contracts)
+
+class HexAxis {
+  <<enumeration>>
+  q
+  r
+  s
+}
+
+class HexDirection {
+  <<enumeration>>
+  e
+  se
+  sw
+  w
+  nw
+  ne
+}
+
 class HexCoord {
   +q : int
   +r : int
   +s : int
+  +HexCoord(q: int, r: int)
+  +operator+(other: HexCoord) HexCoord
 }
+
 class HexGeometry {
-  +neighbors(coord) List
-  +distance(a,b) int
-  +rotate(coord,steps) HexCoord
+  <<abstract>>
+  +step(origin: HexCoord, direction: HexDirection)$ HexCoord
+  +neighbors(origin: HexCoord)$ List~HexCoord~
+  +distance(a: HexCoord, b: HexCoord)$ int
+  +rotate(coord: HexCoord, clockwiseSteps: int)$ HexCoord
+  +axisLine(shape: BoardShape, anchor: HexCoord, axis: HexAxis)$ List~HexCoord~
 }
+
 class BoardShape {
-  +contains(coord) bool
-  +getCoordinates() List
+  +coordinates : Set~HexCoord~
+  +size : int
+  +BoardShape(coordinates: Iterable~HexCoord~)
+  +BoardShape.hexagon(radius: int)$ BoardShape
+  +contains(coord: HexCoord) bool
 }
+
 class Cell~TCell~ {
-  -position : HexCoord
-  -content : TCell
-  +isEmpty() bool
+  +position : HexCoord
+  +content : TCell?
+  +isEmpty : bool
+  +Cell(position: HexCoord, content: TCell?)
 }
+
 class HexBoard~TCell~ {
-  -cells : Map
-  -shape : BoardShape
-  +getCell(coord) Cell
-  +setContent(coord,value) void
-  +getNeighbors(coord) List
+  +shape : BoardShape
+  -cells : Map~HexCoord, Cell~
+  +cellCount : int
+  +HexBoard.empty(shape: BoardShape)$ HexBoard~TCell~
+  +contains(coord: HexCoord) bool
+  +getCell(coord: HexCoord) Cell~TCell~?
+  +getContent(coord: HexCoord) TCell?
+  +setContent(coord: HexCoord, value: TCell?) void
+  +getNeighbors(coord: HexCoord) List~HexCoord~
+  +getAxisLine(coord: HexCoord, axis: HexAxis) List~HexCoord~
+  +clone() HexBoard~TCell~
 }
-class GameSession~TState~ {
-  -state : TState
-  -status : GameStatus
+
+class GameStatus {
+  <<enumeration>>
+  playing
+  paused
+  won
+  lost
+  +isTerminal : bool
 }
-class GameEngine~TCell_TMove_TState~ {
-  -board : HexBoard
-  -rules : IGameRules
-  -session : GameSession
-  +processMove(move: TMove) MoveResult
+
+class GameSession~TState extends Object~ {
+  +state : TState
+  +status : GameStatus
+  +canMove : bool
+  +GameSession.start(initialState: TState)$ GameSession~TState~
+  +updateState(nextState: TState) GameSession~TState~
+  +pause() GameSession~TState~
+  +resume() GameSession~TState~
+  +finish(outcome: GameStatus) GameSession~TState~
 }
-class IGameRules~TCell_TMove_TState~ {
+
+class GameSnapshot~TCell, TState extends Object~ {
+  +board : HexBoard~TCell~
+  +session : GameSession~TState~
+  +timestamp : DateTime
+}
+
+class RuleResolution~TState extends Object~ {
+  +nextState : TState
+  +events : List~GameEvent~
+  +clearedCount : int
+}
+
+class MoveResult~TState extends Object~ {
+  +accepted : bool
+  +session : GameSession~TState~
+  +events : List~GameEvent~
+  +errorMessage : String?
+}
+
+class IGameRules~TCell, TMove, TState extends Object~ {
   <<interface>>
-  +isValid(board,move,state) bool
-  +apply(board,move,state) TState
-  +resolve(board,state) RuleResolution
-  +evaluateEnd(board,state) GameStatus
+  +isValid(board: HexBoard~TCell~, move: TMove, state: TState) bool
+  +apply(board: HexBoard~TCell~, move: TMove, state: TState) TState
+  +resolve(board: HexBoard~TCell~, state: TState) RuleResolution~TState~
+  +evaluateEnd(board: HexBoard~TCell~, state: TState) GameStatus
 }
-class IScoringPolicy~TState~ {
+
+class IScoringPolicy~TState extends Object~ {
   <<interface>>
-  +applyScore(state,events) TState
+  +applyScore(state: TState, resolution: RuleResolution~TState~) TState
 }
+
+class IPieceSource~TPiece~ {
+  <<interface>>
+  +nextBatch() List~TPiece~
+  +hasRemaining() bool
+}
+
+class IProgressModel~TState extends Object~ {
+  <<interface>>
+  +evaluateProgress(session: GameSession~TState~) PlayerProgress
+}
+
+class IRandomSeeded {
+  <<interface>>
+  +seed : int
+  +nextInt(max: int) int
+  +nextDouble() double
+}
+
 class IGameEventPublisher {
   <<interface>>
-  +publish(event) void
+  +publish(event: GameEvent) void
 }
-HexBoard "1" *-- "1..*" Cell : contiene
+
+class GameEngine~TCell, TMove, TState extends Object~ {
+  -board : HexBoard~TCell~
+  -rules : IGameRules~TCell, TMove, TState~
+  -scoringPolicy : IScoringPolicy~TState~
+  -eventPublisher : IGameEventPublisher
+  -session : GameSession~TState~
+  +processMove(move: TMove) MoveResult~TState~
+  +snapshot() GameSnapshot~TCell, TState~
+  +restore(snapshot: GameSnapshot~TCell, TState~) void
+}
+
+class LayerLegend {
+  <<Legend>>
+  Green = Layer 1 Domain Implemented
+  Teal = Layer 1 Domain Planned
+}
+
+HexGeometry ..> HexCoord
+HexGeometry ..> HexDirection
+HexGeometry ..> HexAxis
+HexGeometry ..> BoardShape
+BoardShape "1" *-- "1..*" HexCoord : defines
+HexBoard "1" *-- "1..*" Cell : contains
 Cell --> HexCoord
 HexBoard --> BoardShape
 HexBoard ..> HexGeometry
+GameSession --> GameStatus
 GameEngine --> HexBoard
 GameEngine --> GameSession
 GameEngine --> IGameRules : Strategy
 GameEngine --> IScoringPolicy : Strategy
-GameEngine --> IGameEventPublisher : eventos
+GameEngine --> IGameEventPublisher : Observer
+GameEngine ..> GameSnapshot : Prototype
+GameEngine ..> MoveResult
+IGameRules ..> RuleResolution
+
+classDef domainImpl fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+classDef domainPlan fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
+
+cssClass "HexAxis,HexDirection,HexCoord,HexGeometry,BoardShape,Cell,HexBoard,GameStatus,GameSession" domainImpl
+cssClass "GameSnapshot,RuleResolution,MoveResult,IGameRules,IScoringPolicy,IPieceSource,IProgressModel,IRandomSeeded,IGameEventPublisher,GameEngine" domainPlan
+cssClass "LayerLegend" legendStyle

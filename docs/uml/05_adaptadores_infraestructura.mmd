@@ -1,59 +1,191 @@
 classDiagram
 direction TB
-%% CAPA 3 - ADAPTADORES / CAPA 4 - INFRAESTRUCTURA
-class GameViewModel {
-  +start(request) void
-  +submit(move) void
-  +undo() void
+
+%% Layer 3 - Interface Adapters & Layer 4 - Frameworks / Infrastructure / SOLID AOP
+
+class IUseCase~TRequest, TResponse~ {
+  <<port - Layer 2>>
+  +execute(request: TRequest) Future~TResponse~
 }
-class GameInputMapper {
-  <<interface>>
-  +toMove(action) Move
-}
-class ProgressLocalAdapter {
-  +save(progress) void
-  +find(gameId) PlayerProgress
-}
-class LevelApiAdapter {
-  +get(gameId,levelId) LevelDefinition
-}
-class LeaderboardApiAdapter {
-  +get(gameId,levelId) List
-}
-class GameEventBus {
-  +publish(event) void
-  +subscribe(listener) void
-}
-class TracingUseCaseDecorator {
-  +execute(request) Result
-}
+
 class IProgressRepository {
-  <<application-port>>
+  <<port - Layer 2>>
 }
+
+class IProgressSyncGateway {
+  <<port - Layer 2>>
+}
+
 class ILevelRepository {
-  <<application-port>>
+  <<port - Layer 2>>
 }
+
 class ILeaderboardGateway {
-  <<application-port>>
+  <<port - Layer 2>>
 }
+
+class IAuthGateway {
+  <<port - Layer 2>>
+}
+
+class ISessionStore {
+  <<port - Layer 2>>
+}
+
+class IAudioService {
+  <<port - Layer 2>>
+}
+
 class IGameEventPublisher {
-  <<domain-port>>
+  <<port - Layer 1>>
 }
-class LocalStorageDriver {
-  <<infrastructure>>
+
+class ILogger {
+  <<port - Layer 3>>
+  +info(message: String) void
+  +error(message: String, error: Object) void
 }
-class HttpClientDriver {
-  <<infrastructure>>
+
+class GameViewModel {
+  <<Adapter / Layer 3>>
+  -startGame : IUseCase
+  -applyMove : IUseCase
+  -undoMove : IUseCase
+  -redoMove : IUseCase
+  -audio : IAudioService
+  +start(request: StartGameRequest) Future~void~
+  +submit(action: UiAction) Future~void~
+  +undo() Future~void~
+  +redo() Future~void~
 }
+
+class GameInputMapper {
+  <<Adapter / Layer 3>>
+  +toMove(action: UiAction) Object
+}
+
+class TracingUseCaseDecorator~TRequest, TResponse~ {
+  <<AOP Decorator / Layer 3>>
+  -inner : IUseCase~TRequest, TResponse~
+  -logger : ILogger
+  +execute(request: TRequest) Future~TResponse~
+}
+
+class ProgressLocalAdapter {
+  <<Adapter / Layer 3>>
+  +save(progress: PlayerProgress) Future~void~
+  +findByGame(gameId: String) Future~PlayerProgress?~
+}
+
+class ProgressSyncApiAdapter {
+  <<Adapter / Layer 3>>
+  +upsert(progress: PlayerProgress, token: String) Future~SyncResult~
+  +fetch(gameId: String, token: String) Future~PlayerProgress?~
+}
+
+class LevelApiAdapter {
+  <<Adapter / Layer 3>>
+  +get(gameId: String, levelId: String) Future~LevelDefinition~
+  +listByGame(gameId: String) Future~List~LevelDefinition~~
+}
+
+class LeaderboardApiAdapter {
+  <<Adapter / Layer 3>>
+  +getTop(gameId: String, levelId: String?) Future~List~LeaderboardEntry~~
+  +submitScore(entry: ScoreSubmission, token: String) Future~void~
+}
+
+class AuthApiAdapter {
+  <<Adapter / Layer 3>>
+  +register(email: String, password: String) Future~AuthSession~
+  +login(email: String, password: String) Future~AuthSession~
+}
+
+class SessionLocalAdapter {
+  <<Adapter / Layer 3>>
+  +saveSession(session: AuthSession) Future~void~
+  +getSession() Future~AuthSession?~
+  +clearSession() Future~void~
+}
+
+class AudioPlayerAdapter {
+  <<Adapter / Layer 3>>
+  +playEffect(effectId: String) Future~void~
+  +setMuted(muted: bool) Future~void~
+}
+
+class GameEventBus {
+  <<Adapter / Layer 3>>
+  +subscribe(listener: IGameEventListener) void
+  +unsubscribe(listener: IGameEventListener) void
+  +publish(event: GameEvent) void
+}
+
 class FlutterUi {
-  <<infrastructure>>
+  <<Infrastructure / Layer 4>>
 }
+
+class RiverpodContainer {
+  <<Infrastructure / Layer 4>>
+}
+
+class SharedPreferencesDriver {
+  <<Infrastructure / Layer 4>>
+}
+
+class HttpClientDriver {
+  <<Infrastructure / Layer 4>>
+}
+
+class AudioPlayersDriver {
+  <<Infrastructure / Layer 4>>
+}
+
+class ConsoleLoggerDriver {
+  <<Infrastructure / Layer 4>>
+}
+
+class AdaptersLegend {
+  <<Legend>>
+  Amber = Layer 2 Ports
+  Purple = Layer 3 Adapters & AOP Decorator
+  Rose = Layer 4 Infrastructure Drivers
+}
+
+GameViewModel --> IUseCase : invokes decorated
 GameViewModel --> GameInputMapper
+GameViewModel --> IAudioService
+IUseCase <|.. TracingUseCaseDecorator : implements
+TracingUseCaseDecorator o--> IUseCase : wraps
+TracingUseCaseDecorator --> ILogger
+
 IProgressRepository <|.. ProgressLocalAdapter
+IProgressSyncGateway <|.. ProgressSyncApiAdapter
 ILevelRepository <|.. LevelApiAdapter
 ILeaderboardGateway <|.. LeaderboardApiAdapter
+IAuthGateway <|.. AuthApiAdapter
+ISessionStore <|.. SessionLocalAdapter
+IAudioService <|.. AudioPlayerAdapter
 IGameEventPublisher <|.. GameEventBus
-ProgressLocalAdapter --> LocalStorageDriver
+ILogger <|.. ConsoleLoggerDriver
+
+ProgressLocalAdapter --> SharedPreferencesDriver
+SessionLocalAdapter --> SharedPreferencesDriver
+ProgressSyncApiAdapter --> HttpClientDriver
 LevelApiAdapter --> HttpClientDriver
 LeaderboardApiAdapter --> HttpClientDriver
+AuthApiAdapter --> HttpClientDriver
+AudioPlayerAdapter --> AudioPlayersDriver
 FlutterUi ..> GameViewModel
+RiverpodContainer ..> GameViewModel : injects
+RiverpodContainer ..> TracingUseCaseDecorator : composes
+
+classDef portLayer fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+classDef adapterLayer fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+classDef infraLayer fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
+
+cssClass "IUseCase,IProgressRepository,IProgressSyncGateway,ILevelRepository,ILeaderboardGateway,IAuthGateway,ISessionStore,IAudioService,IGameEventPublisher" portLayer
+cssClass "ILogger,GameViewModel,GameInputMapper,TracingUseCaseDecorator,ProgressLocalAdapter,ProgressSyncApiAdapter,LevelApiAdapter,LeaderboardApiAdapter,AuthApiAdapter,SessionLocalAdapter,AudioPlayerAdapter,GameEventBus" adapterLayer
+cssClass "FlutterUi,RiverpodContainer,SharedPreferencesDriver,HttpClientDriver,AudioPlayersDriver,ConsoleLoggerDriver" infraLayer
+cssClass "AdaptersLegend" legendStyle

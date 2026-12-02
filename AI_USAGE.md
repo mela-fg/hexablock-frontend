@@ -1,0 +1,52 @@
+# AI Usage Documentation — HexaBlock Frontend
+
+This document tracks all generative AI usage in `hexablock-frontend` in accordance with Section 7 of the project specification.
+
+---
+
+## 1. Tools Used
+
+| Tool | Model / Version | Assigned Role in Team Workflow |
+|---|---|---|
+| **ChatGPT** | GPT-4o / GPT-5 class (session 2026-12-01) | Starter Flutter project scaffolding, axial hex geometry design, `GameSession<TState>`, initial Mermaid UML drafts, and initial team handoff summary |
+| **Antigravity (Gemini)** | Gemini 4 Neon (Medium / High) | Specification & UML compliance audit, workflow configuration (`AGENTS.md`), test convention cleanup (`should_..._when_...` + AAA), UML architecture corrections & SVG rendering, `EXTENSIBILITY.md`, English `README.md`, and `AI_USAGE.md` structuring |
+
+---
+
+## 2. Per-Task Usage Log
+
+### Entry 1 — Starter Geometry, Board & Initial UML Draft
+- **Task / Problem:** Bootstrap the Flutter repository with pure-Dart axial hexagonal geometry (`HexCoord`, `HexGeometry`, `BoardShape`), generic `HexBoard<TCell>`, `Cell<TCell>`, initial placeholder menu, and Mermaid UML diagrams.
+- **Tool:** ChatGPT
+- **Prompt (faithful paraphrase):** *"Create a Flutter Clean Architecture starter for HexaBlock Suite with axial coordinates, a generic `HexBoard<TCell>`, a placeholder 4-game menu, unit tests, and Mermaid UML diagrams covering domain, variants, events, application, adapters, and Clean Architecture layers."*
+- **Output Obtained:** Pure-Dart classes in `lib/domain/geometry/` and `lib/domain/board/`, `lib/main.dart`, 11 unit tests, and 6 `.mmd` files in `docs/uml/`.
+- **Team Modifications:** Executed locally in Chrome and Android prep environment; replaced incompatible `RangeError.value(...)` calls with `ArgumentError.value(...)` across geometry/board validation, refined docstrings, and committed `pubspec.lock` via PR #1 (`e9fb148`).
+- **Lessons Learned / Limitations:** AI-generated starter tests initially missed `should_[expected_result]_when_[condition]` naming, and `RangeError` usage had to be caught by local execution/analysis.
+
+### Entry 2 — `GameStatus`, `GameSession<TState>` & Team Handoff
+- **Task / Problem:** Implement immutable game lifecycle state (`playing`, `paused`, `won`, `lost`) with a bounded generic state parameter and document team status.
+- **Tool:** ChatGPT
+- **Prompt (faithful paraphrase):** *"Implement `GameStatus` and an immutable `GameSession<TState extends Object>` with `start`, `updateState`, `pause`, `resume`, and `finish`, plus 8 unit tests following `should_..._when_...` and AAA, and generate a team handoff report."*
+- **Output Obtained:** `lib/domain/engine/game_status.dart`, `lib/domain/engine/game_session.dart`, `test/domain/engine/game_session_test.dart` (8 tests), and `docs/TEAM_HANDOFF_2026-12-01.md` (merged in PR #2).
+- **Team Modifications:** Verified all 19 tests locally and in GitHub Actions CI (`ce2944a`, `31c56ce`).
+- **Lessons Learned / Limitations:** Keep `TState extends Object` rather than forcing variant-specific bounds like `IMergeable<TCell>` onto `GameSession` or `GameEngine`.
+
+### Entry 3 — Specification Audit, Workflow Rules, UML Corrections & Docs Compliance
+- **Task / Problem:** Audit both repositories against `Enunciado_ProyectoSemestral_HexaBlockSuite_v1.0_2026-10-23.html`, establish `AGENTS.md` guardrails, align starter test conventions, fix architectural gaps in UML, render SVGs, and bring `README.md`, `EXTENSIBILITY.md`, and `AI_USAGE.md` into compliance.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Audit both repositories against `Enunciado_ProyectoSemestral_HexaBlockSuite_v1.0_2026-10-23.html` to verify UML and documentation compliance, and report all gaps before making edits. Then configure `AGENTS.md` workflow guidelines, clean up starter test naming/AAA conventions, and complete all UML and documentation deliverables."*
+- **Output Obtained:** Audit report identifying UML/doc gaps; `AGENTS.md` files; updated starter tests; corrected/new `.mmd` diagrams (`01`–`07`) + rendered `.svg` files; `docs/EXTENSIBILITY.md`; English `README.md`; root `AI_USAGE.md`.
+- **Team Modifications:** Team reviews all architectural contracts (`ApplyMoveUseCase -> CommandHistory`, `RedoMoveUseCase`, `HexBoard.clone()`, `MergeTile implements IMergeable<MergeTile>`, wired `TracingUseCaseDecorator`, `Hexa Fill` 5th-variant guide) before implementing the engine and chooses the final license.
+- **Lessons Learned / Limitations:** Separating documentation and architecture reviews early caught major design disconnects (e.g., `ApplyMoveUseCase` bypassing `CommandHistory` and an unwired AOP decorator) before writing engine code.
+
+---
+
+## 3. Critical Evaluation
+
+- **Approximate Percentage of AI-Assisted Code & Docs:** ~85–90% of the initial scaffolding, test boilerplate, UML Mermaid syntax, and documentation drafts were generated with AI assistance, with 100% reviewed, tested, or modified by the team.
+- **Incorrect / Suboptimal AI Outputs Caught and Fixed:**
+  1. *Type error in geometry validation:* Initial AI code used `RangeError.value(...)` for coordinate/board errors, which was corrected to `ArgumentError.value(...)` after local testing.
+  2. *Disconnected `CommandHistory` in UML:* Initial `04_aplicacion.mmd` wired `ApplyMoveUseCase` directly to `GameEngine` instead of `CommandHistory`, which would have left `UndoMoveUseCase` with an empty undo stack. Fixed in UML V5.
+  3. *Over-broad generic constraint risk:* Care was taken not to apply `IMergeable<TCell>` globally to `HexBoard`/`GameEngine`, scoping it strictly to Hexa Merge's `MergeTile` / `MergeRules`.
+  4. *Missing deliverables & wrong paths:* Initial AI scaffolding placed `AI_USAGE.md` under `docs/` instead of the repo root, omitted `docs/EXTENSIBILITY.md` and `06_extensibilidad.mmd`, wrote `README.md` in Spanish, and omitted rendered diagram images. All fixed in this pass.
+- **Team Reflection on Productivity & Code Quality:** AI significantly accelerated initial setup, axial coordinate math verification, and Mermaid UML iteration, allowing the team to focus on Clean Architecture boundaries and variant design. However, strict human verification against the specification and local test execution proved essential—without systematic auditing, subtle architectural disconnects (`ApplyMoveUseCase`, floating AOP decorators) and compliance gaps (README language, root `AI_USAGE.md`) would have slipped into the final delivery.

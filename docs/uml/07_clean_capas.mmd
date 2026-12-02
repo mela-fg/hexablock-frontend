@@ -1,11 +1,61 @@
 flowchart TB
-  INF["4. INFRAESTRUCTURA: Flutter, HTTP, almacenamiento local"]
-  AD["3. ADAPTADORES: ViewModels, mappers y adaptadores"]
-  APP["2. APLICACION: casos de uso + puertos de salida"]
-  DOM["1. DOMINIO: geometría, HexBoard, reglas, motor"]
-  INF --> AD
-  AD --> APP
-  APP --> DOM
-  PORT["Puertos definidos en Aplicación"]
-  APP --> PORT
-  AD -. "implementa" .-> PORT
+
+%% Layer 4 -> Layer 3 -> Layer 2 -> Layer 1 (Strict Inward Dependency Rule)
+
+subgraph L4["Layer 4: Frameworks &amp; Infrastructure (Volatile Details)"]
+  direction LR
+  FL["Flutter UI (Material / CustomPainter)"]
+  RIV["Riverpod DI / Composition Root (lib/config)"]
+  HTTP["HttpClientDriver (package:http)"]
+  PREF["SharedPreferencesDriver"]
+  AUD["AudioPlayersDriver"]
+end
+
+subgraph L3["Layer 3: Interface Adapters &amp; SOLID AOP"]
+  direction LR
+  VM["GameViewModel + GameInputMapper"]
+  AOP["TracingUseCaseDecorator (AOP via IUseCase)"]
+  AD_LOCAL["ProgressLocalAdapter / SessionLocalAdapter"]
+  AD_API["LevelApiAdapter / LeaderboardApiAdapter / ProgressSyncApiAdapter / AuthApiAdapter"]
+  AD_BUS["GameEventBus / AudioPlayerAdapter"]
+end
+
+subgraph L2["Layer 2: Application (Pure Dart — Use Cases &amp; Output Ports)"]
+  direction LR
+  UC["StartGame, ApplyMove, UndoMove, RedoMove, SaveProgress, SyncProgress, GetLeaderboard, GetLevel, Auth"]
+  PORTS["Ports: IUseCase, IProgressRepository, IProgressSyncGateway, ILevelRepository, ILeaderboardGateway, IAuthGateway, ISessionStore, IAudioService"]
+end
+
+subgraph L1["Layer 1: Domain / Entities (Pure Dart — Generic Core Engine)"]
+  direction LR
+  GEO["HexCoord, HexGeometry, HexAxis, HexDirection, BoardShape, Cell&lt;TCell&gt;, HexBoard&lt;TCell&gt;"]
+  ENG["GameStatus, GameSession&lt;TState&gt;, GameEngine&lt;TCell,TMove,TState&gt;, GameSnapshot, CommandHistory"]
+  CONTRACTS["IGameRules, IGameFactory, IScoringPolicy, IPieceSource, IProgressModel, IUndoPolicy, IMergeable, IGameEventPublisher"]
+end
+
+subgraph LEGEND["Clean Architecture Color Legend"]
+  direction LR
+  LG4["Layer 4: Infrastructure"]
+  LG3["Layer 3: Interface Adapters &amp; AOP"]
+  LG2["Layer 2: Application &amp; Ports"]
+  LG1["Layer 1: Domain (Pure Dart)"]
+end
+
+L4 -->|"depends inward on"| L3
+VM -->|"invokes"| AOP
+AOP -->|"decorates"| UC
+AD_LOCAL -. "implements" .-> PORTS
+AD_API -. "implements" .-> PORTS
+AD_BUS -. "implements" .-> CONTRACTS
+L3 -->|"depends inward on"| L2
+L2 -->|"depends inward on"| L1
+
+classDef l4Style fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+classDef l3Style fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+classDef l2Style fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+classDef l1Style fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+
+class FL,RIV,HTTP,PREF,AUD,LG4 l4Style
+class VM,AOP,AD_LOCAL,AD_API,AD_BUS,LG3 l3Style
+class UC,PORTS,LG2 l2Style
+class GEO,ENG,CONTRACTS,LG1 l1Style
