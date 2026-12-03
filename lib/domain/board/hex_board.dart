@@ -41,4 +41,17 @@ final class HexBoard<TCell> {
 
   List<HexCoord> getAxisLine(HexCoord coord, HexAxis axis) =>
       HexGeometry.axisLine(shape, coord, axis);
+
+   
+  /// Creates an independent board with the same cell contents.
+  ///
+  /// Cell contents must be immutable for this copy to
+  /// provide full isolation between game turns.
+  HexBoard<TCell> copy() {
+    return HexBoard<TCell>._(
+      shape,
+      Map<HexCoord, Cell<TCell>>.of(_cells),
+    );
+  }
+   
 }
