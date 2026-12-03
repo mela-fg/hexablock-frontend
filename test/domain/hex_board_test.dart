@@ -49,5 +49,40 @@ void main() {
       expect(centerNeighbors.length, 6);
       expect(cornerNeighbors.length, 3);
     });
+
+    test('should_create_independent_copy_when_cloning_board', () {
+      // Arrange
+      final original = HexBoard<String>.empty(BoardShape.hexagon(2));
+      const center = HexCoord(0, 0);
+      original.setContent(center, 'blue');
+
+      // Act
+      final cloned = original.clone();
+      original.setContent(center, 'red');
+      cloned.setContent(const HexCoord(1, 0), 'green');
+
+      // Assert
+      expect(original.getContent(center), 'red');
+      expect(cloned.getContent(center), 'blue');
+      expect(original.getCell(const HexCoord(1, 0))!.isEmpty, isTrue);
+      expect(cloned.getContent(const HexCoord(1, 0)), 'green');
+    });
+
+    test('should_preserve_shape_and_contents_when_cloning_board', () {
+      // Arrange
+      final shape = BoardShape.hexagon(2);
+      final original = HexBoard<int>.empty(shape);
+      original.setContent(const HexCoord(0, 0), 16);
+      original.setContent(const HexCoord(-1, 1), 32);
+
+      // Act
+      final cloned = original.clone();
+
+      // Assert
+      expect(cloned.shape, same(original.shape));
+      expect(cloned.cellCount, original.cellCount);
+      expect(cloned.getContent(const HexCoord(0, 0)), 16);
+      expect(cloned.getContent(const HexCoord(-1, 1)), 32);
+    });
   });
 }

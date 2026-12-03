@@ -39,6 +39,14 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Team Modifications:** Team reviews all architectural contracts (`ApplyMoveUseCase -> CommandHistory`, `RedoMoveUseCase`, `HexBoard.clone()`, `MergeTile implements IMergeable<MergeTile>`, wired `TracingUseCaseDecorator`, `Hexa Fill` 5th-variant guide) before implementing the engine and chooses the final license.
 - **Lessons Learned / Limitations:** Separating documentation and architecture reviews early caught major design disconnects (e.g., `ApplyMoveUseCase` bypassing `CommandHistory` and an unwired AOP decorator) before writing engine code.
 
+### Entry 4 — Generic Core Engine, Command History, Use Cases & SOLID AOP
+- **Task / Problem:** Implement the shared pure-Dart generic engine foundation, atomic snapshots, undo/redo command history, generic application use cases, and SOLID-based AOP tracing so all three team members can develop variants, UI, and backend in parallel.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Implement the core generic engine foundation (`HexBoard.clone()`, `GameSnapshot`, `IGameRules`, `IGameFactory`, ISP contracts, `GameEngine`, `GameEventBus`, `SeededRandom`, `CommandHistory` with undo policies, generic application use cases, and `TracingUseCaseDecorator` AOP) with AAA unit tests using a fake cell type."*
+- **Output Obtained:** `HexBoard.clone()`, `GameSnapshot`, `MoveResult`, `RuleResolution`, `PlayerProgress`, `LevelDefinition`, `GameEventBus`, `SeededRandom`, `GameEngine<TCell, TMove, TState>`, `MoveCommand`, `CommandHistory` (`NoUndoPolicy`, `SingleStepUndoPolicy`, `UnlimitedUndoPolicy`), `lib/domain/contracts/*`, `lib/application/*`, `TracingUseCaseDecorator`, and 21 new AAA unit tests (40/40 passing).
+- **Team Modifications:** Verified with `flutter analyze` (caught and removed an unused optional constructor parameter in `_FakeMove`) and `flutter test` (`40/40` tests passing).
+- **Lessons Learned / Limitations:** Keeping `HexBoard.clone()` + `GameSnapshot` atomic before `GameEngine.processMove` mutates cells guarantees clean rollback if rules fail mid-turn and keeps `CommandHistory` undo/redo deterministic.
+
 ---
 
 ## 3. Critical Evaluation

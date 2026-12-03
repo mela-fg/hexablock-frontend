@@ -41,4 +41,9 @@ final class HexBoard<TCell> {
 
   List<HexCoord> getAxisLine(HexCoord coord, HexAxis axis) =>
       HexGeometry.axisLine(shape, coord, axis);
+
+  /// Creates a shallow copy of the board map so snapshots stay isolated.
+  /// Concrete `TCell` types should be immutable value objects.
+  HexBoard<TCell> clone() =>
+      HexBoard._(shape, Map<HexCoord, Cell<TCell>>.of(_cells));
 }
