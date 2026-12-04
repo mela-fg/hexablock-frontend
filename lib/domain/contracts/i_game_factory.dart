@@ -24,5 +24,8 @@ abstract interface class IGameFactory<TCell, TMove, TState extends Object, TPiec
 
   IUndoPolicy createUndoPolicy();
 
-  TState createInitialState({LevelDefinition<TPiece>? level});
+  TState createInitialState({
+    LevelDefinition<TPiece>? level,
+    IPieceSource<TPiece>? source,
+  });
 }

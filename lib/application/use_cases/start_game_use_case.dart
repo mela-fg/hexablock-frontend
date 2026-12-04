@@ -83,7 +83,10 @@ final class StartGameUseCase<TCell, TMove, TState extends Object, TPiece>
     final scoringPolicy = _factory.createScoringPolicy();
     final progressModel = _factory.createProgressModel();
     final undoPolicy = _factory.createUndoPolicy();
-    final initialState = _factory.createInitialState(level: level);
+    final initialState = _factory.createInitialState(
+      level: level,
+      source: pieceSource,
+    );
     final eventPublisher = _publisherFactory();
 
     final engine = GameEngine<TCell, TMove, TState>(

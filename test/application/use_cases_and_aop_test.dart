@@ -92,7 +92,11 @@ final class _FakeFactory
   IUndoPolicy createUndoPolicy() => const UnlimitedUndoPolicy();
 
   @override
-  int createInitialState({LevelDefinition<String>? level}) => 0;
+  int createInitialState({
+    LevelDefinition<String>? level,
+    IPieceSource<String>? source,
+  }) =>
+      0;
 }
 
 final class _InMemoryProgressRepo implements IProgressRepository {
