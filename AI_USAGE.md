@@ -47,6 +47,22 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Team Modifications:** Verified with `flutter analyze` (caught and removed an unused optional constructor parameter in `_FakeMove`) and `flutter test` (`40/40` tests passing).
 - **Lessons Learned / Limitations:** Keeping `HexBoard.clone()` + `GameSnapshot` atomic before `GameEngine.processMove` mutates cells guarantees clean rollback if rules fail mid-turn and keeps `CommandHistory` undo/redo deterministic.
 
+### Entry 5 — Hexa Lines Variant & Shared Piece Models
+- **Task / Problem:** Implement the Hexa Lines endless puzzle variant on top of the generic `GameEngine`, including 3-axis line clearing, multi-line combos, streak bonuses, 3-piece tray replenishment, and loss detection.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Implement the Hexa Lines variant (`HexColor`, `PieceId`, `PolyHexPiece`, `PlacePieceMove`, `LinesState`, seeded `LinesPieceSource`, 3-axis `LinesRules`, `LinesScoringPolicy`, `LinesProgressModel`, and `LinesFactory`) on top of the generic engine, with AAA unit tests covering 3-axis clears, streaks, tray refill, loss detection, and seeded determinism."*
+- **Output Obtained:** Shared piece models in `lib/domain/pieces/`, 8 Hexa Lines files in `lib/domain/variants/hexa_lines/`, optional `source` parameter on `IGameFactory.createInitialState`, and 9 AAA unit tests (`49/49` passing).
+- **Team Modifications:** Refined the loss-detection test fixture on a radius-2 board so no pre-filled lines cleared during `resolve()`, keeping the test strictly deterministic.
+- **Lessons Learned / Limitations:** Collecting all completed lines across all 3 hex axes before clearing any cell ensures multi-axis intersecting clears score their full combo bonus.
+
+### Entry 6 — Hexa Merge Variant & Bounded-Generic `TileMerger`
+- **Task / Problem:** Implement the Hexa Merge 6-direction sliding and merging variant with a scoped bounded generic (`IMergeable<T>`), seeded `2`/`4` tile spawns, 1-step undo (`SingleStepUndoPolicy`), target win, and deadlock detection.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Implement the Hexa Merge variant (`MergeTile implements IMergeable<MergeTile>`, bounded `TileMerger<TCell extends IMergeable<TCell>>`, `SlideMove`, `MergeState`, `MergePieceSource`, `MergeRules`, `MergeScoringPolicy`, `MergeProgressModel`, and `MergeFactory`) with AAA unit tests covering 6-direction slides, single-merge-per-turn, seeded determinism, win/loss states, and 1-step undo."*
+- **Output Obtained:** 9 Hexa Merge files in `lib/domain/variants/hexa_merge/` and 9 AAA unit tests (`58/58` passing).
+- **Team Modifications:** Verified with `flutter analyze` and cleaned up an unused `hex_coord.dart` import in `MergeFactory` and an unnecessary `is IUndoable` type check in `hexa_merge_test.dart`.
+- **Lessons Learned / Limitations:** Scoping `IMergeable<T>` to `MergeTile` and `TileMerger` avoids polluting `HexBoard<TCell>` and `GameEngine` while still leveraging bounded generics where merging behavior is genuinely required.
+
 ---
 
 ## 3. Critical Evaluation
