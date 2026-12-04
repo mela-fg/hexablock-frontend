@@ -63,6 +63,14 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Team Modifications:** Verified with `flutter analyze` and cleaned up an unused `hex_coord.dart` import in `MergeFactory` and an unnecessary `is IUndoable` type check in `hexa_merge_test.dart`.
 - **Lessons Learned / Limitations:** Scoping `IMergeable<T>` to `MergeTile` and `TileMerger` avoids polluting `HexBoard<TCell>` and `GameEngine` while still leveraging bounded generics where merging behavior is genuinely required.
 
+### Entry 7 — Client Remote Use Cases, Ports & Documentation Sync
+- **Task / Problem:** Complete the remaining Layer 2 client models, output ports, and use cases (`RegisterUser`, `Login`, `SyncProgress`, `GetLeaderboard`, `SubmitScore`, `GetLevel`) with AAA tests, and synchronize `README.md` and `docs/EXTENSIBILITY.md` with the implemented engine and variants.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Implement the remaining Layer 2 client models, ports, and use cases (`SyncProgressUseCase`, `GetLeaderboardUseCase`, `SubmitScoreUseCase`, `GetLevelUseCase`, `LoginUseCase`, `RegisterUserUseCase`) with AAA unit tests, and update `README.md` and `docs/EXTENSIBILITY.md` to reflect the current engine, variant, and test status."*
+- **Output Obtained:** 5 DTOs in `lib/application/models/`, 4 output ports in `lib/application/ports/`, 6 use cases in `lib/application/use_cases/`, 8 AAA unit tests (`66/66` passing), and updated `README.md` and `docs/EXTENSIBILITY.md`.
+- **Team Modifications:** Added shared `AuthCredentials.validate()` helper to avoid duplicating non-empty validation across `RegisterUserUseCase` and `LoginUseCase`; verified all local README links resolve on disk.
+- **Lessons Learned / Limitations:** Defining pure-Dart output ports (`IAuthGateway`, `ISessionStore`, `IProgressSyncGateway`, `ILeaderboardGateway`) lets UI and backend adapters develop independently without coupling to HTTP transport.
+
 ---
 
 ## 3. Critical Evaluation

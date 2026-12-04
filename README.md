@@ -3,7 +3,7 @@
 [![Flutter CI](https://github.com/mela-fg/hexablock-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/mela-fg/hexablock-frontend/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.44.x-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3.12+-0175C2?logo=dart)
-![Tests](https://img.shields.io/badge/Unit%20Tests-19%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/Unit%20Tests-66%20passing-brightgreen)
 ![License](https://img.shields.io/badge/License-Pending%20Team%20Decision-lightgrey)
 
 **Four hexagonal puzzle games powered by a single generic Clean Architecture engine.**
@@ -31,13 +31,16 @@
 - **Persistence & Networking:** `shared_preferences`, `http`, `intl`
 - **Testing:** `flutter_test`, `mocktail`
 
-### Current Implementation Status (2026-12-01)
-- **Implemented & Verified (`19/19` passing unit tests):**
+### Current Implementation Status (2026-12-04)
+- **Implemented & Verified (`66/66` passing pure-Dart unit tests):**
   - Axial hex geometry: [hex_coord.dart](lib/domain/geometry/hex_coord.dart), [hex_geometry.dart](lib/domain/geometry/hex_geometry.dart), [hex_axis.dart](lib/domain/geometry/hex_axis.dart), [hex_direction.dart](lib/domain/geometry/hex_direction.dart), [board_shape.dart](lib/domain/geometry/board_shape.dart)
-  - Generic board: [cell.dart](lib/domain/board/cell.dart), [hex_board.dart](lib/domain/board/hex_board.dart)
-  - Session lifecycle: [game_status.dart](lib/domain/engine/game_status.dart), [game_session.dart](lib/domain/engine/game_session.dart)
+  - Generic board & cloning: [cell.dart](lib/domain/board/cell.dart), [hex_board.dart](lib/domain/board/hex_board.dart)
+  - Generic engine, session, snapshots, RNG & contracts: [game_status.dart](lib/domain/engine/game_status.dart), [game_session.dart](lib/domain/engine/game_session.dart), [game_snapshot.dart](lib/domain/engine/game_snapshot.dart), [game_engine.dart](lib/domain/engine/game_engine.dart), [seeded_random.dart](lib/domain/engine/seeded_random.dart), [i_game_rules.dart](lib/domain/contracts/i_game_rules.dart), [i_game_factory.dart](lib/domain/contracts/i_game_factory.dart), [i_mergeable.dart](lib/domain/contracts/i_mergeable.dart)
+  - Commands, undo policies & Observer events: [command_history.dart](lib/domain/commands/command_history.dart), [move_command.dart](lib/domain/commands/move_command.dart), [undo_policies.dart](lib/domain/commands/undo_policies.dart), [game_event_bus.dart](lib/domain/events/game_event_bus.dart)
+  - Application use cases, output ports & SOLID AOP: [i_use_case.dart](lib/application/i_use_case.dart), [start_game_use_case.dart](lib/application/use_cases/start_game_use_case.dart), [apply_move_use_case.dart](lib/application/use_cases/apply_move_use_case.dart), [undo_move_use_case.dart](lib/application/use_cases/undo_move_use_case.dart), [redo_move_use_case.dart](lib/application/use_cases/redo_move_use_case.dart), [sync_progress_use_case.dart](lib/application/use_cases/sync_progress_use_case.dart), [tracing_use_case_decorator.dart](lib/infrastructure/aop/tracing_use_case_decorator.dart)
+  - Implemented game variants: **Hexa Lines** ([lines_factory.dart](lib/domain/variants/hexa_lines/lines_factory.dart)) and **Hexa Merge** ([merge_factory.dart](lib/domain/variants/hexa_merge/merge_factory.dart))
   - Provisional 4-game launcher shell: [main.dart](lib/main.dart)
-- **Planned / Next Sprints:** `GameEngine<TCell, TMove, TState>`, `HexBoard.clone()`, `CommandHistory`, rules & UI for the four variants, audio, i18n (`en` / `es`), and backend integration.
+- **Planned / In Progress by Team:** `LevelBuilder`, **Hexa Fit** (15 levels), **Hexa Sort** (10 levels), `HexBoardWidget`, playable Flutter screens & Riverpod ViewModels, HTTP/local storage adapters, audio player adapter, i18n (`en` / `es`), and Android APK build.
 
 ---
 
@@ -96,15 +99,15 @@ See the full step-by-step guide (including how to add a 5th variant such as **He
 
 | Category | Pattern | Purpose in HexaBlock Suite | Status & Location |
 |---|---|---|---|
-| **Creational** | **Abstract Factory** *(mandatory)* | Produces coherent variant families (`HexBoard`, `IPieceSource`, `IGameRules`, `IScoringPolicy`, `IProgressModel`, `IUndoPolicy`, initial state) | Planned (`IGameFactory`, [02_dominio_variantes.mmd](docs/uml/02_dominio_variantes.mmd)) |
-| **Creational** | **Builder** | Assembles `LevelDefinition<TPiece>` step-by-step from JSON/YAML level configs | Planned (`LevelBuilder<TPiece>`, [02_dominio_variantes.mmd](docs/uml/02_dominio_variantes.mmd)) |
-| **Creational** | **Prototype** | Clones `HexBoard<TCell>` and `GameSession<TState>` into `GameSnapshot` for atomic moves, previews, and undo/redo | Planned (`GameSnapshot`, [03_dominio_eventos.mmd](docs/uml/03_dominio_eventos.mmd)) |
+| **Creational** | **Abstract Factory** *(mandatory)* | Produces coherent variant families (`HexBoard`, `IPieceSource`, `IGameRules`, `IScoringPolicy`, `IProgressModel`, `IUndoPolicy`, initial state) | **Implemented** ([i_game_factory.dart](lib/domain/contracts/i_game_factory.dart), [lines_factory.dart](lib/domain/variants/hexa_lines/lines_factory.dart), [merge_factory.dart](lib/domain/variants/hexa_merge/merge_factory.dart)) |
+| **Creational** | **Builder** | Assembles `LevelDefinition<TPiece>` step-by-step from JSON/YAML level configs | Planned (`LevelBuilder<TPiece>`, [level_definition.dart](lib/domain/levels/level_definition.dart)) |
+| **Creational** | **Prototype** | Clones `HexBoard<TCell>`, `PolyHexPiece`, and `GameSession<TState>` into `GameSnapshot` for atomic moves, rotations, and undo/redo | **Implemented** ([game_snapshot.dart](lib/domain/engine/game_snapshot.dart), [poly_hex_piece.dart](lib/domain/pieces/poly_hex_piece.dart)) |
 | **Structural** | **Adapter** | Wraps `SharedPreferences`, `http`, and audio drivers behind pure-Dart application ports | Planned ([05_adaptadores_infraestructura.mmd](docs/uml/05_adaptadores_infraestructura.mmd)) |
-| **Structural** | **Decorator** | Applies SOLID-based AOP (tracing, timing, error handling) over `IUseCase<TReq, TRes>` without touching business logic | Planned (`TracingUseCaseDecorator`, [05_adaptadores_infraestructura.mmd](docs/uml/05_adaptadores_infraestructura.mmd)) |
-| **Structural** | **Composite** | Models poly-hex pieces and closed level regions as compositions of `HexCoord` offsets | Planned (`PolyHexPiece`, `BoardShape`, [board_shape.dart](lib/domain/geometry/board_shape.dart)) |
-| **Behavioral** | **Strategy** *(mandatory)* | Swaps `IGameRules`, `IScoringPolicy`, `IPieceSource`, and `IUndoPolicy` without changing `GameEngine` | Planned ([01_dominio_nucleo.mmd](docs/uml/01_dominio_nucleo.mmd)) |
-| **Behavioral** | **Command** | Encapsulates moves as `MoveCommand` inside `CommandHistory` for unified undo/redo | Planned ([03_dominio_eventos.mmd](docs/uml/03_dominio_eventos.mmd)) |
-| **Behavioral** | **Observer** | Publishes domain events (`lineCleared`, `stackMerged`, `tileMerged`, `gameOver`) via `IGameEventPublisher` | Planned ([03_dominio_eventos.mmd](docs/uml/03_dominio_eventos.mmd)) |
+| **Structural** | **Decorator** | Applies SOLID-based AOP (tracing, timing, error handling) over `IUseCase<TReq, TRes>` without touching business logic | **Implemented** ([tracing_use_case_decorator.dart](lib/infrastructure/aop/tracing_use_case_decorator.dart)) |
+| **Structural** | **Composite** | Models poly-hex pieces and closed level regions as compositions of `HexCoord` offsets | **Implemented** ([poly_hex_piece.dart](lib/domain/pieces/poly_hex_piece.dart), [board_shape.dart](lib/domain/geometry/board_shape.dart)) |
+| **Behavioral** | **Strategy** *(mandatory)* | Swaps `IGameRules`, `IScoringPolicy`, `IPieceSource`, and `IUndoPolicy` without changing `GameEngine` | **Implemented** ([game_engine.dart](lib/domain/engine/game_engine.dart), [i_game_rules.dart](lib/domain/contracts/i_game_rules.dart)) |
+| **Behavioral** | **Command** | Encapsulates moves as `MoveCommand` inside `CommandHistory` for unified undo/redo | **Implemented** ([move_command.dart](lib/domain/commands/move_command.dart), [command_history.dart](lib/domain/commands/command_history.dart)) |
+| **Behavioral** | **Observer** | Publishes domain events (`lineCleared`, `stackMerged`, `tileMerged`, `gameOver`) via `IGameEventPublisher` | **Implemented** ([game_event_bus.dart](lib/domain/events/game_event_bus.dart)) |
 | **Behavioral** | **State** | Models explicit session lifecycle transitions (`playing`, `paused`, `won`, `lost`) | **Implemented** ([game_status.dart](lib/domain/engine/game_status.dart), [game_session.dart](lib/domain/engine/game_session.dart)) |
 
 ```dart
@@ -143,22 +146,33 @@ final class GameSession<TState extends Object> {
 Cross-cutting concerns (execution tracing, latency profiling, centralized error handling) are implemented **without external AOP libraries** using the **SOLID Decorator Pattern** over `IUseCase<TRequest, TResponse>`:
 
 ```dart
-// Planned Layer 3 decorator wrapping any generic use case across all 4 variants
+// Layer 3 AOP decorator wrapping any generic use case across all 4 variants
+// Implemented in lib/infrastructure/aop/tracing_use_case_decorator.dart
 final class TracingUseCaseDecorator<TRequest, TResponse>
     implements IUseCase<TRequest, TResponse> {
-  const TracingUseCaseDecorator(this._inner, this._logger);
+  TracingUseCaseDecorator({
+    required IUseCase<TRequest, TResponse> inner,
+    required ILogger logger,
+  })  : _inner = inner,
+        _logger = logger;
+
   final IUseCase<TRequest, TResponse> _inner;
   final ILogger _logger;
 
   @override
   Future<TResponse> execute(TRequest request) async {
+    final name = _inner.runtimeType.toString();
     final watch = Stopwatch()..start();
-    _logger.info('Executing ${_inner.runtimeType}');
+    _logger.info('Starting $name');
     try {
-      return await _inner.execute(request);
-    } finally {
+      final result = await _inner.execute(request);
       watch.stop();
-      _logger.info('Finished ${_inner.runtimeType} in ${watch.elapsedMilliseconds}ms');
+      _logger.info('Completed $name in ${watch.elapsedMilliseconds}ms');
+      return result;
+    } catch (error) {
+      watch.stop();
+      _logger.error('Failed $name after ${watch.elapsedMilliseconds}ms', error);
+      rethrow;
     }
   }
 }
@@ -201,7 +215,11 @@ All tests follow the **AAA (`Arrange / Act / Assert`)** pattern and the naming c
 flutter test
 ```
 
-- Verified test suites: [hex_geometry_test.dart](test/domain/hex_geometry_test.dart), [hex_board_test.dart](test/domain/hex_board_test.dart), and [game_session_test.dart](test/domain/engine/game_session_test.dart) (`19` unit tests).
+- Verified test suites (`66` passing unit tests):
+  - Geometry & board: [hex_geometry_test.dart](test/domain/hex_geometry_test.dart), [hex_board_test.dart](test/domain/hex_board_test.dart)
+  - Generic engine, snapshots, sessions & commands: [game_session_test.dart](test/domain/engine/game_session_test.dart), [game_snapshot_test.dart](test/domain/engine/game_snapshot_test.dart), [move_result_test.dart](test/domain/engine/move_result_test.dart), [game_engine_test.dart](test/domain/engine/game_engine_test.dart), [command_history_test.dart](test/domain/commands/command_history_test.dart)
+  - Application use cases & AOP: [use_cases_and_aop_test.dart](test/application/use_cases_and_aop_test.dart), [remote_use_cases_test.dart](test/application/remote_use_cases_test.dart)
+  - Variants: [hexa_lines_test.dart](test/domain/variants/hexa_lines/hexa_lines_test.dart), [hexa_merge_test.dart](test/domain/variants/hexa_merge/hexa_merge_test.dart)
 
 ---
 
