@@ -13,6 +13,7 @@ Stack: **Flutter 3.44+ / Dart 3.12+**, **Riverpod (MVVM)**, `http`, `shared_pref
 - **Atomic Turns & Snapshots:** `HexBoard<TCell>` is mutable; provide `HexBoard<TCell>.clone()` and immutable `GameSnapshot<TCell, TState>` before applying moves so failed moves never leave partial board mutations.
 - **Consistent Command Flow:** `ApplyMoveUseCase` MUST execute moves via `CommandHistory` (wrapping `MoveCommand` -> `GameEngine.processMove`), so `UndoMoveUseCase` and `RedoMoveUseCase` share one consistent history governed by `IUndoPolicy` (`NoUndoPolicy`, `SingleStepUndoPolicy`, `UnlimitedUndoPolicy`).
 - **Interface Segregation (ISP):** Separate `IUndoable`, `ITimed`, and `IRandomSeeded` instead of bloating `IGameRules<TCell, TMove, TState>`.
+- **Single Shared Board UI & ViewModel:** All four playable screens MUST reuse `HexBoardWidget<TCell>` and `GameViewModel<TCell, TMove, TState, TPiece>` rather than duplicating custom painters or turn-state notifiers per variant.
 - **4 Variant Instantiations:**
   - **Hexa Lines** (`radius=4`, 61 cells, 3-piece tray, 3-axis line clear, combo/streak, no undo): `<HexColor, PlacePieceMove, LinesState>`
   - **Hexa Fit** (arbitrary closed shape, >=15 JSON levels, 60° rotation, unlimited undo/redo, stars by moves & time): `<PieceId, FitMove, FitState>`

@@ -71,6 +71,14 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Team Modifications:** Added shared `AuthCredentials.validate()` helper to avoid duplicating non-empty validation across `RegisterUserUseCase` and `LoginUseCase`; verified all local README links resolve on disk.
 - **Lessons Learned / Limitations:** Defining pure-Dart output ports (`IAuthGateway`, `ISessionStore`, `IProgressSyncGateway`, `ILeaderboardGateway`) lets UI and backend adapters develop independently without coupling to HTTP transport.
 
+### Entry 8 — Reusable Flutter UI Shell, Generic ViewModel & Playable Lines/Merge Screens
+- **Task / Problem:** Implement the shared Layer 3/4 mobile presentation shell—including a generic `HexBoardWidget<TCell>` and `GameViewModel<TCell, TMove, TState, TPiece>`, Riverpod DI providers, infrastructure adapters, bilingual `en`/`es` strings, platform scaffolds, and playable Hexa Lines and Hexa Merge screens—without duplicating board or state logic across variants.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Implement the first Flutter UI milestone for HexaBlock Suite: create a shared generic `HexBoardWidget<TCell>` and `GameViewModel` wired through `TracingUseCaseDecorator`, add Layer 3/4 logging, audio, and local storage adapters, support English and Spanish localization, build Home, Settings, Hexa Lines, and Hexa Merge screens, generate Android/Web platform scaffolds, and add AAA widget tests."*
+- **Output Obtained:** `HexBoardWidget<TCell>`, `HexLayoutMath`, `PiecePreviewWidget`, `GameDialogs`, `GameViewModel<TCell, TMove, TState, TPiece>`, Riverpod providers in `lib/config/providers.dart`, `ConsoleLogger`, `InMemoryAudioService`, `SharedPreferencesProgressAdapter`, `AppStrings` (`en`/`es`), `HomeScreen`, `SettingsScreen`, `HexaLinesScreen`, `HexaMergeScreen`, Android/Web platform scaffolds, and 5 AAA widget tests (`71/71` total passing).
+- **Team Modifications:** Generated Android and Web platform targets locally (`flutter create`), tested live gameplay in Chrome, and removed the unused default `test/widget_test.dart` boilerplate file.
+- **Lessons Learned / Limitations:** Centralizing board rendering and turn-state management in `HexBoardWidget<TCell>` and `GameViewModel` lets Hexa Lines and Hexa Merge share one UI pipeline and prepares future variants (Hexa Fit, Hexa Sort) as well as drag-and-drop ghost previews with minimal duplication.
+
 ---
 
 ## 3. Critical Evaluation

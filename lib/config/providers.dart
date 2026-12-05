@@ -1,0 +1,64 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../application/ports/i_audio_service.dart';
+import '../application/ports/i_logger.dart';
+import '../application/ports/i_progress_repository.dart';
+import '../domain/pieces/hex_color.dart';
+import '../domain/pieces/poly_hex_piece.dart';
+import '../domain/variants/hexa_lines/lines_factory.dart';
+import '../domain/variants/hexa_lines/lines_state.dart';
+import '../domain/variants/hexa_lines/place_piece_move.dart';
+import '../domain/variants/hexa_merge/merge_factory.dart';
+import '../domain/variants/hexa_merge/merge_state.dart';
+import '../domain/variants/hexa_merge/merge_tile.dart';
+import '../domain/variants/hexa_merge/slide_move.dart';
+import '../infrastructure/audio/in_memory_audio_service.dart';
+import '../infrastructure/logging/console_logger.dart';
+import '../infrastructure/storage/shared_preferences_progress_adapter.dart';
+import '../l10n/app_strings.dart';
+import '../presentation/viewmodels/game_view_model.dart';
+
+final appLanguageProvider = StateProvider<AppLanguage>((_) => AppLanguage.en);
+
+final audioMutedProvider = StateProvider<bool>((_) => false);
+
+final loggerProvider = Provider<ILogger>((_) => const ConsoleLogger());
+
+final audioServiceProvider = Provider<IAudioService>((ref) {
+  final service = InMemoryAudioService();
+  final isMuted = ref.watch(audioMutedProvider);
+  service.setMuted(isMuted);
+  return service;
+});
+
+final progressRepositoryProvider = Provider<IProgressRepository>(
+  (_) => SharedPreferencesProgressAdapter(),
+);
+
+final linesViewModelProvider = StateNotifierProvider.autoDispose<
+    GameViewModel<HexColor, PlacePieceMove, LinesState, PolyHexPiece>,
+    GameViewState<HexColor, LinesState>>((ref) {
+  final vm = GameViewModel<HexColor, PlacePieceMove, LinesState, PolyHexPiece>(
+    gameId: 'hexa-lines',
+    factory: const LinesFactory(),
+    progressRepository: ref.watch(progressRepositoryProvider),
+    audioService: ref.watch(audioServiceProvider),
+    logger: ref.watch(loggerProvider),
+  );
+  vm.start();
+  return vm;
+});
+
+final mergeViewModelProvider = StateNotifierProvider.autoDispose<
+    GameViewModel<MergeTile, SlideMove, MergeState, MergeTile>,
+    GameViewState<MergeTile, MergeState>>((ref) {
+  final vm = GameViewModel<MergeTile, SlideMove, MergeState, MergeTile>(
+    gameId: 'hexa-merge',
+    factory: const MergeFactory(),
+    progressRepository: ref.watch(progressRepositoryProvider),
+    audioService: ref.watch(audioServiceProvider),
+    logger: ref.watch(loggerProvider),
+  );
+  vm.start();
+  return vm;
+});
