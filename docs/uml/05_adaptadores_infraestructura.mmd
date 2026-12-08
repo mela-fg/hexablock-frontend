@@ -125,6 +125,48 @@ class FlutterUi {
   <<Infrastructure / Layer 4>>
 }
 
+class AppTheme {
+  <<Infrastructure / Layer 4>>
+  +darkSynthwave() ThemeData
+}
+
+class AppPalette {
+  <<Infrastructure / Layer 4>>
+  +deepNavy : Color
+  +midnightPurple : Color
+  +hotPink : Color
+  +electricCyan : Color
+  +laserPurple : Color
+  +arcadeBlue : Color
+  +neonYellow : Color
+  +softWhite : Color
+  +variantAccent(gameId: String) Color
+}
+
+class HexBoardWidget~TCell~ {
+  <<Infrastructure / Layer 4>>
+  +board : HexBoard~TCell~
+  +ghostPreview : HexGhostPreview?
+  +onCellTap : ValueChanged~HexCoord~?
+  +onSwipeDirection : ValueChanged~HexDirection~?
+}
+
+class HexGhostPreview {
+  <<Infrastructure / Layer 4>>
+  +cells : Set~HexCoord~
+  +isValid : bool
+  +color : Color
+}
+
+class HexLayoutMath {
+  <<Adapter / Layer 3>>
+  +axialToPixel(coord: HexCoord, hexSize: double, origin: Offset) Offset
+  +pixelToAxial(point: Offset, hexSize: double, origin: Offset) HexCoord
+  +snapPieceOrigin(shape: BoardShape, size: Size, center: Offset, offsets: Iterable~HexCoord~) HexCoord?
+  +hitTest(shape: BoardShape, size: Size, point: Offset) HexCoord?
+  +deltaToDirection(delta: Offset) HexDirection?
+}
+
 class RiverpodContainer {
   <<Infrastructure / Layer 4>>
 }
@@ -177,6 +219,11 @@ LeaderboardApiAdapter --> HttpClientDriver
 AuthApiAdapter --> HttpClientDriver
 AudioPlayerAdapter --> AudioPlayersDriver
 FlutterUi ..> GameViewModel
+FlutterUi --> AppTheme
+FlutterUi --> HexBoardWidget : renders
+AppTheme --> AppPalette : reads tokens
+HexBoardWidget --> HexGhostPreview : overlays
+HexBoardWidget --> HexLayoutMath : projects / snaps
 RiverpodContainer ..> GameViewModel : injects
 RiverpodContainer ..> TracingUseCaseDecorator : composes
 
@@ -186,6 +233,6 @@ classDef infraLayer fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
 
 cssClass "IUseCase,IProgressRepository,IProgressSyncGateway,ILevelRepository,ILeaderboardGateway,IAuthGateway,ISessionStore,IAudioService,IGameEventPublisher" portLayer
-cssClass "ILogger,GameViewModel,GameInputMapper,TracingUseCaseDecorator,ProgressLocalAdapter,ProgressSyncApiAdapter,LevelApiAdapter,LeaderboardApiAdapter,AuthApiAdapter,SessionLocalAdapter,AudioPlayerAdapter,GameEventBus" adapterLayer
-cssClass "FlutterUi,RiverpodContainer,SharedPreferencesDriver,HttpClientDriver,AudioPlayersDriver,ConsoleLoggerDriver" infraLayer
+cssClass "ILogger,GameViewModel,GameInputMapper,TracingUseCaseDecorator,ProgressLocalAdapter,ProgressSyncApiAdapter,LevelApiAdapter,LeaderboardApiAdapter,AuthApiAdapter,SessionLocalAdapter,AudioPlayerAdapter,GameEventBus,HexLayoutMath" adapterLayer
+cssClass "FlutterUi,AppTheme,AppPalette,HexBoardWidget,HexGhostPreview,RiverpodContainer,SharedPreferencesDriver,HttpClientDriver,AudioPlayersDriver,ConsoleLoggerDriver" infraLayer
 cssClass "AdaptersLegend" legendStyle

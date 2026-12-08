@@ -79,6 +79,14 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Team Modifications:** Generated Android and Web platform targets locally (`flutter create`), tested live gameplay in Chrome, and removed the unused default `test/widget_test.dart` boilerplate file.
 - **Lessons Learned / Limitations:** Centralizing board rendering and turn-state management in `HexBoardWidget<TCell>` and `GameViewModel` lets Hexa Lines and Hexa Merge share one UI pipeline and prepares future variants (Hexa Fit, Hexa Sort) as well as drag-and-drop ghost previews with minimal duplication.
 
+### Entry 9 — Synthwave Neon Palette, Centralized `AppTheme` & Drag-and-Drop Live Ghost Preview
+- **Task / Problem:** Adopt the team's official Synthwave / Neon Arcade visual identity across the Flutter UI, document the color palette in `AGENTS.md`, upgrade Hexa Lines from tap-only input to drag-and-drop with live placement preview (`HexGhostPreview`), and synchronize UML diagrams (`05` and `07`).
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Document the new Synthwave Neon Arcade color palette in `AGENTS.md`, restyle all existing Flutter screens and shared widgets to match the new palette and visual vibe, implement drag-and-drop with live ghost placement preview for Hexa Lines via the shared `HexBoardWidget<TCell>`, and update the affected UML diagrams."*
+- **Output Obtained:** Palette specification in root and frontend `AGENTS.md`, centralized `AppPalette` & `AppTheme.darkSynthwave()` in `lib/presentation/theme/app_theme.dart`, inverse axial snapping in `HexLayoutMath` (`pixelToAxial`, `snapPieceOrigin`), variant-agnostic `HexGhostPreview` in `HexBoardWidget<TCell>`, `PieceDragFeedback` + drag-and-drop `DragTarget` in `HexaLinesScreen`, restyled Home/Settings/Merge/HUD widgets, updated `05_adaptadores_infraestructura` and `07_clean_capas` `.mmd`/`.svg` diagrams, and new AAA unit/widget tests.
+- **Team Modifications:** Reserved the HEXI hexagonal robot mascot for a future iteration while applying the full 8-color palette immediately, and verified drag snapping and ghost rendering via widget tests and local browser testing.
+- **Lessons Learned / Limitations:** Keeping `HexGhostPreview` and `HexLayoutMath.snapPieceOrigin` variant-agnostic allows both Hexa Lines and upcoming Hexa Fit to share the same live placement preview overlay without duplicating board math.
+
 ---
 
 ## 3. Critical Evaluation

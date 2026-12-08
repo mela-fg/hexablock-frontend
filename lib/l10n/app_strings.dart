@@ -56,8 +56,8 @@ final class AppStrings {
   String get retry => _isEs ? 'Reintentar' : 'Retry';
   String get backToMenu => _isEs ? 'Menú' : 'Menu';
   String get trayHint => _isEs
-      ? 'Selecciona una pieza y toca una celda del tablero'
-      : 'Select a piece and tap a board cell to place';
+      ? 'Arrastra una pieza al tablero (o toca para colocar)'
+      : 'Drag a piece onto the board (or tap to place)';
   String get mergeHint => _isEs
       ? 'Desliza en el tablero o usa las flechas en 6 direcciones'
       : 'Swipe on the board or use the 6 direction buttons';

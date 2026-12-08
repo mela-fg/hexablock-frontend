@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'config/providers.dart';
 import 'l10n/app_strings.dart';
 import 'presentation/screens/home_screen.dart';
+import 'presentation/theme/app_theme.dart';
 
 void main() {
   runApp(const ProviderScope(child: HexaBlockApp()));
@@ -19,7 +20,8 @@ final class HexaBlockApp extends ConsumerWidget {
 
     return MaterialApp(
       title: strings.appTitle,
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.indigo),
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.darkSynthwave(),
       home: const HomeScreen(),
     );
   }

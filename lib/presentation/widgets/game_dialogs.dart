@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_strings.dart';
+import '../theme/app_theme.dart';
 
 /// Shared compact metric badge used in variant HUD headers.
 final class GameHudChip extends StatelessWidget {
@@ -8,29 +9,46 @@ final class GameHudChip extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
+    this.accentColor = AppPalette.electricCyan,
   });
 
   final String label;
   final String value;
+  final Color accentColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        color: AppPalette.midnightPurple,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.5),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: accentColor.withValues(alpha: 0.14),
+            blurRadius: 10,
+          ),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall,
+            label.toUpperCase(),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: accentColor,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w600,
+                ),
           ),
           Text(
             value,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: AppPalette.softWhite,
                   fontWeight: FontWeight.bold,
                 ),
           ),
@@ -48,14 +66,29 @@ Future<void> showGameEndDialog({
   required int score,
   required VoidCallback onRetry,
 }) {
+  final accent = won ? AppPalette.neonYellow : AppPalette.hotPink;
+
   return showDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) => AlertDialog(
-      title: Text(won ? strings.victoryTitle : strings.gameOverTitle),
+      icon: Icon(
+        won ? Icons.emoji_events_rounded : Icons.replay_circle_filled_rounded,
+        color: accent,
+        size: 40,
+      ),
+      title: Text(
+        won ? strings.victoryTitle : strings.gameOverTitle,
+        style: TextStyle(
+          color: accent,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
       content: Text(
         '${won ? strings.victoryMessage : strings.gameOverMessage}\n'
         '${strings.score}: $score',
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: AppPalette.softWhite),
       ),
       actions: [
         TextButton(

@@ -81,6 +81,80 @@ abstract final class HexLayoutMath {
     return origin + unitCenter(coord) * hexSize;
   }
 
+  /// Computes the visual unit-space bounding-box center for [offsets].
+  static Offset pieceUnitCenter(Iterable<HexCoord> offsets) {
+    var hasAny = false;
+    var minX = double.infinity;
+    var maxX = double.negativeInfinity;
+    var minY = double.infinity;
+    var maxY = double.negativeInfinity;
+
+    for (final coord in offsets) {
+      hasAny = true;
+      final c = unitCenter(coord);
+      minX = math.min(minX, c.dx - _sqrt3 / 2);
+      maxX = math.max(maxX, c.dx + _sqrt3 / 2);
+      minY = math.min(minY, c.dy - 1.0);
+      maxY = math.max(maxY, c.dy + 1.0);
+    }
+    if (!hasAny) {
+      return Offset.zero;
+    }
+    return Offset((minX + maxX) / 2, (minY + maxY) / 2);
+  }
+
+  /// Inverse pointy-top projection from canvas [point] to the nearest [HexCoord].
+  static HexCoord pixelToAxial(Offset point, double hexSize, Offset origin) {
+    if (hexSize <= 0) {
+      return const HexCoord(0, 0);
+    }
+    final dx = (point.dx - origin.dx) / hexSize;
+    final dy = (point.dy - origin.dy) / hexSize;
+    final qFloat = (_sqrt3 / 3.0) * dx - (1.0 / 3.0) * dy;
+    final rFloat = (2.0 / 3.0) * dy;
+    final sFloat = -qFloat - rFloat;
+
+    var rq = qFloat.round();
+    var rr = rFloat.round();
+    final rs = sFloat.round();
+
+    final qDiff = (rq - qFloat).abs();
+    final rDiff = (rr - rFloat).abs();
+    final sDiff = (rs - sFloat).abs();
+
+    if (qDiff > rDiff && qDiff > sDiff) {
+      rq = -rr - rs;
+    } else if (rDiff > sDiff) {
+      rr = -rq - rs;
+    }
+    return HexCoord(rq, rr);
+  }
+
+  /// Snaps a dragged polyhex's visual center to its origin coordinate on [boardShape].
+  static HexCoord? snapPieceOrigin(
+    BoardShape boardShape,
+    Size canvasSize,
+    Offset pieceVisualCenterLocal,
+    Iterable<HexCoord> pieceOffsets,
+  ) {
+    final offsets = pieceOffsets.toList(growable: false);
+    if (offsets.isEmpty || boardShape.coordinates.isEmpty) {
+      return null;
+    }
+    final hexSize = fitHexSize(boardShape, canvasSize);
+    final origin = boardOrigin(boardShape, canvasSize, hexSize);
+    final anchorPoint =
+        pieceVisualCenterLocal - pieceUnitCenter(offsets) * hexSize;
+    final candidate = pixelToAxial(anchorPoint, hexSize, origin);
+
+    for (final offset in offsets) {
+      if (boardShape.contains(candidate + offset)) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
   /// Returns the nearest coordinate in [shape] at [point], or `null` if outside.
   static HexCoord? hitTest(
     BoardShape shape,

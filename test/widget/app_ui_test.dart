@@ -185,5 +185,105 @@ void main() {
       // Assert
       expect(container.read(mergeViewModelProvider).canUndo, isFalse);
     });
+
+    test('should_round_pixels_and_snap_piece_origin_when_using_hex_layout_math', () {
+      // Arrange
+      final shape = BoardShape.hexagon(4);
+      const canvasSize = Size(360, 360);
+      final hexSize = HexLayoutMath.fitHexSize(shape, canvasSize);
+      final origin = HexLayoutMath.boardOrigin(shape, canvasSize, hexSize);
+      const multiOffsets = [HexCoord(0, 0), HexCoord(1, 0)];
+      final nearPoint =
+          HexLayoutMath.axialToPixel(const HexCoord(2, -1), hexSize, origin) +
+              const Offset(3, -2);
+      final pieceCenterAtOrigin =
+          HexLayoutMath.axialToPixel(const HexCoord(0, 0), hexSize, origin) +
+              HexLayoutMath.pieceUnitCenter(multiOffsets) * hexSize;
+
+      // Act
+      final rounded = HexLayoutMath.pixelToAxial(nearPoint, hexSize, origin);
+      final snapped = HexLayoutMath.snapPieceOrigin(
+        shape,
+        canvasSize,
+        pieceCenterAtOrigin,
+        multiOffsets,
+      );
+      final outOfBounds = HexLayoutMath.snapPieceOrigin(
+        shape,
+        canvasSize,
+        const Offset(-500, -500),
+        multiOffsets,
+      );
+
+      // Assert
+      expect(rounded, const HexCoord(2, -1));
+      expect(snapped, const HexCoord(0, 0));
+      expect(outOfBounds, isNull);
+    });
+
+    testWidgets(
+      'should_place_piece_with_live_ghost_preview_when_dragging_on_hexa_lines_screen',
+      (tester) async {
+        // Arrange
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              linesViewModelProvider.overrideWith((ref) {
+                final vm = GameViewModel<HexColor, PlacePieceMove, LinesState,
+                    PolyHexPiece>(
+                  gameId: 'hexa-lines',
+                  factory: const LinesFactory(),
+                  progressRepository: ref.watch(progressRepositoryProvider),
+                  audioService: ref.watch(audioServiceProvider),
+                  logger: ref.watch(loggerProvider),
+                  initialSeed: 101,
+                );
+                vm.start();
+                return vm;
+              }),
+            ],
+            child: const HexaBlockApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Hexa Lines'));
+        await tester.pumpAndSettle();
+
+        final firstDraggable = find.byType(Draggable<PolyHexPiece>).first;
+        final boardFinder = find.byType(HexBoardWidget<HexColor>);
+        final dragStart = tester.getCenter(firstDraggable);
+        final dropTarget =
+            tester.getCenter(boardFinder) + const Offset(0, 40);
+
+        // Act: drag over board center and check live ghost preview before drop.
+        final gesture = await tester.startGesture(dragStart);
+        await tester.pump();
+        await gesture.moveTo(dropTarget);
+        await tester.pump();
+
+        final boardDuringDrag =
+            tester.widget<HexBoardWidget<HexColor>>(boardFinder);
+
+        // Assert: valid ghost preview is visible during hover.
+        expect(boardDuringDrag.ghostPreview, isNotNull);
+        expect(boardDuringDrag.ghostPreview!.isValid, isTrue);
+        expect(boardDuringDrag.ghostPreview!.cells, isNotEmpty);
+
+        // Act: release to place piece.
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        // Assert: ghost clears and move commits to engine.
+        final boardAfterDrop =
+            tester.widget<HexBoardWidget<HexColor>>(boardFinder);
+        final container = ProviderScope.containerOf(
+          tester.element(boardFinder),
+        );
+        final linesState = container.read(linesViewModelProvider);
+        expect(boardAfterDrop.ghostPreview, isNull);
+        expect(linesState.session?.state.score, greaterThan(0));
+        expect(linesState.session?.state.tray, hasLength(2));
+      },
+    );
   });
 }

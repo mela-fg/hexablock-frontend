@@ -20,6 +20,18 @@ Stack: **Flutter 3.44+ / Dart 3.12+**, **Riverpod (MVVM)**, `http`, `shared_pref
   - **Hexa Sort** (`radius=2`, 19 cells, color stacks, cascade transfers, clear 10 matching, >=10 levels, no undo): `<ColorStack, PlaceStackMove, SortState>`
   - **Hexa Merge** (`radius=2`, 6-direction slide, merge equal tiles, seeded 2/4 spawn, 1-step undo, target/endless): `<MergeTile, SlideMove, MergeState>` (where `MergeTile implements IMergeable<MergeTile>`).
 
+## Visual Identity & Color Palette (Synthwave / Neon Arcade)
+- **Official Brand Palette (centralized in `lib/presentation/theme/app_theme.dart`):**
+  - `Deep Navy` `#101426` — primary app canvas / scaffold background
+  - `Midnight Purple` `#130F2D` — elevated surfaces, cards, app bar, board frame
+  - `Hot Pink` `#FF4FD8` — primary accent & **Hexa Lines** variant accent
+  - `Electric Cyan` `#33E7FF` — secondary accent, neon glow & **Hexa Sort** variant accent
+  - `Laser Purple` `#8B5CFF` — borders, secondary glow & **Hexa Merge** variant accent
+  - `Arcade Blue` `#3B82F6` — interactive blue highlights & tiles
+  - `Neon Yellow` `#FFE45E` — stars, combos, best scores & **Hexa Fit** variant accent
+  - `Soft White` `#F4F7FF` — primary typography & icons on dark surfaces
+- **Planned Future Mascot:** **HEXI** (hexagonal robot mascot — reserved for a future iteration, not yet implemented).
+
 ## Required Verification Commands
 Run before opening or merging any PR:
 - `flutter analyze` (zero errors/warnings)

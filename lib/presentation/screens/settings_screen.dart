@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/providers.dart';
 import '../../l10n/app_strings.dart';
+import '../theme/app_theme.dart';
 
 /// Settings screen providing language selection (`en`/`es`) and audio mute.
 final class SettingsScreen extends ConsumerWidget {
@@ -19,29 +20,48 @@ final class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          ListTile(
-            leading: const Icon(Icons.language),
-            title: Text(strings.languageLabel),
-            trailing: SegmentedButton<AppLanguage>(
-              segments: const [
-                ButtonSegment(value: AppLanguage.en, label: Text('EN')),
-                ButtonSegment(value: AppLanguage.es, label: Text('ES')),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(
+                    Icons.language,
+                    color: AppPalette.electricCyan,
+                  ),
+                  title: Text(
+                    strings.languageLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  trailing: SegmentedButton<AppLanguage>(
+                    segments: const [
+                      ButtonSegment(value: AppLanguage.en, label: Text('EN')),
+                      ButtonSegment(value: AppLanguage.es, label: Text('ES')),
+                    ],
+                    selected: {language},
+                    onSelectionChanged: (selection) {
+                      ref.read(appLanguageProvider.notifier).state =
+                          selection.first;
+                    },
+                  ),
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: Icon(
+                    muted ? Icons.volume_off : Icons.volume_up,
+                    color: AppPalette.hotPink,
+                  ),
+                  title: Text(
+                    strings.audioMutedLabel,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(strings.audioMutedHint),
+                  value: muted,
+                  onChanged: (value) {
+                    ref.read(audioMutedProvider.notifier).state = value;
+                  },
+                ),
               ],
-              selected: {language},
-              onSelectionChanged: (selection) {
-                ref.read(appLanguageProvider.notifier).state = selection.first;
-              },
             ),
-          ),
-          const Divider(),
-          SwitchListTile(
-            secondary: Icon(muted ? Icons.volume_off : Icons.volume_up),
-            title: Text(strings.audioMutedLabel),
-            subtitle: Text(strings.audioMutedHint),
-            value: muted,
-            onChanged: (value) {
-              ref.read(audioMutedProvider.notifier).state = value;
-            },
           ),
         ],
       ),

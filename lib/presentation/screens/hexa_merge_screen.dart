@@ -8,6 +8,7 @@ import '../../domain/variants/hexa_merge/merge_state.dart';
 import '../../domain/variants/hexa_merge/merge_tile.dart';
 import '../../domain/variants/hexa_merge/slide_move.dart';
 import '../../l10n/app_strings.dart';
+import '../theme/app_theme.dart';
 import '../widgets/game_dialogs.dart';
 import '../widgets/hex_board_widget.dart';
 
@@ -83,42 +84,71 @@ class _HexaMergeScreenState extends ConsumerState<HexaMergeScreen> {
               runSpacing: 8,
               alignment: WrapAlignment.center,
               children: [
-                GameHudChip(label: strings.score, value: '${gameState.score}'),
-                GameHudChip(label: strings.best, value: '${viewState.bestScore}'),
+                GameHudChip(
+                  label: strings.score,
+                  value: '${gameState.score}',
+                  accentColor: AppPalette.laserPurple,
+                ),
+                GameHudChip(
+                  label: strings.best,
+                  value: '${viewState.bestScore}',
+                  accentColor: AppPalette.neonYellow,
+                ),
                 GameHudChip(
                   label: strings.target,
                   value: '${gameState.targetValue}',
+                  accentColor: AppPalette.electricCyan,
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Expanded(
-              child: HexBoardWidget<MergeTile>(
-                board: board,
-                cellBuilder: (cell) {
-                  final tile = cell.content;
-                  if (tile == null) {
-                    return const HexCellVisual(
-                      fillColor: Color(0xFFE8EEF5),
-                      borderColor: Color(0xFF9FB0C4),
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppPalette.boardBackdrop,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: AppPalette.laserPurple.withValues(alpha: 0.55),
+                    width: 1.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppPalette.laserPurple.withValues(alpha: 0.18),
+                      blurRadius: 18,
+                    ),
+                  ],
+                ),
+                child: HexBoardWidget<MergeTile>(
+                  board: board,
+                  cellBuilder: (cell) {
+                    final tile = cell.content;
+                    if (tile == null) {
+                      return const HexCellVisual(
+                        fillColor: AppPalette.emptyHexFill,
+                        borderColor: AppPalette.emptyHexBorder,
+                      );
+                    }
+                    final fill = _tileColor(tile.value);
+                    return HexCellVisual(
+                      fillColor: fill,
+                      borderColor: AppPalette.softWhite.withValues(alpha: 0.7),
+                      label: '${tile.value}',
+                      textColor: _tileTextColor(tile.value),
+                      glowColor: fill,
                     );
-                  }
-                  return HexCellVisual(
-                    fillColor: _tileColor(tile.value),
-                    borderColor: Colors.white70,
-                    label: '${tile.value}',
-                    textColor: tile.value <= 4 ? const Color(0xFF2B3445) : Colors.white,
-                  );
-                },
-                onSwipeDirection: (dir) => vm.submitMove(SlideMove(dir)),
+                  },
+                  onSwipeDirection: (dir) => vm.submitMove(SlideMove(dir)),
+                ),
               ),
             ),
+            const SizedBox(height: 8),
             Text(
               viewState.errorMessage ?? strings.mergeHint,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: viewState.errorMessage != null
                         ? Theme.of(context).colorScheme.error
-                        : null,
+                        : AppPalette.softWhite.withValues(alpha: 0.75),
                   ),
             ),
             const SizedBox(height: 8),
@@ -141,16 +171,21 @@ class _HexaMergeScreenState extends ConsumerState<HexaMergeScreen> {
   }
 
   Color _tileColor(int value) => switch (value) {
-        2 => const Color(0xFFEEE4DA),
-        4 => const Color(0xFFEDE0C8),
-        8 => const Color(0xFFF2B179),
-        16 => const Color(0xFFF59563),
-        32 => const Color(0xFFF67C5F),
-        64 => const Color(0xFFF65E3B),
-        128 => const Color(0xFFEDCF72),
-        256 => const Color(0xFFEDCC61),
-        512 => const Color(0xFFEDC850),
-        1024 => const Color(0xFFEDC53F),
-        _ => const Color(0xFF3C3A32),
+        2 => const Color(0xFF2A2458),
+        4 => AppPalette.arcadeBlue,
+        8 => AppPalette.electricCyan,
+        16 => AppPalette.neonMint,
+        32 => AppPalette.laserPurple,
+        64 => AppPalette.hotPink,
+        128 => const Color(0xFFFF2E93),
+        256 => AppPalette.neonYellow,
+        512 => const Color(0xFFFFEE88),
+        1024 => const Color(0xFFFFF4B8),
+        _ => AppPalette.softWhite,
+      };
+
+  Color _tileTextColor(int value) => switch (value) {
+        8 || 16 || 256 || 512 || 1024 || 2048 => AppPalette.deepNavy,
+        _ => AppPalette.softWhite,
       };
 }
