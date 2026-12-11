@@ -124,6 +124,13 @@ class IPieceSource~TPiece~ {
   +hasRemaining() bool
 }
 
+class PlayerProgress {
+  +gameId : String
+  +bestScore : int
+  +completedLevels : Set~String~
+  +starsByLevel : Map~String, int~
+}
+
 class IProgressModel~TState extends Object~ {
   <<interface>>
   +evaluateProgress(session: GameSession~TState~) PlayerProgress
@@ -138,6 +145,8 @@ class IRandomSeeded {
 
 class IGameEventPublisher {
   <<interface>>
+  +subscribe(listener: IGameEventListener) void
+  +unsubscribe(listener: IGameEventListener) void
   +publish(event: GameEvent) void
 }
 
@@ -176,11 +185,12 @@ GameEngine --> IGameEventPublisher : Observer
 GameEngine ..> GameSnapshot : Prototype
 GameEngine ..> MoveResult
 IGameRules ..> RuleResolution
+IProgressModel ..> PlayerProgress
 
 classDef domainImpl fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 classDef domainPlan fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
 
 cssClass "HexAxis,HexDirection,HexCoord,HexGeometry,BoardShape,Cell,HexBoard,GameStatus,GameSession" domainImpl
-cssClass "GameSnapshot,RuleResolution,MoveResult,IGameRules,IScoringPolicy,IPieceSource,IProgressModel,IRandomSeeded,IGameEventPublisher,GameEngine" domainPlan
+cssClass "GameSnapshot,RuleResolution,MoveResult,IGameRules,IScoringPolicy,IPieceSource,PlayerProgress,IProgressModel,IRandomSeeded,IGameEventPublisher,GameEngine" domainPlan
 cssClass "LayerLegend" legendStyle

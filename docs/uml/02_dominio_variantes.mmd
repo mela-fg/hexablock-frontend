@@ -17,9 +17,10 @@ class IMergeable~T~ {
   +mergeWith(other: T) T
 }
 
-class IUndoable {
+class IUndoPolicy {
   <<interface>>
-  +supportsUndo : bool
+  +canUndo(historyDepth: int) bool
+  +maxHistoryDepth : int?
 }
 
 class ITimed {
@@ -31,6 +32,7 @@ class IRandomSeeded {
   <<interface>>
   +seed : int
   +nextInt(max: int) int
+  +nextDouble() double
 }
 
 class IPieceSource~TPiece~ {
@@ -210,8 +212,6 @@ class VariantLegend {
 
 IMergeable <|.. MergeTile : bounded generic
 ITimed <|.. FitState : ISP
-IUndoable <|.. FitRules : ISP
-IUndoable <|.. MergeRules : ISP
 
 IGameRules <|.. LinesRules : Strategy
 IGameRules <|.. FitRules : Strategy
@@ -223,6 +223,7 @@ MergeRules ..> IRandomSeeded : seeded spawn
 LinesFactory ..> IRandomSeeded : seeded tray
 SortFactory ..> IRandomSeeded : seeded tray
 
+IGameFactory ..> IUndoPolicy : creates
 IGameFactory <|.. LinesFactory : Abstract Factory
 IGameFactory <|.. FitFactory : Abstract Factory
 IGameFactory <|.. SortFactory : Abstract Factory
@@ -244,6 +245,6 @@ classDef domainCore fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 classDef domainVariant fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
 
-cssClass "IGameRules,IMergeable,IUndoable,ITimed,IRandomSeeded,IPieceSource,IScoringPolicy,IProgressModel,IGameFactory,ILevelBuilder,LevelBuilder,LevelDefinition" domainCore
+cssClass "IGameRules,IMergeable,IUndoPolicy,ITimed,IRandomSeeded,IPieceSource,IScoringPolicy,IProgressModel,IGameFactory,ILevelBuilder,LevelBuilder,LevelDefinition" domainCore
 cssClass "HexColor,PieceId,PolyHexPiece,ColorStack,MergeTile,PlacePieceMove,FitMoveAction,FitMove,PlaceStackMove,SlideMove,LinesState,FitState,SortState,MergeState,LinesRules,FitRules,SortRules,MergeRules,LinesFactory,FitFactory,SortFactory,MergeFactory" domainVariant
 cssClass "VariantLegend" legendStyle

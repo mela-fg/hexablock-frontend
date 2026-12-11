@@ -87,6 +87,14 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Team Modifications:** Reserved the HEXI hexagonal robot mascot for a future iteration while applying the full 8-color palette immediately, and verified drag snapping and ghost rendering via widget tests and local browser testing.
 - **Lessons Learned / Limitations:** Keeping `HexGhostPreview` and `HexLayoutMath.snapPieceOrigin` variant-agnostic allows both Hexa Lines and upcoming Hexa Fit to share the same live placement preview overlay without duplicating board math.
 
+### Entry 10 — Cross-Diagram Domain UML Harmonization
+- **Task / Problem:** Audit all domain UML diagrams (`01_dominio_nucleo`, `02_dominio_variantes`, `03_dominio_eventos`) for cross-diagram inconsistencies and align conflicting contracts, domain references, and rendered SVGs across `01`, `02`, `03`, `04`, and `06`.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Find all inconsistencies across the domain diagrams in `hexablock-frontend`, then plan and fix Cross-Diagram Inconsistencies #1–#5 (`IGameEventPublisher` from `03`, `IRandomSeeded` best-suited version, `GameEngine` from `01`, migrate `PlayerProgress` from `04` to `01`, replace `IUndoable` with `IUndoPolicy`, and defer #6)."*
+- **Output Obtained:** Full UML inconsistency audit; updated `.mmd` sources and re-rendered `.svg` diagrams for `01_dominio_nucleo`, `02_dominio_variantes`, `03_dominio_eventos`, `04_aplicacion`, and `06_extensibilidad`.
+- **Team Modifications:** Team reviewed the implementation plan, selected `domainPlan` styling for migrated `PlayerProgress` in `01_dominio_nucleo` until color/legend cleanup (#6), and scoped `IUndoable -> IUndoPolicy` replacement to the UML diagrams and rendered SVGs.
+- **Lessons Learned / Limitations:** Migrating `PlayerProgress` from `04_aplicacion` to `01_dominio_nucleo` and converting its Application-layer entry into a `<<domain>>` reference restores strict Clean Architecture inward dependency direction across the UML suite.
+
 ---
 
 ## 3. Critical Evaluation

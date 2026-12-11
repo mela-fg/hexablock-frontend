@@ -107,16 +107,13 @@ class IAudioService {
   +setMuted(muted: bool) Future~void~
 }
 
-class PlayerProgress {
-  +gameId : String
-  +bestScore : int
-  +completedLevels : Set~String~
-  +starsByLevel : Map~String, int~
-}
-
 class SyncResult {
   +synced : bool
   +syncedAt : DateTime
+}
+
+class PlayerProgress {
+  <<domain>>
 }
 
 class IGameFactory {
@@ -175,6 +172,6 @@ classDef appLayer fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 classDef domainRef fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
 
-cssClass "IUseCase,StartGameUseCase,ApplyMoveUseCase,UndoMoveUseCase,RedoMoveUseCase,SaveProgressUseCase,SyncProgressUseCase,GetLeaderboardUseCase,GetLevelUseCase,RegisterUserUseCase,LoginUseCase,IProgressRepository,IProgressSyncGateway,ILeaderboardGateway,ILevelRepository,IAuthGateway,ISessionStore,IAudioService,PlayerProgress,SyncResult" appLayer
-cssClass "IGameFactory,GameEngine,CommandHistory,MoveCommand" domainRef
+cssClass "IUseCase,StartGameUseCase,ApplyMoveUseCase,UndoMoveUseCase,RedoMoveUseCase,SaveProgressUseCase,SyncProgressUseCase,GetLeaderboardUseCase,GetLevelUseCase,RegisterUserUseCase,LoginUseCase,IProgressRepository,IProgressSyncGateway,ILeaderboardGateway,ILevelRepository,IAuthGateway,ISessionStore,IAudioService,SyncResult" appLayer
+cssClass "PlayerProgress,IGameFactory,GameEngine,CommandHistory,MoveCommand" domainRef
 cssClass "AppLegend" legendStyle

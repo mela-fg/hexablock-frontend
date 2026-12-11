@@ -38,6 +38,11 @@ class GameSnapshot~TCell, TState extends Object~ {
 }
 
 class GameEngine~TCell, TMove, TState extends Object~ {
+  -board : HexBoard~TCell~
+  -rules : IGameRules~TCell, TMove, TState~
+  -scoringPolicy : IScoringPolicy~TState~
+  -eventPublisher : IGameEventPublisher
+  -session : GameSession~TState~
   +processMove(move: TMove) MoveResult~TState~
   +snapshot() GameSnapshot~TCell, TState~
   +restore(snapshot: GameSnapshot~TCell, TState~) void
