@@ -92,7 +92,7 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Tool:** Antigravity (Gemini)
 - **Prompt (faithful paraphrase):** *"Find all inconsistencies across the domain diagrams in `hexablock-frontend`, then plan and fix Cross-Diagram Inconsistencies #1–#5 (`IGameEventPublisher` from `03`, `IRandomSeeded` best-suited version, `GameEngine` from `01`, migrate `PlayerProgress` from `04` to `01`, replace `IUndoable` with `IUndoPolicy`, and defer #6)."*
 - **Output Obtained:** Full UML inconsistency audit; updated `.mmd` sources and re-rendered `.svg` diagrams for `01_dominio_nucleo`, `02_dominio_variantes`, `03_dominio_eventos`, `04_aplicacion`, and `06_extensibilidad`.
-- **Team Modifications:** Team reviewed the implementation plan, selected `domainPlan` styling for migrated `PlayerProgress` in `01_dominio_nucleo` until color/legend cleanup (#6), and scoped `IUndoable -> IUndoPolicy` replacement to the UML diagrams and rendered SVGs.
+- **Team Modifications:** Team reviewed the implementation plan, selected `domainPlan` styling for migrated `PlayerProgress` in `01_dominio_nucleo`, dropped the redundant `IUndoable` contract across code, tests, docs, and UML in favor of `IUndoPolicy` Strategy, and applied inline Mermaid `style` rules for consistent SVG coloring.
 - **Lessons Learned / Limitations:** Migrating `PlayerProgress` from `04_aplicacion` to `01_dominio_nucleo` and converting its Application-layer entry into a `<<domain>>` reference restores strict Clean Architecture inward dependency direction across the UML suite.
 
 ---

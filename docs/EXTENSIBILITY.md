@@ -19,7 +19,7 @@ Because all variant-specific data types (`TCell`, `TMove`, `TState`, `TPiece`) a
 | `lib/domain/geometry/` (`HexCoord`, `HexGeometry`, `HexAxis`, `HexDirection`, `BoardShape`) | Layer 1 (Domain) | **No** |
 | `lib/domain/board/` (`Cell<TCell>`, `HexBoard<TCell>`) | Layer 1 (Domain) | **No** |
 | `lib/domain/engine/` (`GameStatus`, `GameSession<TState>`, `GameEngine<TCell, TMove, TState>`, `GameSnapshot`, `MoveResult`, `RuleResolution`) | Layer 1 (Domain) | **No** |
-| `lib/domain/contracts/` (`IGameRules`, `IGameFactory`, `IScoringPolicy`, `IPieceSource`, `IProgressModel`, `IUndoPolicy`, `IRandomSeeded`, `IUndoable`, `ITimed`) | Layer 1 (Domain) | **No** |
+| `lib/domain/contracts/` (`IGameRules`, `IGameFactory`, `IScoringPolicy`, `IPieceSource`, `IProgressModel`, `IUndoPolicy`, `IRandomSeeded`, `ITimed`) | Layer 1 (Domain) | **No** |
 | `lib/domain/commands/` & `lib/domain/events/` (`CommandHistory`, `MoveCommand`, `IGameEventPublisher`) | Layer 1 (Domain) | **No** |
 | `lib/application/` (`StartGameUseCase`, `ApplyMoveUseCase`, `UndoMoveUseCase`, `RedoMoveUseCase`, `SaveProgressUseCase`, `SyncProgressUseCase`, `GetLeaderboardUseCase`, `GetLevelUseCase`) | Layer 2 (Application) | **No** |
 | `lib/presentation/viewmodels/` (`GameViewModel`) & `lib/infrastructure/` (`TracingUseCaseDecorator`, `ProgressLocalAdapter`, `LevelApiAdapter`) | Layer 3–4 | **No** (except registering the new factory in the composition root `lib/config/`) |
@@ -56,7 +56,7 @@ Create the variant-specific types without touching `HexBoard<TCell>` or `GameEng
 3. `fill_state.dart`: Define immutable `FillState` (`levelId`, `moveCount`, `elapsedSeconds`, `cursorPosition`) implementing `ITimed`.
 
 ### Step 2 — Implement Strategy Contracts (`lib/domain/variants/hexa_fill/`)
-4. `fill_rules.dart`: Implement `IGameRules<FillColor, PaintCellMove, FillState>` and `IUndoable`:
+4. `fill_rules.dart`: Implement `IGameRules<FillColor, PaintCellMove, FillState>`:
    - `isValid`: checks `board.contains(move.target)` and adjacency/empty-cell rules using `HexGeometry.neighbors`.
    - `apply`: places `FillColor` via `board.setContent(...)` and returns updated `FillState`.
    - `resolve`: emits `GameEvent`s if a region is completed.

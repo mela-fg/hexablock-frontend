@@ -4,9 +4,8 @@ import 'package:hexablock_frontend/application/use_cases/apply_move_use_case.dar
 import 'package:hexablock_frontend/application/use_cases/start_game_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/undo_move_use_case.dart';
 import 'package:hexablock_frontend/domain/board/hex_board.dart';
-import 'package:hexablock_frontend/domain/contracts/i_game_rules.dart';
+import 'package:hexablock_frontend/domain/commands/undo_policies.dart';
 import 'package:hexablock_frontend/domain/contracts/i_piece_source.dart';
-import 'package:hexablock_frontend/domain/contracts/i_undoable.dart';
 import 'package:hexablock_frontend/domain/engine/game_engine.dart';
 import 'package:hexablock_frontend/domain/engine/game_status.dart';
 import 'package:hexablock_frontend/domain/engine/seeded_random.dart';
@@ -318,13 +317,13 @@ void main() {
       await undoMove.execute(const NoParams());
 
       // Assert
-      final IGameRules<MergeTile, SlideMove, MergeState> rules =
-          MergeRules(pieceSource: _FixedTileSource([2]));
       expect(movesMade.length, 2);
       expect(started.history.canUndo, isFalse);
       expect(started.history.undoDepth, 0);
-      expect(rules, isA<IUndoable>());
-      expect((rules as IUndoable).supportsUndo, isTrue);
+      expect(
+        const MergeFactory().createUndoPolicy(),
+        isA<SingleStepUndoPolicy>(),
+      );
     });
   });
 }

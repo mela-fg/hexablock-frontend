@@ -116,8 +116,18 @@ IUndoPolicy <|.. NoUndoPolicy
 IUndoPolicy <|.. SingleStepUndoPolicy
 IUndoPolicy <|.. UnlimitedUndoPolicy
 
-classDef domainEvent fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
+style GameEventType fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style GameEvent fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style IGameEventListener fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style IGameEventPublisher fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style GameSnapshot fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style GameEngine fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style IGameCommand fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style MoveCommand fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style IUndoPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style NoUndoPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style SingleStepUndoPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style UnlimitedUndoPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style CommandHistory fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 
-cssClass "GameEventType,GameEvent,IGameEventListener,IGameEventPublisher,GameSnapshot,GameEngine,IGameCommand,MoveCommand,IUndoPolicy,NoUndoPolicy,SingleStepUndoPolicy,UnlimitedUndoPolicy,CommandHistory" domainEvent
-cssClass "EventsLegend" legendStyle
+style EventsLegend fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333

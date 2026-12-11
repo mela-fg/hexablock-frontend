@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_frontend/application/use_cases/apply_move_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/start_game_use_case.dart';
 import 'package:hexablock_frontend/domain/board/hex_board.dart';
+import 'package:hexablock_frontend/domain/commands/undo_policies.dart';
 import 'package:hexablock_frontend/domain/contracts/i_piece_source.dart';
-import 'package:hexablock_frontend/domain/contracts/i_undoable.dart';
 import 'package:hexablock_frontend/domain/engine/game_engine.dart';
 import 'package:hexablock_frontend/domain/engine/game_status.dart';
 import 'package:hexablock_frontend/domain/engine/seeded_random.dart';
@@ -412,11 +412,7 @@ void main() {
       expect(result.accepted, isTrue);
       expect(started.history.canUndo, isFalse);
       expect(started.history.undoDepth, 0);
-      expect(
-        LinesRules(pieceSource: const LinesFactory().createPieceSource())
-            is IUndoable,
-        isFalse,
-      );
+      expect(const LinesFactory().createUndoPolicy(), isA<NoUndoPolicy>());
     });
   });
 }

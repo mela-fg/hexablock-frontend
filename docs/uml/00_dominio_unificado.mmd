@@ -1,0 +1,529 @@
+classDiagram
+direction TB
+
+%% Layer 1 - Unified Domain Class Diagram (Core Engine + Variants + Events/Commands)
+
+class HexAxis {
+  <<enumeration>>
+  q
+  r
+  s
+}
+
+class HexDirection {
+  <<enumeration>>
+  e
+  se
+  sw
+  w
+  nw
+  ne
+}
+
+class HexCoord {
+  +q : int
+  +r : int
+  +s : int
+  +HexCoord(q: int, r: int)
+  +operator+(other: HexCoord) HexCoord
+}
+
+class HexGeometry {
+  <<abstract>>
+  +step(origin: HexCoord, direction: HexDirection)$ HexCoord
+  +neighbors(origin: HexCoord)$ List~HexCoord~
+  +distance(a: HexCoord, b: HexCoord)$ int
+  +rotate(coord: HexCoord, clockwiseSteps: int)$ HexCoord
+  +axisLine(shape: BoardShape, anchor: HexCoord, axis: HexAxis)$ List~HexCoord~
+}
+
+class BoardShape {
+  +coordinates : Set~HexCoord~
+  +size : int
+  +BoardShape(coordinates: Iterable~HexCoord~)
+  +BoardShape.hexagon(radius: int)$ BoardShape
+  +contains(coord: HexCoord) bool
+}
+
+class Cell~TCell~ {
+  +position : HexCoord
+  +content : TCell?
+  +isEmpty : bool
+  +Cell(position: HexCoord, content: TCell?)
+}
+
+class HexBoard~TCell~ {
+  +shape : BoardShape
+  -cells : Map~HexCoord, Cell~
+  +cellCount : int
+  +HexBoard.empty(shape: BoardShape)$ HexBoard~TCell~
+  +contains(coord: HexCoord) bool
+  +getCell(coord: HexCoord) Cell~TCell~?
+  +getContent(coord: HexCoord) TCell?
+  +setContent(coord: HexCoord, value: TCell?) void
+  +getNeighbors(coord: HexCoord) List~HexCoord~
+  +getAxisLine(coord: HexCoord, axis: HexAxis) List~HexCoord~
+  +clone() HexBoard~TCell~
+}
+
+class GameStatus {
+  <<enumeration>>
+  playing
+  paused
+  won
+  lost
+  +isTerminal : bool
+}
+
+class GameSession~TState extends Object~ {
+  +state : TState
+  +status : GameStatus
+  +canMove : bool
+  +GameSession.start(initialState: TState)$ GameSession~TState~
+  +updateState(nextState: TState) GameSession~TState~
+  +pause() GameSession~TState~
+  +resume() GameSession~TState~
+  +finish(outcome: GameStatus) GameSession~TState~
+}
+
+class GameSnapshot~TCell, TState extends Object~ {
+  +board : HexBoard~TCell~
+  +session : GameSession~TState~
+  +timestamp : DateTime
+}
+
+class RuleResolution~TState extends Object~ {
+  +nextState : TState
+  +events : List~GameEvent~
+  +clearedCount : int
+}
+
+class MoveResult~TState extends Object~ {
+  +accepted : bool
+  +session : GameSession~TState~
+  +events : List~GameEvent~
+  +errorMessage : String?
+}
+
+class IGameRules~TCell, TMove, TState extends Object~ {
+  <<interface>>
+  +isValid(board: HexBoard~TCell~, move: TMove, state: TState) bool
+  +apply(board: HexBoard~TCell~, move: TMove, state: TState) TState
+  +resolve(board: HexBoard~TCell~, state: TState) RuleResolution~TState~
+  +evaluateEnd(board: HexBoard~TCell~, state: TState) GameStatus
+}
+
+class IScoringPolicy~TState extends Object~ {
+  <<interface>>
+  +applyScore(state: TState, resolution: RuleResolution~TState~) TState
+}
+
+class IPieceSource~TPiece~ {
+  <<interface>>
+  +nextBatch() List~TPiece~
+  +hasRemaining() bool
+}
+
+class PlayerProgress {
+  +gameId : String
+  +bestScore : int
+  +completedLevels : Set~String~
+  +starsByLevel : Map~String, int~
+}
+
+class IProgressModel~TState extends Object~ {
+  <<interface>>
+  +evaluateProgress(session: GameSession~TState~) PlayerProgress
+}
+
+class IMergeable~T~ {
+  <<interface>>
+  +canMergeWith(other: T) bool
+  +mergeWith(other: T) T
+}
+
+class ITimed {
+  <<interface>>
+  +elapsedSeconds : int
+}
+
+class IRandomSeeded {
+  <<interface>>
+  +seed : int
+  +nextInt(max: int) int
+  +nextDouble() double
+}
+
+class GameEngine~TCell, TMove, TState extends Object~ {
+  -board : HexBoard~TCell~
+  -rules : IGameRules~TCell, TMove, TState~
+  -scoringPolicy : IScoringPolicy~TState~
+  -eventPublisher : IGameEventPublisher
+  -session : GameSession~TState~
+  +processMove(move: TMove) MoveResult~TState~
+  +snapshot() GameSnapshot~TCell, TState~
+  +restore(snapshot: GameSnapshot~TCell, TState~) void
+}
+
+class IGameFactory~TCell, TMove, TState extends Object, TPiece~ {
+  <<interface>>
+  +createBoard(level: LevelDefinition~TPiece~?) HexBoard~TCell~
+  +createPieceSource(level: LevelDefinition~TPiece~?, rng: IRandomSeeded?) IPieceSource~TPiece~
+  +createRules(source: IPieceSource~TPiece~) IGameRules~TCell, TMove, TState~
+  +createScoringPolicy() IScoringPolicy~TState~
+  +createProgressModel() IProgressModel~TState~
+  +createUndoPolicy() IUndoPolicy
+  +createInitialState(level: LevelDefinition~TPiece~?) TState
+}
+
+class ILevelBuilder~TPiece~ {
+  <<interface>>
+  +setGameId(gameId: String) void
+  +setShape(shape: BoardShape) void
+  +setPieces(pieces: List~TPiece~) void
+  +setGoals(goals: Map) void
+  +build() LevelDefinition~TPiece~
+}
+
+class LevelBuilder~TPiece~ {
+  +build() LevelDefinition~TPiece~
+}
+
+class LevelDefinition~TPiece~ {
+  +gameId : String
+  +levelId : String
+  +shape : BoardShape
+  +pieces : List~TPiece~
+  +goals : Map
+}
+
+class GameEventType {
+  <<enumeration>>
+  lineCleared
+  stackMerged
+  tileMerged
+  levelCompleted
+  gameOver
+  moveRejected
+}
+
+class GameEvent {
+  +type : GameEventType
+  +timestamp : DateTime
+  +details : Map~String, Object~
+}
+
+class IGameEventListener {
+  <<interface>>
+  +onEvent(event: GameEvent) void
+}
+
+class IGameEventPublisher {
+  <<interface>>
+  +subscribe(listener: IGameEventListener) void
+  +unsubscribe(listener: IGameEventListener) void
+  +publish(event: GameEvent) void
+}
+
+class IGameCommand~TState extends Object~ {
+  <<interface>>
+  +execute() MoveResult~TState~
+  +undo() void
+  +redo() MoveResult~TState~
+}
+
+class MoveCommand~TCell, TMove, TState extends Object~ {
+  -engine : GameEngine~TCell, TMove, TState~
+  -move : TMove
+  -before : GameSnapshot~TCell, TState~?
+  -after : GameSnapshot~TCell, TState~?
+  +execute() MoveResult~TState~
+  +undo() void
+  +redo() MoveResult~TState~
+}
+
+class IUndoPolicy {
+  <<interface>>
+  +canUndo(historyDepth: int) bool
+  +maxHistoryDepth : int?
+}
+
+class NoUndoPolicy {
+  <<Lines / Sort>>
+  +canUndo(historyDepth: int) bool
+}
+
+class SingleStepUndoPolicy {
+  <<Merge>>
+  +canUndo(historyDepth: int) bool
+}
+
+class UnlimitedUndoPolicy {
+  <<Fit>>
+  +canUndo(historyDepth: int) bool
+}
+
+class CommandHistory~TState extends Object~ {
+  -undoStack : List~IGameCommand~
+  -redoStack : List~IGameCommand~
+  -policy : IUndoPolicy
+  +canUndo : bool
+  +canRedo : bool
+  +execute(command: IGameCommand~TState~) MoveResult~TState~
+  +undo() void
+  +redo() MoveResult~TState~
+}
+
+class HexColor {
+  <<enumeration>>
+  red
+  blue
+  green
+  amber
+  purple
+  teal
+}
+
+class PieceId {
+  +value : String
+}
+
+class PolyHexPiece {
+  +id : PieceId
+  +offsets : List~HexCoord~
+  +color : HexColor
+  +rotate(steps: int) PolyHexPiece
+}
+
+class ColorStack {
+  +layers : List~HexColor~
+  +topColor : HexColor?
+  +topCount : int
+  +length : int
+}
+
+class MergeTile {
+  +value : int
+  +canMergeWith(other: MergeTile) bool
+  +mergeWith(other: MergeTile) MergeTile
+}
+
+class PlacePieceMove {
+  +piece : PolyHexPiece
+  +target : HexCoord
+}
+
+class FitMoveAction {
+  <<enumeration>>
+  place
+  remove
+  rotate
+}
+
+class FitMove {
+  +action : FitMoveAction
+  +pieceId : PieceId
+  +target : HexCoord?
+  +rotationSteps : int
+}
+
+class PlaceStackMove {
+  +stack : ColorStack
+  +target : HexCoord
+}
+
+class SlideMove {
+  +direction : HexDirection
+}
+
+class LinesState {
+  +score : int
+  +combo : int
+  +streak : int
+  +tray : List~PolyHexPiece~
+}
+
+class FitState {
+  +levelId : String
+  +moveCount : int
+  +elapsedSeconds : int
+  +remainingPieces : List~PolyHexPiece~
+}
+
+class SortState {
+  +levelId : String
+  +goalsReached : int
+  +targetGoals : int
+  +tray : List~ColorStack~
+}
+
+class MergeState {
+  +score : int
+  +targetValue : int
+  +seed : int
+}
+
+class LinesRules {
+  <<bind HexColor, PlacePieceMove, LinesState>>
+}
+
+class FitRules {
+  <<bind PieceId, FitMove, FitState>>
+}
+
+class SortRules {
+  <<bind ColorStack, PlaceStackMove, SortState>>
+}
+
+class MergeRules {
+  <<bind MergeTile, SlideMove, MergeState>>
+}
+
+class LinesFactory {
+  <<bind HexColor, PlacePieceMove, LinesState, PolyHexPiece>>
+}
+
+class FitFactory {
+  <<bind PieceId, FitMove, FitState, PolyHexPiece>>
+}
+
+class SortFactory {
+  <<bind ColorStack, PlaceStackMove, SortState, ColorStack>>
+}
+
+class MergeFactory {
+  <<bind MergeTile, SlideMove, MergeState, MergeTile>>
+}
+
+class DomainLegend {
+  <<Legend>>
+  Green = Layer 1 Core Engine &amp; Contracts
+  Teal = Layer 1 Events, Snapshots &amp; Commands
+  Blue = Layer 1 Variant Instantiations
+}
+
+HexGeometry ..> HexCoord
+HexGeometry ..> HexDirection
+HexGeometry ..> HexAxis
+HexGeometry ..> BoardShape
+BoardShape "1" *-- "1..*" HexCoord : defines
+HexBoard "1" *-- "1..*" Cell : contains
+Cell --> HexCoord
+HexBoard --> BoardShape
+HexBoard ..> HexGeometry
+GameSession --> GameStatus
+GameEngine --> HexBoard
+GameEngine --> GameSession
+GameEngine --> IGameRules : Strategy
+GameEngine --> IScoringPolicy : Strategy
+GameEngine --> IGameEventPublisher : Observer
+GameEngine ..> GameSnapshot : Prototype
+GameEngine ..> MoveResult
+IGameRules ..> RuleResolution
+IProgressModel ..> PlayerProgress
+
+GameEvent --> GameEventType
+IGameEventPublisher ..> GameEvent : publishes
+IGameEventPublisher --> IGameEventListener : notifies
+IGameCommand <|.. MoveCommand : Command
+MoveCommand --> GameEngine
+MoveCommand --> GameSnapshot
+CommandHistory --> IGameCommand : tracks
+CommandHistory --> IUndoPolicy : Strategy
+IUndoPolicy <|.. NoUndoPolicy
+IUndoPolicy <|.. SingleStepUndoPolicy
+IUndoPolicy <|.. UnlimitedUndoPolicy
+
+IMergeable <|.. MergeTile : bounded generic
+ITimed <|.. FitState : ISP
+
+IGameRules <|.. LinesRules : Strategy
+IGameRules <|.. FitRules : Strategy
+IGameRules <|.. SortRules : Strategy
+IGameRules <|.. MergeRules : Strategy
+
+MergeRules ..> IMergeable : merges
+MergeRules ..> IRandomSeeded : seeded spawn
+LinesFactory ..> IRandomSeeded : seeded tray
+SortFactory ..> IRandomSeeded : seeded tray
+
+IGameFactory ..> IUndoPolicy : creates
+IGameFactory <|.. LinesFactory : Abstract Factory
+IGameFactory <|.. FitFactory : Abstract Factory
+IGameFactory <|.. SortFactory : Abstract Factory
+IGameFactory <|.. MergeFactory : Abstract Factory
+
+LinesFactory ..> LinesRules : creates
+FitFactory ..> FitRules : creates
+SortFactory ..> SortRules : creates
+MergeFactory ..> MergeRules : creates
+
+ILevelBuilder <|.. LevelBuilder
+LevelBuilder ..> LevelDefinition : Builder
+FitMove --> FitMoveAction
+FitMove --> PieceId
+PlacePieceMove --> PolyHexPiece
+PlaceStackMove --> ColorStack
+
+style HexAxis fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style HexDirection fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style HexCoord fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style HexGeometry fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style BoardShape fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style Cell fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style HexBoard fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style GameStatus fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style GameSession fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style GameEngine fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style GameSnapshot fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style RuleResolution fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style MoveResult fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IGameRules fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IScoringPolicy fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IPieceSource fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style PlayerProgress fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IProgressModel fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IGameFactory fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style ILevelBuilder fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style LevelBuilder fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style LevelDefinition fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IMergeable fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style ITimed fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IRandomSeeded fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+
+style GameEventType fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style GameEvent fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style IGameEventListener fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style IGameEventPublisher fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style IGameCommand fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style MoveCommand fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style IUndoPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style NoUndoPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style SingleStepUndoPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style UnlimitedUndoPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style CommandHistory fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+
+style HexColor fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style PieceId fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style PolyHexPiece fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style ColorStack fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style MergeTile fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style PlacePieceMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitMoveAction fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style PlaceStackMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style SlideMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style LinesState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style SortState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style MergeState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style LinesRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style SortRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style MergeRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style LinesFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style SortFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style MergeFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+
+style DomainLegend fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333

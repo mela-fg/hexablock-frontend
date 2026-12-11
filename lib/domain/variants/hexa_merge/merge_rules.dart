@@ -2,7 +2,6 @@ import '../../board/hex_board.dart';
 import '../../contracts/i_game_rules.dart';
 import '../../contracts/i_piece_source.dart';
 import '../../contracts/i_random_seeded.dart';
-import '../../contracts/i_undoable.dart';
 import '../../engine/game_status.dart';
 import '../../engine/rule_resolution.dart';
 import '../../engine/seeded_random.dart';
@@ -18,9 +17,8 @@ import 'slide_move.dart';
 import 'tile_merger.dart';
 
 /// Hexa Merge rules: 6-direction sliding, equal-tile merging, seeded 2/4 spawns,
-/// and 1-step undo capability (`IUndoable`).
-final class MergeRules
-    implements IGameRules<MergeTile, SlideMove, MergeState>, IUndoable {
+/// paired with `SingleStepUndoPolicy` in `MergeFactory`.
+final class MergeRules implements IGameRules<MergeTile, SlideMove, MergeState> {
   MergeRules({
     required IPieceSource<MergeTile> pieceSource,
     IRandomSeeded? rng,
@@ -35,9 +33,6 @@ final class MergeRules
   final IPieceSource<MergeTile> _pieceSource;
   final IRandomSeeded _rng;
   final TileMerger<MergeTile> _merger;
-
-  @override
-  bool get supportsUndo => true;
 
   @override
   bool isValid(

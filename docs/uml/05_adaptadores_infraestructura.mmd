@@ -227,12 +227,39 @@ HexBoardWidget --> HexLayoutMath : projects / snaps
 RiverpodContainer ..> GameViewModel : injects
 RiverpodContainer ..> TracingUseCaseDecorator : composes
 
-classDef portLayer fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
-classDef adapterLayer fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-classDef infraLayer fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
-classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
+style IUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style IProgressRepository fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style IProgressSyncGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style ILevelRepository fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style ILeaderboardGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style IAuthGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style ISessionStore fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style IAudioService fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style IGameEventPublisher fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 
-cssClass "IUseCase,IProgressRepository,IProgressSyncGateway,ILevelRepository,ILeaderboardGateway,IAuthGateway,ISessionStore,IAudioService,IGameEventPublisher" portLayer
-cssClass "ILogger,GameViewModel,GameInputMapper,TracingUseCaseDecorator,ProgressLocalAdapter,ProgressSyncApiAdapter,LevelApiAdapter,LeaderboardApiAdapter,AuthApiAdapter,SessionLocalAdapter,AudioPlayerAdapter,GameEventBus,HexLayoutMath" adapterLayer
-cssClass "FlutterUi,AppTheme,AppPalette,HexBoardWidget,HexGhostPreview,RiverpodContainer,SharedPreferencesDriver,HttpClientDriver,AudioPlayersDriver,ConsoleLoggerDriver" infraLayer
-cssClass "AdaptersLegend" legendStyle
+style ILogger fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style GameViewModel fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style GameInputMapper fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style TracingUseCaseDecorator fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style ProgressLocalAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style ProgressSyncApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style LevelApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style LeaderboardApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style AuthApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style SessionLocalAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style AudioPlayerAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style GameEventBus fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style HexLayoutMath fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+
+style FlutterUi fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style AppTheme fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style AppPalette fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style HexBoardWidget fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style HexGhostPreview fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style RiverpodContainer fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style SharedPreferencesDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style HttpClientDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style AudioPlayersDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style ConsoleLoggerDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+
+style AdaptersLegend fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333

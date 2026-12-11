@@ -168,10 +168,30 @@ RegisterUserUseCase --> ISessionStore
 LoginUseCase --> IAuthGateway
 LoginUseCase --> ISessionStore
 
-classDef appLayer fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
-classDef domainRef fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
+style IUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style StartGameUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style ApplyMoveUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style UndoMoveUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style RedoMoveUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style SaveProgressUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style SyncProgressUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style GetLeaderboardUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style GetLevelUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style RegisterUserUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style LoginUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style IProgressRepository fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style IProgressSyncGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style ILeaderboardGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style ILevelRepository fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style IAuthGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style ISessionStore fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style IAudioService fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style SyncResult fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 
-cssClass "IUseCase,StartGameUseCase,ApplyMoveUseCase,UndoMoveUseCase,RedoMoveUseCase,SaveProgressUseCase,SyncProgressUseCase,GetLeaderboardUseCase,GetLevelUseCase,RegisterUserUseCase,LoginUseCase,IProgressRepository,IProgressSyncGateway,ILeaderboardGateway,ILevelRepository,IAuthGateway,ISessionStore,IAudioService,SyncResult" appLayer
-cssClass "PlayerProgress,IGameFactory,GameEngine,CommandHistory,MoveCommand" domainRef
-cssClass "AppLegend" legendStyle
+style PlayerProgress fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style IGameFactory fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style GameEngine fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style CommandHistory fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style MoveCommand fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+
+style AppLegend fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333

@@ -136,7 +136,7 @@ final class GameSession<TState extends Object> {
    ```
 2. **Open/Closed Principle (OCP):** `GameEngine<TCell, TMove, TState>` orchestrates turns against `IGameRules<TCell, TMove, TState>`. New variants (e.g., `Hexa Fill`) extend the system by implementing `IGameRules` and `IGameFactory` without editing `GameEngine`.
 3. **Liskov Substitution Principle (LSP):** Any `IGameRules` implementation (`LinesRules`, `FitRules`, `SortRules`, `MergeRules`) and any `IUndoPolicy` (`NoUndoPolicy`, `SingleStepUndoPolicy`, `UnlimitedUndoPolicy`) is substitutable at runtime without `switch (gameId)` checks in the engine.
-4. **Interface Segregation Principle (ISP):** Variant-optional capabilities are split into `IUndoable`, `ITimed`, and `IRandomSeeded` instead of forcing `Hexa Lines` to implement undo or `Hexa Fit` to depend on RNG seeds.
+4. **Interface Segregation Principle (ISP):** Variant-optional capabilities are split into `ITimed`, `IRandomSeeded`, `IMergeable<T>`, and narrow Layer 2 ports (`IProgressRepository`, `IProgressSyncGateway`, `ILevelRepository`, `ILeaderboardGateway`, `IAuthGateway`) while `IUndoPolicy` Strategy governs undo depth per variant.
 5. **Dependency Inversion Principle (DIP):** Use cases in Layer 2 depend exclusively on pure-Dart ports (`IProgressRepository`, `ILevelRepository`, `IAuthGateway`), while HTTP/storage adapters in Layer 3/4 implement those ports inward.
 
 ---
