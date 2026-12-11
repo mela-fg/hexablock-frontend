@@ -95,6 +95,14 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Team Modifications:** Team reviewed the implementation plan, selected `domainPlan` styling for migrated `PlayerProgress` in `01_dominio_nucleo` until color/legend cleanup (#6), and scoped `IUndoable -> IUndoPolicy` replacement to the UML diagrams and rendered SVGs.
 - **Lessons Learned / Limitations:** Migrating `PlayerProgress` from `04_aplicacion` to `01_dominio_nucleo` and converting its Application-layer entry into a `<<domain>>` reference restores strict Clean Architecture inward dependency direction across the UML suite.
 
+### Entry 11 — Cross-Layer UML Harmonization (`03`, `05`, `06`, `07`) & `README.md` Sync
+- **Task / Problem:** Resolve cross-layer inconsistencies across the UML suite (`GameEventBus` layer placement, `IGameEventPublisher` color/layer mismatch in `05`, `06_extensibilidad` variant labels & missing `MergeFactory`, `07_clean_capas` `AudioPlayerAdapter` target & missing domain contracts) and align `README.md`.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Walk through the Cross-Layer Diagram Inconsistencies one by one to align on a correction plan, then execute and commit the updates across UML diagrams (`03`, `05`, `06`, `07`), rendered SVGs, `README.md`, and `AI_USAGE.md`."*
+- **Output Obtained:** Updated `.mmd` sources and re-rendered `.svg` diagrams for `03_dominio_eventos`, `05_adaptadores_infraestructura`, `06_extensibilidad`, and `07_clean_capas`, plus updated Layer Breakdown in `README.md`.
+- **Team Modifications:** Team approved moving `GameEventBus` to Layer 1 Domain in UML and `README.md`, removing orphaned `IGameEventPublisher` from `05`, explicitly tagging variant implementation status in `06`, expanding Layer 1 `CONTRACTS` in `07`, and leaving `IRandomSeeded` grouping in `06` unchanged.
+- **Lessons Learned / Limitations:** Because `StartGameUseCase` (Layer 2) defaults to `GameEventBus.new`, keeping `GameEventBus` in Layer 1 Domain (`lib/domain/events/`) across both code and UML maintains strict inward Clean Architecture dependencies.
+
 ---
 
 ## 3. Critical Evaluation

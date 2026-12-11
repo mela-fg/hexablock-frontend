@@ -36,10 +36,6 @@ class IAudioService {
   <<port - Layer 2>>
 }
 
-class IGameEventPublisher {
-  <<port - Layer 1>>
-}
-
 class ILogger {
   <<port - Layer 3>>
   +info(message: String) void
@@ -112,13 +108,6 @@ class AudioPlayerAdapter {
   <<Adapter / Layer 3>>
   +playEffect(effectId: String) Future~void~
   +setMuted(muted: bool) Future~void~
-}
-
-class GameEventBus {
-  <<Adapter / Layer 3>>
-  +subscribe(listener: IGameEventListener) void
-  +unsubscribe(listener: IGameEventListener) void
-  +publish(event: GameEvent) void
 }
 
 class FlutterUi {
@@ -208,7 +197,6 @@ ILeaderboardGateway <|.. LeaderboardApiAdapter
 IAuthGateway <|.. AuthApiAdapter
 ISessionStore <|.. SessionLocalAdapter
 IAudioService <|.. AudioPlayerAdapter
-IGameEventPublisher <|.. GameEventBus
 ILogger <|.. ConsoleLoggerDriver
 
 ProgressLocalAdapter --> SharedPreferencesDriver
@@ -232,7 +220,7 @@ classDef adapterLayer fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
 classDef infraLayer fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
 
-cssClass "IUseCase,IProgressRepository,IProgressSyncGateway,ILevelRepository,ILeaderboardGateway,IAuthGateway,ISessionStore,IAudioService,IGameEventPublisher" portLayer
-cssClass "ILogger,GameViewModel,GameInputMapper,TracingUseCaseDecorator,ProgressLocalAdapter,ProgressSyncApiAdapter,LevelApiAdapter,LeaderboardApiAdapter,AuthApiAdapter,SessionLocalAdapter,AudioPlayerAdapter,GameEventBus,HexLayoutMath" adapterLayer
+cssClass "IUseCase,IProgressRepository,IProgressSyncGateway,ILevelRepository,ILeaderboardGateway,IAuthGateway,ISessionStore,IAudioService" portLayer
+cssClass "ILogger,GameViewModel,GameInputMapper,TracingUseCaseDecorator,ProgressLocalAdapter,ProgressSyncApiAdapter,LevelApiAdapter,LeaderboardApiAdapter,AuthApiAdapter,SessionLocalAdapter,AudioPlayerAdapter,HexLayoutMath" adapterLayer
 cssClass "FlutterUi,AppTheme,AppPalette,HexBoardWidget,HexGhostPreview,RiverpodContainer,SharedPreferencesDriver,HttpClientDriver,AudioPlayersDriver,ConsoleLoggerDriver" infraLayer
 cssClass "AdaptersLegend" legendStyle
