@@ -31,6 +31,13 @@ class IGameEventPublisher {
   +publish(event: GameEvent) void
 }
 
+class GameEventBus {
+  -listeners : List~IGameEventListener~
+  +subscribe(listener: IGameEventListener) void
+  +unsubscribe(listener: IGameEventListener) void
+  +publish(event: GameEvent) void
+}
+
 class GameSnapshot~TCell, TState extends Object~ {
   +board : HexBoard~TCell~
   +session : GameSession~TState~
@@ -105,6 +112,7 @@ class EventsLegend {
 GameEvent --> GameEventType
 IGameEventPublisher ..> GameEvent : publishes
 IGameEventPublisher --> IGameEventListener : notifies
+IGameEventPublisher <|.. GameEventBus : Observer
 GameEngine --> IGameEventPublisher : Observer
 GameEngine ..> GameSnapshot : creates/restores
 IGameCommand <|.. MoveCommand : Command
@@ -120,6 +128,7 @@ style GameEventType fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style GameEvent fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style IGameEventListener fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style IGameEventPublisher fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style GameEventBus fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style GameSnapshot fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style GameEngine fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style IGameCommand fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d

@@ -17,7 +17,7 @@ subgraph L3["Layer 3: Interface Adapters &amp; SOLID AOP"]
   AOP["TracingUseCaseDecorator (AOP via IUseCase)"]
   AD_LOCAL["ProgressLocalAdapter / SessionLocalAdapter"]
   AD_API["LevelApiAdapter / LeaderboardApiAdapter / ProgressSyncApiAdapter / AuthApiAdapter"]
-  AD_BUS["GameEventBus / AudioPlayerAdapter"]
+  AD_AUDIO["AudioPlayerAdapter"]
 end
 
 subgraph L2["Layer 2: Application (Pure Dart — Use Cases &amp; Output Ports)"]
@@ -29,8 +29,8 @@ end
 subgraph L1["Layer 1: Domain / Entities (Pure Dart — Generic Core Engine)"]
   direction LR
   GEO["HexCoord, HexGeometry, HexAxis, HexDirection, BoardShape, Cell&lt;TCell&gt;, HexBoard&lt;TCell&gt;"]
-  ENG["GameStatus, GameSession&lt;TState&gt;, GameEngine&lt;TCell,TMove,TState&gt;, GameSnapshot, CommandHistory"]
-  CONTRACTS["IGameRules, IGameFactory, IScoringPolicy, IPieceSource, IProgressModel, IUndoPolicy, IMergeable, IGameEventPublisher"]
+  ENG["GameStatus, GameSession&lt;TState&gt;, GameEngine&lt;TCell,TMove,TState&gt;, GameSnapshot, CommandHistory, GameEventBus"]
+  CONTRACTS["IGameRules, IGameFactory, IScoringPolicy, IPieceSource, IProgressModel, IUndoPolicy, IMergeable, IGameEventPublisher, IGameEventListener, IGameCommand, IRandomSeeded, ITimed, ILevelBuilder"]
 end
 
 subgraph LEGEND["Clean Architecture Color Legend"]
@@ -46,7 +46,7 @@ VM -->|"invokes"| AOP
 AOP -->|"decorates"| UC
 AD_LOCAL -. "implements" .-> PORTS
 AD_API -. "implements" .-> PORTS
-AD_BUS -. "implements" .-> CONTRACTS
+AD_AUDIO -. "implements" .-> PORTS
 L3 -->|"depends inward on"| L2
 L2 -->|"depends inward on"| L1
 
@@ -56,6 +56,6 @@ classDef l2Style fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 classDef l1Style fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 
 class FL,RIV,HTTP,PREF,AUD,LG4 l4Style
-class VM,AOP,AD_LOCAL,AD_API,AD_BUS,LG3 l3Style
+class VM,AOP,AD_LOCAL,AD_API,AD_AUDIO,LG3 l3Style
 class UC,PORTS,LG2 l2Style
 class GEO,ENG,CONTRACTS,LG1 l1Style

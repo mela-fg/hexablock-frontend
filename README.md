@@ -61,9 +61,9 @@ HexaBlock Suite strictly follows **Clean Architecture** with an **inward-only de
 ![Clean Architecture Layers](docs/uml/rendered/07_clean_capas.svg)
 
 ### Layer Breakdown
-1. **Layer 1 — Domain (`lib/domain/`):** Axial hex geometry, `HexBoard<TCell>`, `GameSession<TState>`, `GameEngine<TCell, TMove, TState>`, `CommandHistory`, `IGameRules`, `IGameFactory`, `IScoringPolicy`, `IPieceSource`, `IProgressModel`, `IUndoPolicy`, and variant implementations.
+1. **Layer 1 — Domain (`lib/domain/`):** Axial hex geometry, `HexBoard<TCell>`, `GameSession<TState>`, `GameEngine<TCell, TMove, TState>`, `CommandHistory`, `GameEventBus`, `IGameRules`, `IGameFactory`, `IScoringPolicy`, `IPieceSource`, `IProgressModel`, `IUndoPolicy`, and variant implementations.
 2. **Layer 2 — Application (`lib/application/`):** Generic use cases implementing `IUseCase<TReq, TRes>` (`StartGameUseCase`, `ApplyMoveUseCase`, `UndoMoveUseCase`, `RedoMoveUseCase`, `SaveProgressUseCase`, `SyncProgressUseCase`, `GetLeaderboardUseCase`, `GetLevelUseCase`, `LoginUseCase`, `RegisterUserUseCase`) and output ports (`IProgressRepository`, `IProgressSyncGateway`, `ILevelRepository`, `ILeaderboardGateway`, `IAuthGateway`, `ISessionStore`, `IAudioService`).
-3. **Layer 3 — Interface Adapters (`lib/presentation/` & adapters):** Riverpod `GameViewModel`, `GameInputMapper`, repository/API adapters, `GameEventBus`, and SOLID-based AOP decorators (`TracingUseCaseDecorator`).
+3. **Layer 3 — Interface Adapters (`lib/presentation/` & adapters):** Riverpod `GameViewModel`, `GameInputMapper`, repository/API adapters, and SOLID-based AOP decorators (`TracingUseCaseDecorator`).
 4. **Layer 4 — Frameworks & Infrastructure (`lib/infrastructure/` & `lib/config/`):** Flutter Material UI, Riverpod DI composition root, `HttpClientDriver`, `SharedPreferencesDriver`, and `AudioPlayersDriver`.
 
 ### UML Diagrams (Editable Sources + Rendered SVGs)

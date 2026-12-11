@@ -36,10 +36,6 @@ class IAudioService {
   <<port - Layer 2>>
 }
 
-class IGameEventPublisher {
-  <<port - Layer 1>>
-}
-
 class ILogger {
   <<port - Layer 3>>
   +info(message: String) void
@@ -112,13 +108,6 @@ class AudioPlayerAdapter {
   <<Adapter / Layer 3>>
   +playEffect(effectId: String) Future~void~
   +setMuted(muted: bool) Future~void~
-}
-
-class GameEventBus {
-  <<Adapter / Layer 3>>
-  +subscribe(listener: IGameEventListener) void
-  +unsubscribe(listener: IGameEventListener) void
-  +publish(event: GameEvent) void
 }
 
 class FlutterUi {
@@ -208,7 +197,6 @@ ILeaderboardGateway <|.. LeaderboardApiAdapter
 IAuthGateway <|.. AuthApiAdapter
 ISessionStore <|.. SessionLocalAdapter
 IAudioService <|.. AudioPlayerAdapter
-IGameEventPublisher <|.. GameEventBus
 ILogger <|.. ConsoleLoggerDriver
 
 ProgressLocalAdapter --> SharedPreferencesDriver
@@ -235,7 +223,6 @@ style ILeaderboardGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a
 style IAuthGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style ISessionStore fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style IAudioService fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
-style IGameEventPublisher fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 
 style ILogger fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
 style GameViewModel fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
@@ -248,7 +235,6 @@ style LeaderboardApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#
 style AuthApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
 style SessionLocalAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
 style AudioPlayerAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-style GameEventBus fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
 style HexLayoutMath fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
 
 style FlutterUi fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
