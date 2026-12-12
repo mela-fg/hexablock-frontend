@@ -27,7 +27,10 @@ final class LinesFactory
   final int boardRadius;
 
   @override
-  HexBoard<HexColor> createBoard({LevelDefinition<PolyHexPiece>? level}) {
+  HexBoard<HexColor> createBoard({
+    LevelDefinition<PolyHexPiece>? level,
+    IRandomSeeded? rng,
+  }) {
     return HexBoard<HexColor>.empty(
       level?.shape ?? BoardShape.hexagon(boardRadius),
     );

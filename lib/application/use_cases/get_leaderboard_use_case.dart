@@ -23,6 +23,13 @@ final class GetLeaderboardUseCase
 
   @override
   Future<List<LeaderboardEntry>> execute(LeaderboardQuery request) {
+    if (request.gameId.trim().isEmpty) {
+      throw ArgumentError.value(
+        request.gameId,
+        'gameId',
+        'Game ID cannot be empty.',
+      );
+    }
     return _gateway.getTop(
       gameId: request.gameId,
       levelId: request.levelId,

@@ -34,12 +34,15 @@ final class MergeFactory
   final int initialTileCount;
 
   @override
-  HexBoard<MergeTile> createBoard({LevelDefinition<MergeTile>? level}) {
+  HexBoard<MergeTile> createBoard({
+    LevelDefinition<MergeTile>? level,
+    IRandomSeeded? rng,
+  }) {
     final board = HexBoard<MergeTile>.empty(
       level?.shape ?? BoardShape.hexagon(boardRadius),
     );
-    final rng = SeededRandom(seed);
-    final source = MergePieceSource(rng: rng);
+    final activeRng = rng ?? SeededRandom(seed);
+    final source = MergePieceSource(rng: activeRng);
     final sortedCoords = board.shape.coordinates.toList()
       ..sort((a, b) {
         final byQ = a.q.compareTo(b.q);
@@ -47,7 +50,7 @@ final class MergeFactory
       });
 
     for (var i = 0; i < initialTileCount && sortedCoords.isNotEmpty; i++) {
-      final pickIndex = rng.nextInt(sortedCoords.length);
+      final pickIndex = activeRng.nextInt(sortedCoords.length);
       final coord = sortedCoords.removeAt(pickIndex);
       board.setContent(coord, source.nextBatch().first);
     }

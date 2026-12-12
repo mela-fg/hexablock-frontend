@@ -5,7 +5,10 @@ import '../../application/ports/i_audio_service.dart';
 import '../../application/ports/i_level_repository.dart';
 import '../../application/ports/i_progress_repository.dart';
 import '../../application/use_cases/apply_move_use_case.dart';
+import '../../application/use_cases/get_progress_use_case.dart';
+import '../../application/use_cases/pause_game_use_case.dart';
 import '../../application/use_cases/redo_move_use_case.dart';
+import '../../application/use_cases/resume_game_use_case.dart';
 import '../../application/use_cases/save_progress_use_case.dart';
 import '../../application/use_cases/start_game_use_case.dart';
 import '../../application/use_cases/undo_move_use_case.dart';
@@ -88,6 +91,12 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
   IUseCase<TMove, MoveResult<TState>>? _applyMove;
   IUseCase<NoParams, void>? _undoMove;
   IUseCase<NoParams, MoveResult<TState>>? _redoMove;
+  IUseCase<NoParams, GameSession<TState>>? _pauseGame;
+  IUseCase<NoParams, GameSession<TState>>? _resumeGame;
+  late final IUseCase<String, PlayerProgress?> _getProgress =
+      _decorateUseCase<String, PlayerProgress?>(
+    GetProgressUseCase(repository: _progressRepository),
+  );
   late final IUseCase<PlayerProgress, void> _saveProgress =
       _decorateUseCase<PlayerProgress, void>(
     SaveProgressUseCase(repository: _progressRepository),
@@ -97,7 +106,7 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     _activeGame?.eventPublisher.unsubscribe(this);
     state = const GameViewState.loading();
 
-    final saved = await _progressRepository.findByGame(_gameId);
+    final saved = await _getProgress.execute(_gameId);
     final startUseCase = _decorateUseCase<StartGameRequest,
         StartedGame<TCell, TMove, TState>>(
       StartGameUseCase<TCell, TMove, TState, TPiece>(
@@ -127,6 +136,12 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     );
     _redoMove = _decorateUseCase<NoParams, MoveResult<TState>>(
       RedoMoveUseCase<TState>(history: started.history),
+    );
+    _pauseGame = _decorateUseCase<NoParams, GameSession<TState>>(
+      PauseGameUseCase<TCell, TMove, TState>(engine: started.engine),
+    );
+    _resumeGame = _decorateUseCase<NoParams, GameSession<TState>>(
+      ResumeGameUseCase<TCell, TMove, TState>(engine: started.engine),
     );
 
     _publishSnapshot(
@@ -179,6 +194,26 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     if (redoMove == null || game == null || !game.history.canRedo) return;
 
     await redoMove.execute(const NoParams());
+    _publishSnapshot(bestScore: state.bestScore, errorMessage: null);
+  }
+
+  Future<void> pause() async {
+    final pauseGame = _pauseGame;
+    final game = _activeGame;
+    if (pauseGame == null || game == null || !game.engine.session.canMove) {
+      return;
+    }
+
+    await pauseGame.execute(const NoParams());
+    _publishSnapshot(bestScore: state.bestScore, errorMessage: null);
+  }
+
+  Future<void> resume() async {
+    final resumeGame = _resumeGame;
+    final game = _activeGame;
+    if (resumeGame == null || game == null) return;
+
+    await resumeGame.execute(const NoParams());
     _publishSnapshot(bestScore: state.bestScore, errorMessage: null);
   }
 

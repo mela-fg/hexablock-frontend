@@ -74,7 +74,7 @@ final class StartGameUseCase<TCell, TMove, TState extends Object, TPiece>
 
     final effectiveRng =
         request.seed != null ? SeededRandom(request.seed!) : _rng;
-    final board = _factory.createBoard(level: level);
+    final board = _factory.createBoard(level: level, rng: effectiveRng);
     final pieceSource = _factory.createPieceSource(
       level: level,
       rng: effectiveRng,

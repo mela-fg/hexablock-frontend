@@ -66,7 +66,10 @@ final class _FakeProgressModel implements IProgressModel<int> {
 final class _FakeFactory
     implements IGameFactory<String, HexCoord, int, String> {
   @override
-  HexBoard<String> createBoard({LevelDefinition<String>? level}) =>
+  HexBoard<String> createBoard({
+    LevelDefinition<String>? level,
+    IRandomSeeded? rng,
+  }) =>
       HexBoard<String>.empty(BoardShape.hexagon(1));
 
   @override

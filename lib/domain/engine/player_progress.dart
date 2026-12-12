@@ -12,4 +12,25 @@ final class PlayerProgress {
   final int bestScore;
   final Set<String> completedLevels;
   final Map<String, int> starsByLevel;
+
+  /// Monotonically merges [incoming] progress for the same [gameId], preserving
+  /// the highest score, union of completed levels, and highest stars per level.
+  PlayerProgress merge(PlayerProgress incoming) {
+    if (gameId != incoming.gameId) {
+      throw ArgumentError(
+        'Cannot merge progress from different games ($gameId vs ${incoming.gameId}).',
+      );
+    }
+    final mergedStars = Map<String, int>.of(starsByLevel);
+    for (final entry in incoming.starsByLevel.entries) {
+      final current = mergedStars[entry.key] ?? 0;
+      mergedStars[entry.key] = entry.value > current ? entry.value : current;
+    }
+    return PlayerProgress(
+      gameId: gameId,
+      bestScore: incoming.bestScore > bestScore ? incoming.bestScore : bestScore,
+      completedLevels: {...completedLevels, ...incoming.completedLevels},
+      starsByLevel: mergedStars,
+    );
+  }
 }
