@@ -54,7 +54,7 @@ class Cell~TCell~ {
 
 class HexBoard~TCell~ {
   +shape : BoardShape
-  -cells : Map~HexCoord, Cell~
+  -cells : Map~HexCoord, Cell~TCell~~
   +cellCount : int
   +HexBoard.empty(shape: BoardShape)$ HexBoard~TCell~
   +contains(coord: HexCoord) bool
@@ -185,7 +185,14 @@ GameEngine --> IGameEventPublisher : Observer
 GameEngine ..> GameSnapshot : Prototype
 GameEngine ..> MoveResult
 IGameRules ..> RuleResolution
+IGameRules ..> HexBoard
+IGameRules ..> GameStatus
+IScoringPolicy ..> RuleResolution
+GameSnapshot --> HexBoard
+GameSnapshot --> GameSession
+MoveResult --> GameSession
 IProgressModel ..> PlayerProgress
+IProgressModel ..> GameSession
 
 classDef domainImpl fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 classDef domainPlan fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d

@@ -81,21 +81,24 @@ class IUndoPolicy {
 class NoUndoPolicy {
   <<Lines / Sort>>
   +canUndo(historyDepth: int) bool
+  +maxHistoryDepth : int?
 }
 
 class SingleStepUndoPolicy {
   <<Merge>>
   +canUndo(historyDepth: int) bool
+  +maxHistoryDepth : int?
 }
 
 class UnlimitedUndoPolicy {
   <<Fit>>
   +canUndo(historyDepth: int) bool
+  +maxHistoryDepth : int?
 }
 
 class CommandHistory~TState extends Object~ {
-  -undoStack : List~IGameCommand~
-  -redoStack : List~IGameCommand~
+  -undoStack : List~IGameCommand~TState~~
+  -redoStack : List~IGameCommand~TState~~
   -policy : IUndoPolicy
   +canUndo : bool
   +canRedo : bool

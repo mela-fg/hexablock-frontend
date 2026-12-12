@@ -186,9 +186,10 @@ class MergeFactory {
 class ILevelBuilder~TPiece~ {
   <<interface>>
   +setGameId(gameId: String) void
+  +setLevelId(levelId: String) void
   +setShape(shape: BoardShape) void
   +setPieces(pieces: List~TPiece~) void
-  +setGoals(goals: Map) void
+  +setGoals(goals: Map~String, Object~) void
   +build() LevelDefinition~TPiece~
 }
 
@@ -201,7 +202,7 @@ class LevelDefinition~TPiece~ {
   +levelId : String
   +shape : BoardShape
   +pieces : List~TPiece~
-  +goals : Map
+  +goals : Map~String, Object~
 }
 
 class VariantLegend {
@@ -222,8 +223,14 @@ MergeRules ..> IMergeable : merges
 MergeRules ..> IRandomSeeded : seeded spawn
 LinesFactory ..> IRandomSeeded : seeded tray
 SortFactory ..> IRandomSeeded : seeded tray
+MergeFactory ..> IRandomSeeded : seeded spawn
 
 IGameFactory ..> IUndoPolicy : creates
+IGameFactory ..> IPieceSource : creates
+IGameFactory ..> IScoringPolicy : creates
+IGameFactory ..> IProgressModel : creates
+IGameFactory ..> IGameRules : creates
+IGameFactory ..> LevelDefinition
 IGameFactory <|.. LinesFactory : Abstract Factory
 IGameFactory <|.. FitFactory : Abstract Factory
 IGameFactory <|.. SortFactory : Abstract Factory
@@ -240,6 +247,12 @@ FitMove --> FitMoveAction
 FitMove --> PieceId
 PlacePieceMove --> PolyHexPiece
 PlaceStackMove --> ColorStack
+PolyHexPiece --> PieceId
+PolyHexPiece --> HexColor
+ColorStack --> HexColor
+LinesState --> PolyHexPiece
+FitState --> PolyHexPiece
+SortState --> ColorStack
 
 style IGameRules fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style IMergeable fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
@@ -253,10 +266,10 @@ style IGameFactory fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style ILevelBuilder fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style LevelBuilder fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style LevelDefinition fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style HexColor fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style PieceId fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style PolyHexPiece fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 
-style HexColor fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style PieceId fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style PolyHexPiece fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 style ColorStack fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 style MergeTile fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 style PlacePieceMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763

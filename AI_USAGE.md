@@ -103,6 +103,14 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Team Modifications:** Team approved moving `GameEventBus` to Layer 1 Domain in UML and `README.md`, removing orphaned `IGameEventPublisher` from `05`, explicitly tagging variant implementation status in `06`, expanding Layer 1 `CONTRACTS` in `07`, and leaving `IRandomSeeded` grouping in `06` unchanged.
 - **Lessons Learned / Limitations:** Because `StartGameUseCase` (Layer 2) defaults to `GameEventBus.new`, keeping `GameEventBus` in Layer 1 Domain (`lib/domain/events/`) across both code and UML maintains strict inward Clean Architecture dependencies.
 
+### Entry 12 — Internal Domain UML Consistency Fixes (`01`, `02`, `03`)
+- **Task / Problem:** Resolve all internal inconsistencies within each domain UML diagram (`01_dominio_nucleo`, `02_dominio_variantes`, `03_dominio_eventos`): missing generic type parameters, incomplete builder/policy contracts, disconnected domain contracts and value-object associations, and styling of shared piece models.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Walk through every internal inconsistency within each domain diagram (`01`, `02`, `03`) to agree on each fix, then update the `.mmd` sources, re-render the `.svg` files, and verify everything."*
+- **Output Obtained:** Parameterized generics (`Map~HexCoord, Cell~TCell~~`, `Map~String, Object~`, `List~IGameCommand~TState~~`), added `ILevelBuilder.setLevelId` and concrete `IUndoPolicy.maxHistoryDepth`, added all missing internal associations/dependencies in `01` and `02`, moved shared piece models (`HexColor`, `PieceId`, `PolyHexPiece`) to `domainCore` in `02`, and re-rendered `01`, `02`, and `03` SVGs.
+- **Team Modifications:** Team reviewed each design branch via interactive Q&A, choosing to keep `LevelBuilder` concise with `+build()`, retain `IPieceSource` and `IRandomSeeded` in `01` as core contracts, include both factory and value-object arrows in `02`, and style shared piece models as `domainCore`.
+- **Lessons Learned / Limitations:** Auditing internal generic signatures and orphan nodes catches subtle contract omissions (such as `ILevelBuilder` missing `setLevelId`) before implementation begins.
+
 ---
 
 ## 3. Critical Evaluation
