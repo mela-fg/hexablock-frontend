@@ -90,6 +90,7 @@ class GameSnapshot~TCell, TState extends Object~ {
   +board : HexBoard~TCell~
   +session : GameSession~TState~
   +timestamp : DateTime
+  +GameSnapshot.capture(board: HexBoard~TCell~, session: GameSession~TState~, timestamp: DateTime?)$ GameSnapshot~TCell, TState~
 }
 
 class RuleResolution~TState extends Object~ {
@@ -103,6 +104,8 @@ class MoveResult~TState extends Object~ {
   +session : GameSession~TState~
   +events : List~GameEvent~
   +errorMessage : String?
+  +MoveResult.accepted(session: GameSession~TState~, events: List~GameEvent~)$ MoveResult~TState~
+  +MoveResult.rejected(session: GameSession~TState~, errorMessage: String, events: List~GameEvent~)$ MoveResult~TState~
 }
 
 class IGameRules~TCell, TMove, TState extends Object~ {
@@ -143,6 +146,12 @@ class IRandomSeeded {
   +nextDouble() double
 }
 
+class SeededRandom {
+  +seed : int
+  +nextInt(max: int) int
+  +nextDouble() double
+}
+
 class IGameEventPublisher {
   <<interface>>
   +subscribe(listener: IGameEventListener) void
@@ -156,15 +165,18 @@ class GameEngine~TCell, TMove, TState extends Object~ {
   -scoringPolicy : IScoringPolicy~TState~
   -eventPublisher : IGameEventPublisher
   -session : GameSession~TState~
+  +board : HexBoard~TCell~
+  +session : GameSession~TState~
+  +pause() void
+  +resume() void
   +processMove(move: TMove) MoveResult~TState~
-  +snapshot() GameSnapshot~TCell, TState~
+  +snapshot(timestamp: DateTime?) GameSnapshot~TCell, TState~
   +restore(snapshot: GameSnapshot~TCell, TState~) void
 }
 
 class LayerLegend {
   <<Legend>>
   Green = Layer 1 Domain Implemented
-  Teal = Layer 1 Domain Planned
 }
 
 HexGeometry ..> HexCoord
@@ -193,10 +205,7 @@ GameSnapshot --> GameSession
 MoveResult --> GameSession
 IProgressModel ..> PlayerProgress
 IProgressModel ..> GameSession
-
-classDef domainImpl fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
-classDef domainPlan fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-classDef legendStyle fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
+IRandomSeeded <|.. SeededRandom
 
 style HexAxis fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 style HexDirection fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
@@ -207,17 +216,17 @@ style Cell fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 style HexBoard fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 style GameStatus fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 style GameSession fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
-
-style GameSnapshot fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-style RuleResolution fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-style MoveResult fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-style IGameRules fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-style IScoringPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-style IPieceSource fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-style PlayerProgress fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-style IProgressModel fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-style IRandomSeeded fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-style IGameEventPublisher fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-style GameEngine fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style GameSnapshot fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style RuleResolution fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style MoveResult fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IGameRules fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IScoringPolicy fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IPieceSource fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style PlayerProgress fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IProgressModel fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IRandomSeeded fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style SeededRandom fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style IGameEventPublisher fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style GameEngine fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 
 style LayerLegend fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333

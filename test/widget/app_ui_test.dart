@@ -109,7 +109,7 @@ void main() {
                 factory: const LinesFactory(),
                 progressRepository: ref.watch(progressRepositoryProvider),
                 audioService: ref.watch(audioServiceProvider),
-                logger: ref.watch(loggerProvider),
+                decorateUseCase: ref.watch(useCaseDecoratorProvider),
                 initialSeed: 101,
               );
               vm.start();
@@ -150,7 +150,7 @@ void main() {
                 factory: const MergeFactory(seed: 42),
                 progressRepository: ref.watch(progressRepositoryProvider),
                 audioService: ref.watch(audioServiceProvider),
-                logger: ref.watch(loggerProvider),
+                decorateUseCase: ref.watch(useCaseDecoratorProvider),
                 initialSeed: 42,
               );
               vm.start();
@@ -235,7 +235,7 @@ void main() {
                   factory: const LinesFactory(),
                   progressRepository: ref.watch(progressRepositoryProvider),
                   audioService: ref.watch(audioServiceProvider),
-                  logger: ref.watch(loggerProvider),
+                  decorateUseCase: ref.watch(useCaseDecoratorProvider),
                   initialSeed: 101,
                 );
                 vm.start();

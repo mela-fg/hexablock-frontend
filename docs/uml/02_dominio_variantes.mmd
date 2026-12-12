@@ -69,7 +69,9 @@ class PolyHexPiece {
   +id : PieceId
   +offsets : List~HexCoord~
   +color : HexColor
-  +rotate(steps: int) PolyHexPiece
+  +cellCount : int
+  +occupiedCoords(origin: HexCoord) List~HexCoord~
+  +rotate(clockwiseSteps: int) PolyHexPiece
 }
 
 class ColorStack {
@@ -85,8 +87,18 @@ class MergeTile {
   +mergeWith(other: MergeTile) MergeTile
 }
 
+class LineMergeOutcome~TCell~ {
+  +line : List~TCell?~
+  +mergedTiles : List~TCell~
+  +changed : bool
+}
+
+class TileMerger~TCell extends IMergeable~ {
+  +slideAndMerge(line: List~TCell?~) LineMergeOutcome~TCell~
+}
+
 class PlacePieceMove {
-  +piece : PolyHexPiece
+  +pieceId : PieceId
   +target : HexCoord
 }
 
@@ -117,6 +129,7 @@ class LinesState {
   +score : int
   +combo : int
   +streak : int
+  +lastPlacedCells : int
   +tray : List~PolyHexPiece~
 }
 
@@ -138,6 +151,8 @@ class MergeState {
   +score : int
   +targetValue : int
   +seed : int
+  +lastMergePoints : int
+  +lastMergedValues : List~int~
 }
 
 class LinesRules {
@@ -164,7 +179,7 @@ class IGameFactory~TCell, TMove, TState extends Object, TPiece~ {
   +createScoringPolicy() IScoringPolicy~TState~
   +createProgressModel() IProgressModel~TState~
   +createUndoPolicy() IUndoPolicy
-  +createInitialState(level: LevelDefinition~TPiece~?) TState
+  +createInitialState(level: LevelDefinition~TPiece~?, source: IPieceSource~TPiece~?) TState
 }
 
 class LinesFactory {
@@ -209,7 +224,11 @@ class VariantLegend {
   <<Legend>>
   Teal = Layer 1 Contracts and Models
   Blue = Layer 1 Variant Implementations
+  Dashed = Planned (not yet implemented)
 }
+
+note for LinesFactory "Helpers: LinesPieceCatalog, LinesPieceSource, LinesScoringPolicy, LinesProgressModel"
+note for MergeFactory "Helpers: MergePieceSource, MergeScoringPolicy, MergeProgressModel"
 
 IMergeable <|.. MergeTile : bounded generic
 ITimed <|.. FitState : ISP
@@ -219,7 +238,9 @@ IGameRules <|.. FitRules : Strategy
 IGameRules <|.. SortRules : Strategy
 IGameRules <|.. MergeRules : Strategy
 
-MergeRules ..> IMergeable : merges
+MergeRules --> TileMerger : delegates
+TileMerger ..> IMergeable : bounded generic
+TileMerger ..> LineMergeOutcome
 MergeRules ..> IRandomSeeded : seeded spawn
 LinesFactory ..> IRandomSeeded : seeded tray
 SortFactory ..> IRandomSeeded : seeded tray
@@ -245,7 +266,7 @@ ILevelBuilder <|.. LevelBuilder
 LevelBuilder ..> LevelDefinition : Builder
 FitMove --> FitMoveAction
 FitMove --> PieceId
-PlacePieceMove --> PolyHexPiece
+PlacePieceMove --> PieceId
 PlaceStackMove --> ColorStack
 PolyHexPiece --> PieceId
 PolyHexPiece --> HexColor
@@ -263,31 +284,33 @@ style IPieceSource fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style IScoringPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style IProgressModel fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style IGameFactory fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-style ILevelBuilder fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
-style LevelBuilder fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style ILevelBuilder fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,stroke-dasharray:5 5,color:#0c343d
+style LevelBuilder fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,stroke-dasharray:5 5,color:#0c343d
 style LevelDefinition fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style HexColor fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style PieceId fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style PolyHexPiece fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 
-style ColorStack fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style ColorStack fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
 style MergeTile fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style LineMergeOutcome fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style TileMerger fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 style PlacePieceMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style FitMoveAction fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style FitMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style PlaceStackMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitMoveAction fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
+style FitMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
+style PlaceStackMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
 style SlideMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 style LinesState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style FitState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style SortState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
+style SortState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
 style MergeState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 style LinesRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style FitRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style SortRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
+style SortRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
 style MergeRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 style LinesFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style FitFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style SortFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
+style SortFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
 style MergeFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 
 style VariantLegend fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333

@@ -111,6 +111,14 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Team Modifications:** Team reviewed each design branch via interactive Q&A, choosing to keep `LevelBuilder` concise with `+build()`, retain `IPieceSource` and `IRandomSeeded` in `01` as core contracts, include both factory and value-object arrows in `02`, and style shared piece models as `domainCore`.
 - **Lessons Learned / Limitations:** Auditing internal generic signatures and orphan nodes catches subtle contract omissions (such as `ILevelBuilder` missing `setLevelId`) before implementation begins.
 
+### Entry 13 — `GameViewModel` DIP/AOP Refactor & Full Code-vs-UML Alignment (`00`–`07`)
+- **Task / Problem:** Compare the full `hexablock-frontend` codebase against all 8 UML diagrams (`00`–`07`), evaluate trade-offs between refactoring code vs. updating UML, fix the `GameViewModel` Layer 3 -> Layer 4 AOP import violation via `UseCaseDecorator`, and synchronize all affected UML diagrams and rendered SVGs.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Compare the actual codebase with the current UML documentation, evaluate trade-offs for each inconsistency (update docs vs. refactor code), summarize per-variant helper classes rather than deleting them, and execute the approved alignment plan."*
+- **Output Obtained:** Introduced `UseCaseDecorator` typedef in `lib/application/i_use_case.dart`, decoupled `GameViewModel` from `TracingUseCaseDecorator` (now composed solely in `lib/config/providers.dart`), updated widget test overrides, synchronized `00`–`05` and `07` `.mmd` sources (including `SeededRandom`, `TileMerger`, `LineMergeOutcome`, `LinesFactory`/`MergeFactory` helper notes, `SubmitScoreUseCase`, `ILogger` in Layer 2, `StartedGame<TCell, TMove, TState>`, `AppStrings`, and dashed borders for planned classes), and re-rendered all 7 updated SVGs.
+- **Team Modifications:** Team reviewed the 21-item trade-off matrix and requested summarizing per-variant helper classes via factory notes (`LinesFactory`, `MergeFactory`) rather than omitting them.
+- **Lessons Learned / Limitations:** Injecting a generic `UseCaseDecorator` function from the composition root (`lib/config/providers.dart`) eliminates Layer 3 -> Layer 4 coupling while keeping per-session use case creation clean inside `GameViewModel`.
+
 ---
 
 ## 3. Critical Evaluation

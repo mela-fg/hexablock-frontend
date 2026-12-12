@@ -4,32 +4,32 @@ flowchart TB
 
 subgraph L4["Layer 4: Frameworks &amp; Infrastructure (Volatile Details)"]
   direction LR
-  FL["Flutter UI (AppTheme / HexBoardWidget&lt;TCell&gt; / HexGhostPreview / Drag-and-Drop)"]
-  RIV["Riverpod DI / Composition Root (lib/config)"]
-  HTTP["HttpClientDriver (package:http)"]
-  PREF["SharedPreferencesDriver"]
-  AUD["AudioPlayersDriver"]
+  FL["Flutter UI (AppTheme / AppStrings en/es / HexBoardWidget&lt;TCell&gt; / HexGhostPreview / PiecePreviewWidget)"]
+  RIV["Riverpod DI / Composition Root (lib/config/providers.dart)"]
+  HTTP["HttpClientDriver (Planned)"]
+  PREF["SharedPreferencesProgressAdapter"]
+  AUD["InMemoryAudioService / ConsoleLogger"]
 end
 
 subgraph L3["Layer 3: Interface Adapters &amp; SOLID AOP"]
   direction LR
-  VM["GameViewModel + GameInputMapper"]
-  AOP["TracingUseCaseDecorator (AOP via IUseCase)"]
-  AD_LOCAL["ProgressLocalAdapter / SessionLocalAdapter"]
-  AD_API["LevelApiAdapter / LeaderboardApiAdapter / ProgressSyncApiAdapter / AuthApiAdapter"]
-  AD_AUDIO["AudioPlayerAdapter"]
+  VM["GameViewModel&lt;TCell,TMove,TState,TPiece&gt; + GameViewState"]
+  AOP["TracingUseCaseDecorator (SOLID AOP via UseCaseDecorator)"]
+  AD_LOCAL["SharedPreferencesProgressAdapter / SessionLocalAdapter (Planned)"]
+  AD_API["LevelApiAdapter / LeaderboardApiAdapter / ProgressSyncApiAdapter / AuthApiAdapter (Planned)"]
+  AD_AUDIO["InMemoryAudioService / ConsoleLogger"]
 end
 
 subgraph L2["Layer 2: Application (Pure Dart — Use Cases &amp; Output Ports)"]
   direction LR
-  UC["StartGame, ApplyMove, UndoMove, RedoMove, SaveProgress, SyncProgress, GetLeaderboard, GetLevel, Auth"]
-  PORTS["Ports: IUseCase, IProgressRepository, IProgressSyncGateway, ILevelRepository, ILeaderboardGateway, IAuthGateway, ISessionStore, IAudioService"]
+  UC["StartGame, ApplyMove, UndoMove, RedoMove, SaveProgress, SyncProgress, GetLeaderboard, SubmitScore, GetLevel, Auth"]
+  PORTS["Ports: IUseCase, IProgressRepository, IProgressSyncGateway, ILevelRepository, ILeaderboardGateway, IAuthGateway, ISessionStore, IAudioService, ILogger"]
 end
 
 subgraph L1["Layer 1: Domain / Entities (Pure Dart — Generic Core Engine)"]
   direction LR
   GEO["HexCoord, HexGeometry, HexAxis, HexDirection, BoardShape, Cell&lt;TCell&gt;, HexBoard&lt;TCell&gt;"]
-  ENG["GameStatus, GameSession&lt;TState&gt;, GameEngine&lt;TCell,TMove,TState&gt;, GameSnapshot, CommandHistory, GameEventBus"]
+  ENG["GameStatus, GameSession&lt;TState&gt;, GameEngine&lt;TCell,TMove,TState&gt;, GameSnapshot, CommandHistory, GameEventBus, SeededRandom, TileMerger"]
   CONTRACTS["IGameRules, IGameFactory, IScoringPolicy, IPieceSource, IProgressModel, IUndoPolicy, IMergeable, IGameEventPublisher, IGameEventListener, IGameCommand, IRandomSeeded, ITimed, ILevelBuilder"]
 end
 

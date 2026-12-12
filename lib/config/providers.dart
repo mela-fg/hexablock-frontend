@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../application/i_use_case.dart';
 import '../application/ports/i_audio_service.dart';
 import '../application/ports/i_logger.dart';
 import '../application/ports/i_progress_repository.dart';
@@ -12,6 +13,7 @@ import '../domain/variants/hexa_merge/merge_factory.dart';
 import '../domain/variants/hexa_merge/merge_state.dart';
 import '../domain/variants/hexa_merge/merge_tile.dart';
 import '../domain/variants/hexa_merge/slide_move.dart';
+import '../infrastructure/aop/tracing_use_case_decorator.dart';
 import '../infrastructure/audio/in_memory_audio_service.dart';
 import '../infrastructure/logging/console_logger.dart';
 import '../infrastructure/storage/shared_preferences_progress_adapter.dart';
@@ -23,6 +25,13 @@ final appLanguageProvider = StateProvider<AppLanguage>((_) => AppLanguage.en);
 final audioMutedProvider = StateProvider<bool>((_) => false);
 
 final loggerProvider = Provider<ILogger>((_) => const ConsoleLogger());
+
+final useCaseDecoratorProvider = Provider<UseCaseDecorator>((ref) {
+  final logger = ref.watch(loggerProvider);
+  IUseCase<TReq, TRes> decorate<TReq, TRes>(IUseCase<TReq, TRes> inner) =>
+      TracingUseCaseDecorator<TReq, TRes>(inner: inner, logger: logger);
+  return decorate;
+});
 
 final audioServiceProvider = Provider<IAudioService>((ref) {
   final service = InMemoryAudioService();
@@ -43,7 +52,7 @@ final linesViewModelProvider = StateNotifierProvider.autoDispose<
     factory: const LinesFactory(),
     progressRepository: ref.watch(progressRepositoryProvider),
     audioService: ref.watch(audioServiceProvider),
-    logger: ref.watch(loggerProvider),
+    decorateUseCase: ref.watch(useCaseDecoratorProvider),
   );
   vm.start();
   return vm;
@@ -57,7 +66,7 @@ final mergeViewModelProvider = StateNotifierProvider.autoDispose<
     factory: const MergeFactory(),
     progressRepository: ref.watch(progressRepositoryProvider),
     audioService: ref.watch(audioServiceProvider),
-    logger: ref.watch(loggerProvider),
+    decorateUseCase: ref.watch(useCaseDecoratorProvider),
   );
   vm.start();
   return vm;

@@ -10,9 +10,10 @@ class IUseCase~TRequest, TResponse~ {
 
 class StartGameUseCase~TCell, TMove, TState extends Object, TPiece~ {
   -factory : IGameFactory~TCell, TMove, TState, TPiece~
-  -levels : ILevelRepository
+  -levels : ILevelRepository~TPiece~?
+  -publisherFactory : IGameEventPublisher Function()
   -rng : IRandomSeeded?
-  +execute(request: StartGameRequest) Future~StartedSession~
+  +execute(request: StartGameRequest) Future~StartedGame~TCell, TMove, TState~~
 }
 
 class ApplyMoveUseCase~TCell, TMove, TState extends Object~ {
@@ -47,9 +48,15 @@ class GetLeaderboardUseCase {
   +execute(query: LeaderboardQuery) Future~List~LeaderboardEntry~~
 }
 
-class GetLevelUseCase {
-  -levels : ILevelRepository
-  +execute(query: LevelQuery) Future~LevelDefinition~
+class SubmitScoreUseCase {
+  -gateway : ILeaderboardGateway
+  -sessionStore : ISessionStore
+  +execute(request: ScoreSubmission) Future~void~
+}
+
+class GetLevelUseCase~TPiece~ {
+  -levels : ILevelRepository~TPiece~
+  +execute(query: LevelQuery) Future~LevelDefinition~TPiece~~
 }
 
 class RegisterUserUseCase {
@@ -82,16 +89,16 @@ class ILeaderboardGateway {
   +submitScore(entry: ScoreSubmission, token: String) Future~void~
 }
 
-class ILevelRepository {
+class ILevelRepository~TPiece~ {
   <<port>>
-  +get(gameId: String, levelId: String) Future~LevelDefinition~
-  +listByGame(gameId: String) Future~List~LevelDefinition~~
+  +get(gameId: String, levelId: String) Future~LevelDefinition~TPiece~~
+  +listByGame(gameId: String) Future~List~LevelDefinition~TPiece~~~
 }
 
 class IAuthGateway {
   <<port>>
-  +register(email: String, password: String) Future~AuthSession~
-  +login(email: String, password: String) Future~AuthSession~
+  +register(credentials: AuthCredentials) Future~AuthSession~
+  +login(credentials: AuthCredentials) Future~AuthSession~
 }
 
 class ISessionStore {
@@ -103,13 +110,61 @@ class ISessionStore {
 
 class IAudioService {
   <<port>>
+  +isMuted : bool
   +playEffect(effectId: String) Future~void~
   +setMuted(muted: bool) Future~void~
+}
+
+class ILogger {
+  <<port>>
+  +info(message: String) void
+  +error(message: String, error: Object?) void
+}
+
+class StartGameRequest {
+  +gameId : String
+  +levelId : String?
+  +seed : int?
+}
+
+class StartedGame~TCell, TMove, TState extends Object~ {
+  +engine : GameEngine~TCell, TMove, TState~
+  +history : CommandHistory~TState~
+  +progressModel : IProgressModel~TState~
+  +eventPublisher : IGameEventPublisher
+}
+
+class AuthCredentials {
+  +email : String
+  +password : String
+  +validate() void
+}
+
+class AuthSession {
+  +userId : String
+  +email : String
+  +accessToken : String
+}
+
+class ScoreSubmission {
+  +gameId : String
+  +score : int
+  +levelId : String?
+}
+
+class LeaderboardEntry {
+  +rank : int
+  +userId : String
+  +displayName : String
+  +gameId : String
+  +score : int
+  +levelId : String?
 }
 
 class SyncResult {
   +synced : bool
   +syncedAt : DateTime
+  +errorMessage : String?
 }
 
 class PlayerProgress {
@@ -145,6 +200,7 @@ IUseCase <|.. RedoMoveUseCase
 IUseCase <|.. SaveProgressUseCase
 IUseCase <|.. SyncProgressUseCase
 IUseCase <|.. GetLeaderboardUseCase
+IUseCase <|.. SubmitScoreUseCase
 IUseCase <|.. GetLevelUseCase
 IUseCase <|.. RegisterUserUseCase
 IUseCase <|.. LoginUseCase
@@ -162,11 +218,18 @@ SyncProgressUseCase --> IProgressSyncGateway
 SyncProgressUseCase --> ISessionStore
 SyncProgressUseCase ..> SyncResult
 GetLeaderboardUseCase --> ILeaderboardGateway
+SubmitScoreUseCase --> ILeaderboardGateway
+SubmitScoreUseCase --> ISessionStore
+SubmitScoreUseCase ..> ScoreSubmission
+StartGameUseCase ..> StartGameRequest
+StartGameUseCase ..> StartedGame
 GetLevelUseCase --> ILevelRepository
 RegisterUserUseCase --> IAuthGateway
 RegisterUserUseCase --> ISessionStore
+RegisterUserUseCase ..> AuthCredentials
 LoginUseCase --> IAuthGateway
 LoginUseCase --> ISessionStore
+LoginUseCase ..> AuthCredentials
 
 style IUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style StartGameUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
@@ -176,6 +239,7 @@ style RedoMoveUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style SaveProgressUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style SyncProgressUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style GetLeaderboardUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style SubmitScoreUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style GetLevelUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style RegisterUserUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style LoginUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
@@ -186,6 +250,13 @@ style ILevelRepository fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a350
 style IAuthGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style ISessionStore fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style IAudioService fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style ILogger fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style StartGameRequest fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style StartedGame fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style AuthCredentials fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style AuthSession fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style ScoreSubmission fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style LeaderboardEntry fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style SyncResult fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 
 style PlayerProgress fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d

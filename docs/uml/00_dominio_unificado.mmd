@@ -54,7 +54,7 @@ class Cell~TCell~ {
 
 class HexBoard~TCell~ {
   +shape : BoardShape
-  -cells : Map~HexCoord, Cell~
+  -cells : Map~HexCoord, Cell~TCell~~
   +cellCount : int
   +HexBoard.empty(shape: BoardShape)$ HexBoard~TCell~
   +contains(coord: HexCoord) bool
@@ -90,6 +90,7 @@ class GameSnapshot~TCell, TState extends Object~ {
   +board : HexBoard~TCell~
   +session : GameSession~TState~
   +timestamp : DateTime
+  +GameSnapshot.capture(board: HexBoard~TCell~, session: GameSession~TState~, timestamp: DateTime?)$ GameSnapshot~TCell, TState~
 }
 
 class RuleResolution~TState extends Object~ {
@@ -103,6 +104,8 @@ class MoveResult~TState extends Object~ {
   +session : GameSession~TState~
   +events : List~GameEvent~
   +errorMessage : String?
+  +MoveResult.accepted(session: GameSession~TState~, events: List~GameEvent~)$ MoveResult~TState~
+  +MoveResult.rejected(session: GameSession~TState~, errorMessage: String, events: List~GameEvent~)$ MoveResult~TState~
 }
 
 class IGameRules~TCell, TMove, TState extends Object~ {
@@ -154,14 +157,24 @@ class IRandomSeeded {
   +nextDouble() double
 }
 
+class SeededRandom {
+  +seed : int
+  +nextInt(max: int) int
+  +nextDouble() double
+}
+
 class GameEngine~TCell, TMove, TState extends Object~ {
   -board : HexBoard~TCell~
   -rules : IGameRules~TCell, TMove, TState~
   -scoringPolicy : IScoringPolicy~TState~
   -eventPublisher : IGameEventPublisher
   -session : GameSession~TState~
+  +board : HexBoard~TCell~
+  +session : GameSession~TState~
+  +pause() void
+  +resume() void
   +processMove(move: TMove) MoveResult~TState~
-  +snapshot() GameSnapshot~TCell, TState~
+  +snapshot(timestamp: DateTime?) GameSnapshot~TCell, TState~
   +restore(snapshot: GameSnapshot~TCell, TState~) void
 }
 
@@ -173,15 +186,16 @@ class IGameFactory~TCell, TMove, TState extends Object, TPiece~ {
   +createScoringPolicy() IScoringPolicy~TState~
   +createProgressModel() IProgressModel~TState~
   +createUndoPolicy() IUndoPolicy
-  +createInitialState(level: LevelDefinition~TPiece~?) TState
+  +createInitialState(level: LevelDefinition~TPiece~?, source: IPieceSource~TPiece~?) TState
 }
 
 class ILevelBuilder~TPiece~ {
   <<interface>>
   +setGameId(gameId: String) void
+  +setLevelId(levelId: String) void
   +setShape(shape: BoardShape) void
   +setPieces(pieces: List~TPiece~) void
-  +setGoals(goals: Map) void
+  +setGoals(goals: Map~String, Object~) void
   +build() LevelDefinition~TPiece~
 }
 
@@ -194,7 +208,7 @@ class LevelDefinition~TPiece~ {
   +levelId : String
   +shape : BoardShape
   +pieces : List~TPiece~
-  +goals : Map
+  +goals : Map~String, Object~
 }
 
 class GameEventType {
@@ -225,6 +239,13 @@ class IGameEventPublisher {
   +publish(event: GameEvent) void
 }
 
+class GameEventBus {
+  -listeners : List~IGameEventListener~
+  +subscribe(listener: IGameEventListener) void
+  +unsubscribe(listener: IGameEventListener) void
+  +publish(event: GameEvent) void
+}
+
 class IGameCommand~TState extends Object~ {
   <<interface>>
   +execute() MoveResult~TState~
@@ -237,6 +258,7 @@ class MoveCommand~TCell, TMove, TState extends Object~ {
   -move : TMove
   -before : GameSnapshot~TCell, TState~?
   -after : GameSnapshot~TCell, TState~?
+  -result : MoveResult~TState~?
   +execute() MoveResult~TState~
   +undo() void
   +redo() MoveResult~TState~
@@ -251,24 +273,29 @@ class IUndoPolicy {
 class NoUndoPolicy {
   <<Lines / Sort>>
   +canUndo(historyDepth: int) bool
+  +maxHistoryDepth : int?
 }
 
 class SingleStepUndoPolicy {
   <<Merge>>
   +canUndo(historyDepth: int) bool
+  +maxHistoryDepth : int?
 }
 
 class UnlimitedUndoPolicy {
   <<Fit>>
   +canUndo(historyDepth: int) bool
+  +maxHistoryDepth : int?
 }
 
 class CommandHistory~TState extends Object~ {
-  -undoStack : List~IGameCommand~
-  -redoStack : List~IGameCommand~
+  -undoStack : List~IGameCommand~TState~~
+  -redoStack : List~IGameCommand~TState~~
   -policy : IUndoPolicy
   +canUndo : bool
   +canRedo : bool
+  +undoDepth : int
+  +redoDepth : int
   +execute(command: IGameCommand~TState~) MoveResult~TState~
   +undo() void
   +redo() MoveResult~TState~
@@ -292,7 +319,9 @@ class PolyHexPiece {
   +id : PieceId
   +offsets : List~HexCoord~
   +color : HexColor
-  +rotate(steps: int) PolyHexPiece
+  +cellCount : int
+  +occupiedCoords(origin: HexCoord) List~HexCoord~
+  +rotate(clockwiseSteps: int) PolyHexPiece
 }
 
 class ColorStack {
@@ -308,8 +337,18 @@ class MergeTile {
   +mergeWith(other: MergeTile) MergeTile
 }
 
+class LineMergeOutcome~TCell~ {
+  +line : List~TCell?~
+  +mergedTiles : List~TCell~
+  +changed : bool
+}
+
+class TileMerger~TCell extends IMergeable~ {
+  +slideAndMerge(line: List~TCell?~) LineMergeOutcome~TCell~
+}
+
 class PlacePieceMove {
-  +piece : PolyHexPiece
+  +pieceId : PieceId
   +target : HexCoord
 }
 
@@ -340,6 +379,7 @@ class LinesState {
   +score : int
   +combo : int
   +streak : int
+  +lastPlacedCells : int
   +tray : List~PolyHexPiece~
 }
 
@@ -361,6 +401,8 @@ class MergeState {
   +score : int
   +targetValue : int
   +seed : int
+  +lastMergePoints : int
+  +lastMergedValues : List~int~
 }
 
 class LinesRules {
@@ -397,10 +439,14 @@ class MergeFactory {
 
 class DomainLegend {
   <<Legend>>
-  Green = Layer 1 Core Engine &amp; Contracts
+  Green = Layer 1 Core Engine, Contracts &amp; Shared Models
   Teal = Layer 1 Events, Snapshots &amp; Commands
   Blue = Layer 1 Variant Instantiations
+  Dashed = Planned (not yet implemented)
 }
+
+note for LinesFactory "Helpers: LinesPieceCatalog, LinesPieceSource, LinesScoringPolicy, LinesProgressModel"
+note for MergeFactory "Helpers: MergePieceSource, MergeScoringPolicy, MergeProgressModel"
 
 HexGeometry ..> HexCoord
 HexGeometry ..> HexDirection
@@ -420,11 +466,20 @@ GameEngine --> IGameEventPublisher : Observer
 GameEngine ..> GameSnapshot : Prototype
 GameEngine ..> MoveResult
 IGameRules ..> RuleResolution
+IGameRules ..> HexBoard
+IGameRules ..> GameStatus
+IScoringPolicy ..> RuleResolution
+GameSnapshot --> HexBoard
+GameSnapshot --> GameSession
+MoveResult --> GameSession
 IProgressModel ..> PlayerProgress
+IProgressModel ..> GameSession
+IRandomSeeded <|.. SeededRandom
 
 GameEvent --> GameEventType
 IGameEventPublisher ..> GameEvent : publishes
 IGameEventPublisher --> IGameEventListener : notifies
+IGameEventPublisher <|.. GameEventBus : Observer
 IGameCommand <|.. MoveCommand : Command
 MoveCommand --> GameEngine
 MoveCommand --> GameSnapshot
@@ -442,12 +497,20 @@ IGameRules <|.. FitRules : Strategy
 IGameRules <|.. SortRules : Strategy
 IGameRules <|.. MergeRules : Strategy
 
-MergeRules ..> IMergeable : merges
+MergeRules --> TileMerger : delegates
+TileMerger ..> IMergeable : bounded generic
+TileMerger ..> LineMergeOutcome
 MergeRules ..> IRandomSeeded : seeded spawn
 LinesFactory ..> IRandomSeeded : seeded tray
 SortFactory ..> IRandomSeeded : seeded tray
+MergeFactory ..> IRandomSeeded : seeded spawn
 
 IGameFactory ..> IUndoPolicy : creates
+IGameFactory ..> IPieceSource : creates
+IGameFactory ..> IScoringPolicy : creates
+IGameFactory ..> IProgressModel : creates
+IGameFactory ..> IGameRules : creates
+IGameFactory ..> LevelDefinition
 IGameFactory <|.. LinesFactory : Abstract Factory
 IGameFactory <|.. FitFactory : Abstract Factory
 IGameFactory <|.. SortFactory : Abstract Factory
@@ -462,8 +525,14 @@ ILevelBuilder <|.. LevelBuilder
 LevelBuilder ..> LevelDefinition : Builder
 FitMove --> FitMoveAction
 FitMove --> PieceId
-PlacePieceMove --> PolyHexPiece
+PlacePieceMove --> PieceId
 PlaceStackMove --> ColorStack
+PolyHexPiece --> PieceId
+PolyHexPiece --> HexColor
+ColorStack --> HexColor
+LinesState --> PolyHexPiece
+FitState --> PolyHexPiece
+SortState --> ColorStack
 
 style HexAxis fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 style HexDirection fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
@@ -484,17 +553,22 @@ style IPieceSource fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 style PlayerProgress fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 style IProgressModel fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 style IGameFactory fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
-style ILevelBuilder fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
-style LevelBuilder fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style ILevelBuilder fill:#d9ead3,stroke:#274e13,stroke-width:2px,stroke-dasharray:5 5,color:#1b3a0d
+style LevelBuilder fill:#d9ead3,stroke:#274e13,stroke-width:2px,stroke-dasharray:5 5,color:#1b3a0d
 style LevelDefinition fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 style IMergeable fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 style ITimed fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 style IRandomSeeded fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style SeededRandom fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style HexColor fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style PieceId fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
+style PolyHexPiece fill:#d9ead3,stroke:#274e13,stroke-width:2px,color:#1b3a0d
 
 style GameEventType fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style GameEvent fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style IGameEventListener fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style IGameEventPublisher fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
+style GameEventBus fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style IGameCommand fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style MoveCommand fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style IUndoPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
@@ -503,27 +577,26 @@ style SingleStepUndoPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0
 style UnlimitedUndoPolicy fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 style CommandHistory fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 
-style HexColor fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style PieceId fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style PolyHexPiece fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style ColorStack fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style ColorStack fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
 style MergeTile fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style LineMergeOutcome fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style TileMerger fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 style PlacePieceMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style FitMoveAction fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style FitMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style PlaceStackMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitMoveAction fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
+style FitMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
+style PlaceStackMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
 style SlideMove fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 style LinesState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style FitState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style SortState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
+style SortState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
 style MergeState fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 style LinesRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style FitRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style SortRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
+style SortRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
 style MergeRules fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 style LinesFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style FitFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
-style SortFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
+style FitFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
+style SortFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,stroke-dasharray:5 5,color:#073763
 style MergeFactory fill:#cfe2f3,stroke:#0b5394,stroke-width:2px,color:#073763
 
 style DomainLegend fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333
