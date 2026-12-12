@@ -32,6 +32,21 @@ class RedoMoveUseCase~TState extends Object~ {
   +execute(request: NoParams) Future~MoveResult~TState~~
 }
 
+class PauseGameUseCase~TCell, TMove, TState extends Object~ {
+  -engine : GameEngine~TCell, TMove, TState~
+  +execute(request: NoParams) Future~GameSession~TState~~
+}
+
+class ResumeGameUseCase~TCell, TMove, TState extends Object~ {
+  -engine : GameEngine~TCell, TMove, TState~
+  +execute(request: NoParams) Future~GameSession~TState~~
+}
+
+class GetProgressUseCase {
+  -repository : IProgressRepository
+  +execute(gameId: String) Future~PlayerProgress?~
+}
+
 class SaveProgressUseCase {
   -repository : IProgressRepository
   +execute(progress: PlayerProgress) Future~void~
@@ -41,6 +56,12 @@ class SyncProgressUseCase {
   -gateway : IProgressSyncGateway
   -sessionStore : ISessionStore
   +execute(progress: PlayerProgress) Future~SyncResult~
+}
+
+class FetchRemoteProgressUseCase {
+  -gateway : IProgressSyncGateway
+  -sessionStore : ISessionStore
+  +execute(gameId: String) Future~PlayerProgress?~
 }
 
 class GetLeaderboardUseCase {
@@ -59,6 +80,11 @@ class GetLevelUseCase~TPiece~ {
   +execute(query: LevelQuery) Future~LevelDefinition~TPiece~~
 }
 
+class ListLevelsUseCase~TPiece~ {
+  -levels : ILevelRepository~TPiece~
+  +execute(gameId: String) Future~List~LevelDefinition~TPiece~~~
+}
+
 class RegisterUserUseCase {
   -authGateway : IAuthGateway
   -sessionStore : ISessionStore
@@ -69,6 +95,16 @@ class LoginUseCase {
   -authGateway : IAuthGateway
   -sessionStore : ISessionStore
   +execute(credentials: AuthCredentials) Future~AuthSession~
+}
+
+class GetAuthSessionUseCase {
+  -sessionStore : ISessionStore
+  +execute(request: NoParams) Future~AuthSession?~
+}
+
+class LogoutUseCase {
+  -sessionStore : ISessionStore
+  +execute(request: NoParams) Future~void~
 }
 
 class IProgressRepository {
@@ -138,6 +174,7 @@ class AuthCredentials {
   +email : String
   +password : String
   +validate() void
+  +validateForRegistration() void
 }
 
 class AuthSession {
@@ -197,13 +234,20 @@ IUseCase <|.. StartGameUseCase
 IUseCase <|.. ApplyMoveUseCase
 IUseCase <|.. UndoMoveUseCase
 IUseCase <|.. RedoMoveUseCase
+IUseCase <|.. PauseGameUseCase
+IUseCase <|.. ResumeGameUseCase
+IUseCase <|.. GetProgressUseCase
 IUseCase <|.. SaveProgressUseCase
 IUseCase <|.. SyncProgressUseCase
+IUseCase <|.. FetchRemoteProgressUseCase
 IUseCase <|.. GetLeaderboardUseCase
 IUseCase <|.. SubmitScoreUseCase
 IUseCase <|.. GetLevelUseCase
+IUseCase <|.. ListLevelsUseCase
 IUseCase <|.. RegisterUserUseCase
 IUseCase <|.. LoginUseCase
+IUseCase <|.. GetAuthSessionUseCase
+IUseCase <|.. LogoutUseCase
 
 StartGameUseCase --> IGameFactory : creates engine
 StartGameUseCase --> ILevelRepository
@@ -212,11 +256,16 @@ ApplyMoveUseCase ..> MoveCommand : wraps
 MoveCommand --> GameEngine
 UndoMoveUseCase --> CommandHistory
 RedoMoveUseCase --> CommandHistory
+PauseGameUseCase --> GameEngine
+ResumeGameUseCase --> GameEngine
+GetProgressUseCase --> IProgressRepository
 SaveProgressUseCase --> IProgressRepository
 SaveProgressUseCase ..> PlayerProgress
 SyncProgressUseCase --> IProgressSyncGateway
 SyncProgressUseCase --> ISessionStore
 SyncProgressUseCase ..> SyncResult
+FetchRemoteProgressUseCase --> IProgressSyncGateway
+FetchRemoteProgressUseCase --> ISessionStore
 GetLeaderboardUseCase --> ILeaderboardGateway
 SubmitScoreUseCase --> ILeaderboardGateway
 SubmitScoreUseCase --> ISessionStore
@@ -224,25 +273,35 @@ SubmitScoreUseCase ..> ScoreSubmission
 StartGameUseCase ..> StartGameRequest
 StartGameUseCase ..> StartedGame
 GetLevelUseCase --> ILevelRepository
+ListLevelsUseCase --> ILevelRepository
 RegisterUserUseCase --> IAuthGateway
 RegisterUserUseCase --> ISessionStore
 RegisterUserUseCase ..> AuthCredentials
 LoginUseCase --> IAuthGateway
 LoginUseCase --> ISessionStore
 LoginUseCase ..> AuthCredentials
+GetAuthSessionUseCase --> ISessionStore
+LogoutUseCase --> ISessionStore
 
 style IUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style StartGameUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style ApplyMoveUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style UndoMoveUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style RedoMoveUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style PauseGameUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style ResumeGameUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style GetProgressUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style SaveProgressUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style SyncProgressUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style FetchRemoteProgressUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style GetLeaderboardUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style SubmitScoreUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style GetLevelUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style ListLevelsUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style RegisterUserUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style LoginUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style GetAuthSessionUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style LogoutUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style IProgressRepository fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style IProgressSyncGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style ILeaderboardGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500

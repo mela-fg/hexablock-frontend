@@ -22,7 +22,7 @@ end
 
 subgraph L2["Layer 2: Application (Pure Dart — Use Cases &amp; Output Ports)"]
   direction LR
-  UC["StartGame, ApplyMove, UndoMove, RedoMove, SaveProgress, SyncProgress, GetLeaderboard, SubmitScore, GetLevel, Auth"]
+  UC["StartGame, ApplyMove, UndoMove, RedoMove, Pause/Resume, Get/Save/Sync/FetchProgress, GetLeaderboard, SubmitScore, Get/ListLevels, Auth/Session/Logout"]
   PORTS["Ports: IUseCase, IProgressRepository, IProgressSyncGateway, ILevelRepository, ILeaderboardGateway, IAuthGateway, ISessionStore, IAudioService, ILogger"]
 end
 

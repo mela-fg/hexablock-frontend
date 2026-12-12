@@ -132,6 +132,7 @@ class PlayerProgress {
   +bestScore : int
   +completedLevels : Set~String~
   +starsByLevel : Map~String, int~
+  +merge(incoming: PlayerProgress) PlayerProgress
 }
 
 class IProgressModel~TState extends Object~ {

@@ -132,6 +132,7 @@ class PlayerProgress {
   +bestScore : int
   +completedLevels : Set~String~
   +starsByLevel : Map~String, int~
+  +merge(incoming: PlayerProgress) PlayerProgress
 }
 
 class IProgressModel~TState extends Object~ {
@@ -180,7 +181,7 @@ class GameEngine~TCell, TMove, TState extends Object~ {
 
 class IGameFactory~TCell, TMove, TState extends Object, TPiece~ {
   <<interface>>
-  +createBoard(level: LevelDefinition~TPiece~?) HexBoard~TCell~
+  +createBoard(level: LevelDefinition~TPiece~?, rng: IRandomSeeded?) HexBoard~TCell~
   +createPieceSource(level: LevelDefinition~TPiece~?, rng: IRandomSeeded?) IPieceSource~TPiece~
   +createRules(source: IPieceSource~TPiece~) IGameRules~TCell, TMove, TState~
   +createScoringPolicy() IScoringPolicy~TState~

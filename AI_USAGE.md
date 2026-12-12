@@ -119,6 +119,14 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Team Modifications:** Team reviewed the 21-item trade-off matrix and requested summarizing per-variant helper classes via factory notes (`LinesFactory`, `MergeFactory`) rather than omitting them.
 - **Lessons Learned / Limitations:** Injecting a generic `UseCaseDecorator` function from the composition root (`lib/config/providers.dart`) eliminates Layer 3 -> Layer 4 coupling while keeping per-session use case creation clean inside `GameViewModel`.
 
+### Entry 14 — Spec-Driven Use Cases (`UC-001`..`UC-053`) & Frontend Layer 2 Completion
+- **Task / Problem:** Establish executable Spec-Driven Use Case contracts (`docs/specs/usecases/UC-###.md`), implement all 7 missing frontend Layer 2 use cases, fix 5 behavioral discrepancies discovered during the correspondence audit, and add Given-When-Then + Test API + Object Mother unit tests.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Plan and write the Spec-Driven use case contracts (`UC-001`..`UC-053`), implement all missing frontend use cases (`GetProgress`, `FetchRemoteProgress`, `ListLevels`, `GetAuthSession`, `Logout`, `PauseGame`, `ResumeGame`), fix the 5 improper frontend use-case behaviors (`MergeFactory` seeded board, monotonic `SaveProgress`, guest-safe `SyncProgress`, 8-char registration password, leaderboard input guards), add GWT/Test-API tests, and sync UML/SVGs."*
+- **Output Obtained:** 9 UC specification documents in `docs/specs/usecases/`, `PlayerProgress.merge()`, `IGameFactory.createBoard({level, rng})`, 7 new use cases in `lib/application/use_cases/`, updated `GameViewModel` (`GetProgressUseCase`, `pause()`, `resume()`), Given-When-Then + Test API + Object Mother suite (`test/application/use_cases_gwt_test.dart`), and re-rendered UML SVGs (`00`, `02`, `04`, `07`).
+- **Team Modifications:** Team approved the guest-safe `SyncProgressUseCase` contract (`SyncResult(synced: false)` instead of throwing `StateError`) and the 8-character password rule aligned with `hexablock-backend`.
+- **Lessons Learned / Limitations:** Auditing code use cases against `requirements_catalog.md` exposed subtle defects (such as `MergeFactory.createBoard()` ignoring `StartGameRequest.seed` and `SaveProgressUseCase` overwriting prior levels/stars) that are now permanently guarded by specs and tests.
+
 ---
 
 ## 3. Critical Evaluation

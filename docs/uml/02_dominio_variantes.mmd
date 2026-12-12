@@ -173,7 +173,7 @@ class MergeRules {
 
 class IGameFactory~TCell, TMove, TState extends Object, TPiece~ {
   <<interface>>
-  +createBoard(level: LevelDefinition~TPiece~?) HexBoard~TCell~
+  +createBoard(level: LevelDefinition~TPiece~?, rng: IRandomSeeded?) HexBoard~TCell~
   +createPieceSource(level: LevelDefinition~TPiece~?, rng: IRandomSeeded?) IPieceSource~TPiece~
   +createRules(source: IPieceSource~TPiece~) IGameRules~TCell, TMove, TState~
   +createScoringPolicy() IScoringPolicy~TState~
