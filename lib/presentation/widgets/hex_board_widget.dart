@@ -15,6 +15,7 @@ final class HexCellVisual {
     this.label,
     this.textColor = AppPalette.softWhite,
     this.glowColor,
+    this.stackColors,
   });
 
   final Color fillColor;
@@ -22,6 +23,9 @@ final class HexCellVisual {
   final String? label;
   final Color textColor;
   final Color? glowColor;
+
+  /// Optional ordered bottom-to-top slice colors rendered as a layered hex stack.
+  final List<Color>? stackColors;
 }
 
 /// Variant-agnostic ghost placement overlay rendered over [HexBoardWidget].
@@ -171,6 +175,31 @@ final class _HexBoardPainter<TCell> extends CustomPainter {
       canvas.drawPath(path, fillPaint);
       canvas.drawPath(path, borderPaint);
 
+      final stackColors = visual.stackColors;
+      var labelCenter = center;
+      if (stackColors != null && stackColors.isNotEmpty) {
+        final visibleCount = stackColors.length.clamp(1, 7);
+        final startIndex = stackColors.length - visibleCount;
+        final stepY = (drawRadius * 0.12).clamp(2.0, 4.5);
+        final sliceRadius = drawRadius * 0.78;
+        final baseY = center.dy + (visibleCount - 1) * stepY * 0.45;
+        final sliceBorder = Paint()
+          ..color = AppPalette.deepNavy.withValues(alpha: 0.72)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.1;
+
+        for (var i = 0; i < visibleCount; i++) {
+          final sliceCenter = Offset(center.dx, baseY - i * stepY);
+          final slicePath = HexLayoutMath.hexPath(sliceCenter, sliceRadius);
+          final sliceFill = Paint()
+            ..color = stackColors[startIndex + i]
+            ..style = PaintingStyle.fill;
+          canvas.drawPath(slicePath, sliceFill);
+          canvas.drawPath(slicePath, sliceBorder);
+          labelCenter = sliceCenter;
+        }
+      }
+
       final label = visual.label;
       if (label != null && label.isNotEmpty) {
         final painter = TextPainter(
@@ -186,7 +215,7 @@ final class _HexBoardPainter<TCell> extends CustomPainter {
         )..layout();
         painter.paint(
           canvas,
-          center - Offset(painter.width / 2, painter.height / 2),
+          labelCenter - Offset(painter.width / 2, painter.height / 2),
         );
       }
     }

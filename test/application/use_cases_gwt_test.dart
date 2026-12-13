@@ -169,5 +169,65 @@ void main() {
       // Then
       api.then_argument_error_is_thrown();
     });
+
+    test('should_expose_all_four_canonical_variants_when_initializing_select_variant_use_case', () {
+      // Given
+      final api = SelectVariantUseCaseApiTest();
+      api.given_default_variant_catalog();
+
+      // When
+      api.when_listing_available_variants();
+
+      // Then
+      api.then_all_four_variants_are_exposed();
+    });
+
+    test('should_return_descriptor_when_selecting_enabled_variant', () async {
+      // Given
+      final api = SelectVariantUseCaseApiTest();
+      api.given_default_variant_catalog();
+
+      // When
+      await api.when_selecting_variant(UseCaseMother.enabledVariantId());
+
+      // Then
+      api.then_selected_variant_is(UseCaseMother.enabledVariantId());
+    });
+
+    test('should_throw_state_error_when_selecting_disabled_variant', () async {
+      // Given
+      final api = SelectVariantUseCaseApiTest();
+      api.given_catalog_with_disabled_variant(UseCaseMother.disabledVariantId());
+
+      // When
+      await api.when_selecting_variant(UseCaseMother.disabledVariantId());
+
+      // Then
+      api.then_state_error_is_thrown();
+    });
+
+    test('should_throw_argument_error_when_selecting_unknown_variant', () async {
+      // Given
+      final api = SelectVariantUseCaseApiTest();
+      api.given_default_variant_catalog();
+
+      // When
+      await api.when_selecting_variant(UseCaseMother.unknownVariantId());
+
+      // Then
+      api.then_argument_error_is_thrown();
+    });
+
+    test('should_throw_argument_error_when_selecting_blank_variant_id', () async {
+      // Given
+      final api = SelectVariantUseCaseApiTest();
+      api.given_default_variant_catalog();
+
+      // When
+      await api.when_selecting_variant(UseCaseMother.blankVariantId());
+
+      // Then
+      api.then_argument_error_is_thrown();
+    });
   });
 }

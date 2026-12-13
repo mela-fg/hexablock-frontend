@@ -32,8 +32,8 @@ CMD --> UNDO
 subgraph VARIANTS["CONCRETE VARIANTS — OPEN FOR EXTENSION"]
   direction LR
   V1["Hexa Lines (Implemented)\n&lt;HexColor, PlacePieceMove, LinesState&gt;\nLinesRules + LinesFactory + NoUndoPolicy"]
-  V2["Hexa Fit (Planned)\n&lt;PieceId, FitMove, FitState&gt;\nFitRules + FitFactory + UnlimitedUndoPolicy + ITimed"]
-  V3["Hexa Sort (Planned)\n&lt;ColorStack, PlaceStackMove, SortState&gt;\nSortRules + SortFactory + NoUndoPolicy"]
+  V2["Hexa Fit (Implemented)\n&lt;PieceId, FitMove, FitState&gt;\nFitRules + FitFactory + UnlimitedUndoPolicy + ITimed"]
+  V3["Hexa Sort (Implemented)\n&lt;ColorStack, PlaceStackMove, SortState&gt;\nSortRules + SortFactory + NoUndoPolicy"]
   V4["Hexa Merge (Implemented)\n&lt;MergeTile, SlideMove, MergeState&gt;\nMergeRules + MergeFactory + IMergeable + SingleStepUndoPolicy"]
   V5["5th Variant Proof: Hexa Fill\n&lt;FillColor, PaintCellMove, FillState&gt;\nFillRules + FillFactory + UnlimitedUndoPolicy\n(Zero changes to CORE ENGINE)"]
 end

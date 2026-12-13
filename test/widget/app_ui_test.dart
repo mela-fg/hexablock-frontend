@@ -87,5 +87,46 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'should_open_level_selector_and_play_fit_level_with_rotate_undo_redo_when_selecting_hexa_fit',
+      (tester) async {
+        // Given
+        final api = HexaBlockAppUiApiTest(tester);
+        await api.given_hexa_fit_levels_screen_opened();
+
+        // Then
+        api.then_fit_levels_screen_shows_unlocked_first_and_locked_second();
+
+        // When
+        await api.when_opening_fit_level_and_rotating_placing_undoing_redoing(
+          'fit-01',
+        );
+
+        // Then
+        api.then_fit_piece_is_placed_with_unlimited_undo_available('fit-01');
+      },
+    );
+
+    testWidgets(
+      'should_open_level_selector_and_clear_stack_goal_when_playing_hexa_sort',
+      (tester) async {
+        // Given
+        final api = HexaBlockAppUiApiTest(tester);
+        await api.given_hexa_sort_levels_screen_opened();
+
+        // Then
+        api.then_sort_levels_screen_shows_unlocked_first_and_locked_second();
+
+        // When
+        await api.when_opening_sort_level_and_placing_first_stack_at(
+          'sort-01',
+          WidgetUiMother.coord(1, 0),
+        );
+
+        // Then
+        api.then_sort_stack_merged_goal_is_reached_with_no_undo('sort-01');
+      },
+    );
   });
 }

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_frontend/application/i_use_case.dart';
 import 'package:hexablock_frontend/application/models/auth_credentials.dart';
 import 'package:hexablock_frontend/application/models/auth_session.dart';
+import 'package:hexablock_frontend/application/models/game_variant_descriptor.dart';
 import 'package:hexablock_frontend/application/models/leaderboard_entry.dart';
 import 'package:hexablock_frontend/application/models/score_submission.dart';
 import 'package:hexablock_frontend/application/models/sync_result.dart';
@@ -21,6 +22,7 @@ import 'package:hexablock_frontend/application/use_cases/redo_move_use_case.dart
 import 'package:hexablock_frontend/application/use_cases/register_user_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/resume_game_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/save_progress_use_case.dart';
+import 'package:hexablock_frontend/application/use_cases/select_variant_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/start_game_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/submit_score_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/sync_progress_use_case.dart';
@@ -467,5 +469,64 @@ final class TracingUseCaseDecoratorApiTest {
   void then_error_is_logged_and_state_error_rethrown() {
     expect(_error, isA<StateError>());
     expect(_logger.errorMessages, hasLength(1));
+  }
+}
+
+/// Test API for `SelectVariantUseCase` (`UC-001`).
+final class SelectVariantUseCaseApiTest {
+  late SelectVariantUseCase _useCase;
+  List<GameVariantDescriptor>? _available;
+  GameVariantDescriptor? _selected;
+  Object? _error;
+
+  void given_default_variant_catalog() {
+    _useCase = SelectVariantUseCase();
+  }
+
+  void given_catalog_with_disabled_variant(String disabledGameId) {
+    _useCase = SelectVariantUseCase(
+      variants: [
+        ...defaultGameVariants,
+        GameVariantDescriptor(gameId: disabledGameId, enabled: false),
+      ],
+    );
+  }
+
+  void when_listing_available_variants() {
+    _available = _useCase.availableVariants;
+  }
+
+  Future<void> when_selecting_variant(String gameId) async {
+    _selected = null;
+    _error = null;
+    try {
+      _selected = await _useCase.execute(gameId);
+    } catch (e) {
+      _error = e;
+    }
+  }
+
+  void then_all_four_variants_are_exposed() {
+    expect(
+      _available?.map((v) => v.gameId).toList(),
+      equals(['hexa-lines', 'hexa-merge', 'hexa-fit', 'hexa-sort']),
+    );
+  }
+
+  void then_selected_variant_is(String expectedGameId) {
+    expect(_error, isNull);
+    expect(_selected, isNotNull);
+    expect(_selected!.gameId, expectedGameId);
+    expect(_selected!.enabled, isTrue);
+  }
+
+  void then_state_error_is_thrown() {
+    expect(_selected, isNull);
+    expect(_error, isA<StateError>());
+  }
+
+  void then_argument_error_is_thrown() {
+    expect(_selected, isNull);
+    expect(_error, isA<ArgumentError>());
   }
 }

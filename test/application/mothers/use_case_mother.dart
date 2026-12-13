@@ -105,4 +105,12 @@ abstract final class UseCaseMother {
 
   static LeaderboardQuery blankGameLeaderboardQuery() =>
       const LeaderboardQuery(gameId: '   ');
+
+  static String enabledVariantId() => 'hexa-sort';
+
+  static String disabledVariantId() => 'hexa-fill';
+
+  static String unknownVariantId() => 'hexa-unknown';
+
+  static String blankVariantId() => '   ';
 }

@@ -8,8 +8,10 @@ import 'package:hexablock_frontend/domain/geometry/board_shape.dart';
 import 'package:hexablock_frontend/domain/geometry/hex_coord.dart';
 import 'package:hexablock_frontend/domain/geometry/hex_direction.dart';
 import 'package:hexablock_frontend/domain/pieces/hex_color.dart';
+import 'package:hexablock_frontend/domain/pieces/piece_id.dart';
 import 'package:hexablock_frontend/domain/pieces/poly_hex_piece.dart';
 import 'package:hexablock_frontend/domain/variants/hexa_merge/merge_tile.dart';
+import 'package:hexablock_frontend/domain/variants/hexa_sort/color_stack.dart';
 import 'package:hexablock_frontend/main.dart';
 import 'package:hexablock_frontend/presentation/widgets/hex_board_widget.dart';
 import 'package:hexablock_frontend/presentation/widgets/hex_layout_math.dart';
@@ -154,6 +156,16 @@ final class HexaBlockAppUiApiTest {
     _initialMergeCanUndo = container.read(mergeViewModelProvider).canUndo;
   }
 
+  Future<void> given_hexa_fit_levels_screen_opened() async {
+    await given_launched_app();
+    await when_opening_variant('Hexa Fit');
+  }
+
+  Future<void> given_hexa_sort_levels_screen_opened() async {
+    await given_launched_app();
+    await when_opening_variant('Hexa Sort');
+  }
+
   Future<void> when_launching_app() async {
     await _tester.pumpWidget(
       ProviderScope(
@@ -179,7 +191,10 @@ final class HexaBlockAppUiApiTest {
   }
 
   Future<void> when_opening_variant(String variantTitle) async {
-    await _tester.tap(find.text(variantTitle));
+    final target = find.text(variantTitle);
+    await _tester.ensureVisible(target);
+    await _tester.pumpAndSettle();
+    await _tester.tap(target);
     await _tester.pumpAndSettle();
   }
 
@@ -222,6 +237,57 @@ final class HexaBlockAppUiApiTest {
         _tester.widget<HexBoardWidget<HexColor>>(boardFinder).ghostPreview;
 
     await _activeDragGesture!.up();
+    await _tester.pumpAndSettle();
+  }
+
+  Future<void> when_opening_fit_level_and_rotating_placing_undoing_redoing(
+    String levelId,
+  ) async {
+    await _tester.tap(find.byKey(ValueKey('fit-level-card-$levelId')));
+    await _tester.pumpAndSettle();
+
+    // Rotate selected piece +60° then back -60° so it fits at origin.
+    await _tester.tap(find.byKey(const ValueKey('fit-rotate-cw')));
+    await _tester.pumpAndSettle();
+    await _tester.tap(find.byKey(const ValueKey('fit-rotate-ccw')));
+    await _tester.pumpAndSettle();
+
+    // Place first piece at board center.
+    await _tester.tap(find.byType(HexBoardWidget<PieceId>));
+    await _tester.pumpAndSettle();
+
+    // Undo and redo via AppBar buttons.
+    await _tester.tap(find.byIcon(Icons.undo));
+    await _tester.pumpAndSettle();
+    await _tester.tap(find.byIcon(Icons.redo));
+    await _tester.pumpAndSettle();
+  }
+
+  Future<void> when_opening_sort_level_and_placing_first_stack_at(
+    String levelId,
+    HexCoord targetCoord,
+  ) async {
+    await _tester.tap(find.byKey(ValueKey('sort-level-card-$levelId')));
+    await _tester.pumpAndSettle();
+
+    final boardFinder = find.byType(HexBoardWidget<ColorStack>);
+    final boardRect = _tester.getRect(boardFinder);
+    final boardWidget = _tester.widget<HexBoardWidget<ColorStack>>(boardFinder);
+    final hexSize = HexLayoutMath.fitHexSize(
+      boardWidget.board.shape,
+      boardRect.size,
+    );
+    final origin = HexLayoutMath.boardOrigin(
+      boardWidget.board.shape,
+      boardRect.size,
+      hexSize,
+    );
+    final localTarget = HexLayoutMath.axialToPixel(
+      targetCoord,
+      hexSize,
+      origin,
+    );
+    await _tester.tapAt(boardRect.topLeft + localTarget);
     await _tester.pumpAndSettle();
   }
 
@@ -283,5 +349,39 @@ final class HexaBlockAppUiApiTest {
     expect(boardAfterDrop.ghostPreview, isNull);
     expect(linesState.session?.state.score, greaterThan(0));
     expect(linesState.session?.state.tray, hasLength(expectedRemainingTrayCount));
+  }
+
+  void then_fit_levels_screen_shows_unlocked_first_and_locked_second() {
+    expect(find.byKey(const ValueKey('fit-level-card-fit-01')), findsOneWidget);
+    expect(find.byKey(const ValueKey('fit-level-card-fit-02')), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline_rounded), findsWidgets);
+  }
+
+  void then_fit_piece_is_placed_with_unlimited_undo_available(String levelId) {
+    final boardFinder = find.byType(HexBoardWidget<PieceId>);
+    expect(boardFinder, findsOneWidget);
+    final container = ProviderScope.containerOf(_tester.element(boardFinder));
+    final fitState = container.read(fitViewModelProvider(levelId));
+    expect(fitState.session?.state.moveCount, 1);
+    expect(fitState.session?.state.remainingPieces, hasLength(2));
+    expect(fitState.canUndo, isTrue);
+    expect(fitState.canRedo, isFalse);
+  }
+
+  void then_sort_levels_screen_shows_unlocked_first_and_locked_second() {
+    expect(find.byKey(const ValueKey('sort-level-card-sort-01')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sort-level-card-sort-02')), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline_rounded), findsWidgets);
+  }
+
+  void then_sort_stack_merged_goal_is_reached_with_no_undo(String levelId) {
+    final boardFinder = find.byType(HexBoardWidget<ColorStack>);
+    expect(boardFinder, findsOneWidget);
+    final container = ProviderScope.containerOf(_tester.element(boardFinder));
+    final sortState = container.read(sortViewModelProvider(levelId));
+    expect(sortState.session?.state.goalsReached, 1);
+    expect(sortState.session?.state.score, greaterThan(0));
+    expect(sortState.session?.state.tray, hasLength(2));
+    expect(sortState.canUndo, isFalse);
   }
 }
