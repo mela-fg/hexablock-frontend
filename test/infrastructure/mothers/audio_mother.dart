@@ -65,7 +65,6 @@ final class FakeAudioDriver implements IAudioDriver {
 /// Object Mother producing isolated [AudioPlayerAdapter] test doubles and canonical inputs.
 abstract final class AudioMother {
   static const List<String> allCanonicalEffectIds = [
-    AudioEffectIds.titleIntro,
     AudioEffectIds.uiClick,
     AudioEffectIds.pieceSelect,
     AudioEffectIds.movePlaced,

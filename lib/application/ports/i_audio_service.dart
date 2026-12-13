@@ -1,6 +1,5 @@
 /// Canonical sound effect identifiers across domain events and UI actions.
 abstract final class AudioEffectIds {
-  static const String titleIntro = 'titleIntro';
   static const String uiClick = 'uiClick';
   static const String pieceSelect = 'pieceSelect';
   static const String movePlaced = 'movePlaced';

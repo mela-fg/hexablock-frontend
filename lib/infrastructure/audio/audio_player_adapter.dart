@@ -10,7 +10,7 @@ final class AudioPlayerAdapter implements IAudioService {
     IAudioDriver? driver,
     double bgmVolume = 0.28,
     double sfxVolume = 0.78,
-    Duration bgmFadeInDuration = const Duration(milliseconds: 1200),
+    Duration bgmFadeInDuration = const Duration(milliseconds: 1800),
   })  : _driver = driver ?? AudioPlayersDriver(),
         _bgmVolume = bgmVolume,
         _sfxVolume = sfxVolume,
@@ -21,7 +21,6 @@ final class AudioPlayerAdapter implements IAudioService {
 
   /// Maps canonical [AudioEffectIds] to WAV asset paths under `assets/audio/`.
   static const Map<String, String> effectAssetPaths = {
-    AudioEffectIds.titleIntro: 'audio/title_intro.wav',
     AudioEffectIds.uiClick: 'audio/ui_click.wav',
     AudioEffectIds.pieceSelect: 'audio/piece_select.wav',
     AudioEffectIds.movePlaced: 'audio/move_place.wav',
@@ -48,6 +47,7 @@ final class AudioPlayerAdapter implements IAudioService {
   bool _musicRequested = false;
   bool _musicPlaying = false;
   bool _bgmStartedOnce = false;
+  bool _startingBgm = false;
 
   @override
   bool get isMuted => _muted;
@@ -108,30 +108,39 @@ final class AudioPlayerAdapter implements IAudioService {
   }
 
   Future<void> _ensureBgmStarted() async {
-    if (_bgmStartedOnce) {
-      final resumed = await _driver.resumeBgm();
-      if (resumed) {
-        await _driver.setBgmVolume(_bgmVolume);
-        _musicPlaying = true;
-        return;
-      }
+    if (_startingBgm) {
+      return;
     }
-
-    final initialVolume =
-        _bgmFadeInDuration > Duration.zero ? 0.02 : _bgmVolume;
-    final started = await _driver.playBgm(bgmAssetPath, volume: initialVolume);
-    if (started) {
-      _bgmStartedOnce = true;
-      _musicPlaying = true;
-      if (_bgmFadeInDuration > Duration.zero) {
-        _startFadeIn();
+    _startingBgm = true;
+    try {
+      if (_bgmStartedOnce) {
+        final resumed = await _driver.resumeBgm();
+        if (resumed) {
+          await _driver.setBgmVolume(_bgmVolume);
+          _musicPlaying = true;
+          return;
+        }
       }
+
+      final initialVolume =
+          _bgmFadeInDuration > Duration.zero ? 0.01 : _bgmVolume;
+      final started = await _driver.playBgm(bgmAssetPath, volume: initialVolume);
+      if (started) {
+        _bgmStartedOnce = true;
+        _musicPlaying = true;
+        if (_bgmFadeInDuration > Duration.zero) {
+          _startFadeIn();
+        }
+      }
+    } finally {
+      _startingBgm = false;
     }
   }
 
   void _startFadeIn() {
     _cancelFade();
-    const totalSteps = 12;
+    const startVolume = 0.01;
+    final totalSteps = (_bgmFadeInDuration.inMilliseconds / 100).round().clamp(4, 18);
     final stepMicros =
         (_bgmFadeInDuration.inMicroseconds / totalSteps).round().clamp(1000, 1000000);
     var step = 1;
@@ -141,7 +150,8 @@ final class AudioPlayerAdapter implements IAudioService {
         return;
       }
       final progress = step / totalSteps;
-      final volume = 0.02 + (_bgmVolume - 0.02) * progress;
+      final eased = progress * progress;
+      final volume = startVolume + (_bgmVolume - startVolume) * eased;
       _driver.setBgmVolume(volume);
       if (step >= totalSteps) {
         _cancelFade();

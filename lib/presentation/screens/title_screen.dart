@@ -40,9 +40,7 @@ class _TitleScreenState extends ConsumerState<TitleScreen>
       if (!mounted || ref.read(audioMutedProvider)) {
         return;
       }
-      final audio = ref.read(audioServiceProvider);
-      audio.playEffect(AudioEffectIds.titleIntro);
-      audio.startMusic();
+      ref.read(audioServiceProvider).startMusic();
     });
   }
 
@@ -68,11 +66,9 @@ class _TitleScreenState extends ConsumerState<TitleScreen>
     setState(() => _isStarting = true);
 
     final audio = ref.read(audioServiceProvider);
+    await audio.playEffect(AudioEffectIds.uiClick);
     if (!audio.isMusicPlaying && !audio.isMuted) {
-      await audio.playEffect(AudioEffectIds.titleIntro);
       await audio.startMusic();
-    } else {
-      await audio.playEffect(AudioEffectIds.uiClick);
     }
     if (!mounted) {
       return;
@@ -419,6 +415,7 @@ class _TitleScreenState extends ConsumerState<TitleScreen>
                               await audio.setMuted(nextMuted);
                               if (!nextMuted) {
                                 await audio.playEffect(AudioEffectIds.uiClick);
+                                await audio.startMusic();
                               }
                             },
                           ),

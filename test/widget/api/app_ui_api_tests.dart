@@ -550,6 +550,7 @@ final class HexaBlockAppUiApiTest {
   void then_title_screen_displays_press_to_start() {
     expect(find.byKey(const ValueKey('title-press-to-start')), findsOneWidget);
     expect(find.text('PRESS TO START'), findsOneWidget);
+    expect(_isolated.audioService.isMusicPlaying, isTrue);
   }
 
   void then_title_transitioned_to_home_and_started_music() {

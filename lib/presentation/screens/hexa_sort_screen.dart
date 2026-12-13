@@ -55,6 +55,8 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
   _TrayStackPayload? _draggingPayload;
   HexCoord? _hoverCoord;
   bool _endDialogShown = false;
+  String? _calloutText;
+  int _calloutId = 0;
 
   @override
   void initState() {
@@ -230,6 +232,17 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
     final vm = ref.read(provider.notifier);
 
     ref.listen(provider, (previous, next) {
+      final nextState = next.session?.state;
+      if (next.revision != previous?.revision &&
+          nextState != null &&
+          nextState.lastClearedStacks > 0) {
+        setState(() {
+          _calloutText = nextState.lastCascadeSteps >= 2
+              ? 'CASCADE x${nextState.lastCascadeSteps}!'
+              : 'STACK CLEAR!';
+          _calloutId++;
+        });
+      }
       final session = next.session;
       if (session != null && session.status.isTerminal && !_endDialogShown) {
         _endDialogShown = true;
@@ -390,27 +403,12 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
                       }
                     },
                     builder: (context, _, _) {
-                      return Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppPalette.boardBackdrop,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color:
-                                AppPalette.electricCyan.withValues(alpha: 0.55),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppPalette.electricCyan
-                                  .withValues(alpha: 0.14),
-                              blurRadius: 18,
-                            ),
-                          ],
-                        ),
+                      return ArcadeBoardFrame(
+                        accentColor: AppPalette.electricCyan,
                         child: HexBoardWidget<ColorStack>(
                           key: _boardKey,
                           board: board,
+                          animationRevision: viewState.revision,
                           ghostPreview: ghostPreview,
                           cellBuilder: (cell) {
                             final stack = cell.content;
@@ -446,6 +444,11 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
                         ),
                       );
                     },
+                  ),
+                  ArcadeCalloutOverlay(
+                    calloutId: _calloutId,
+                    text: _calloutText,
+                    accentColor: AppPalette.electricCyan,
                   ),
                   if (isPaused)
                     Positioned.fill(

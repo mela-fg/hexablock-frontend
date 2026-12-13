@@ -38,6 +38,9 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
   PolyHexPiece? _draggingPiece;
   HexCoord? _hoverOrigin;
   bool _endDialogShown = false;
+  String? _calloutText;
+  Color _calloutAccent = AppPalette.electricCyan;
+  int _calloutId = 0;
 
   HexCoord? _resolveAnchor(
     BoardShape shape,
@@ -91,6 +94,20 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
     final vm = ref.read(linesViewModelProvider.notifier);
 
     ref.listen(linesViewModelProvider, (previous, next) {
+      final nextState = next.session?.state;
+      if (next.revision != previous?.revision &&
+          nextState != null &&
+          nextState.combo > 0) {
+        setState(() {
+          _calloutText = nextState.streak > 1
+              ? 'STREAK x${nextState.streak} · COMBO x${nextState.combo}!'
+              : 'COMBO x${nextState.combo}!';
+          _calloutAccent = nextState.streak > 1
+              ? AppPalette.neonYellow
+              : AppPalette.electricCyan;
+          _calloutId++;
+        });
+      }
       final status = next.session?.status;
       if (status != null && status.isTerminal && !_endDialogShown) {
         _endDialogShown = true;
@@ -249,25 +266,12 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
                       }
                     },
                     builder: (context, _, _) {
-                      return Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppPalette.boardBackdrop,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: AppPalette.hotPink.withValues(alpha: 0.55),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppPalette.hotPink.withValues(alpha: 0.16),
-                              blurRadius: 18,
-                            ),
-                          ],
-                        ),
+                      return ArcadeBoardFrame(
+                        accentColor: AppPalette.hotPink,
                         child: HexBoardWidget<HexColor>(
                           key: _boardKey,
                           board: board,
+                          animationRevision: viewState.revision,
                           ghostPreview: ghostPreview,
                           cellBuilder: (cell) {
                             final color = cell.content;
@@ -296,6 +300,11 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
                         ),
                       );
                     },
+                  ),
+                  ArcadeCalloutOverlay(
+                    calloutId: _calloutId,
+                    text: _calloutText,
+                    accentColor: _calloutAccent,
                   ),
                   if (isPaused)
                     Positioned.fill(

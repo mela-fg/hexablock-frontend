@@ -49,6 +49,8 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
   bool _endDialogShown = false;
   int _elapsedSeconds = 0;
   Timer? _timer;
+  String? _calloutText;
+  int _calloutId = 0;
 
   @override
   void initState() {
@@ -248,6 +250,10 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
           session.status == GameStatus.won &&
           !_endDialogShown) {
         _endDialogShown = true;
+        setState(() {
+          _calloutText = 'EXACT FIT!';
+          _calloutId++;
+        });
         final nextLevel = _nextLevelId();
         _showFitVictoryDialog(
           strings: strings,
@@ -400,27 +406,12 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
                       }
                     },
                     builder: (context, _, _) {
-                      return Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppPalette.boardBackdrop,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color:
-                                AppPalette.neonYellow.withValues(alpha: 0.55),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color:
-                                  AppPalette.neonYellow.withValues(alpha: 0.14),
-                              blurRadius: 18,
-                            ),
-                          ],
-                        ),
+                      return ArcadeBoardFrame(
+                        accentColor: AppPalette.neonYellow,
                         child: HexBoardWidget<PieceId>(
                           key: _boardKey,
                           board: board,
+                          animationRevision: viewState.revision,
                           ghostPreview: ghostPreview,
                           cellBuilder: (cell) {
                             final pieceId = cell.content;
@@ -468,6 +459,11 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
                         ),
                       );
                     },
+                  ),
+                  ArcadeCalloutOverlay(
+                    calloutId: _calloutId,
+                    text: _calloutText,
+                    accentColor: AppPalette.neonYellow,
                   ),
                   if (isPaused)
                     Positioned.fill(
