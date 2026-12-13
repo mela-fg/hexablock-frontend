@@ -95,6 +95,8 @@ abstract final class WidgetUiMother {
     final overrides = <Override>[
       loggerProvider.overrideWithValue(logger),
       progressRepositoryProvider.overrideWithValue(progressRepository),
+      levelCacheStoreProvider.overrideWithValue(InMemoryLevelCacheStore()),
+      levelCatalogRefreshProvider.overrideWith((_) async {}),
       sessionStoreProvider.overrideWithValue(sessionStore),
       authGatewayProvider.overrideWithValue(authGateway),
       progressSyncGatewayProvider.overrideWithValue(progressSyncGateway),

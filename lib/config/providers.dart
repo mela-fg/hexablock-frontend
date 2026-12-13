@@ -10,6 +10,7 @@ import '../application/models/sync_result.dart';
 import '../application/ports/i_audio_service.dart';
 import '../application/ports/i_auth_gateway.dart';
 import '../application/ports/i_leaderboard_gateway.dart';
+import '../application/ports/i_level_cache_store.dart';
 import '../application/ports/i_level_repository.dart';
 import '../application/ports/i_logger.dart';
 import '../application/ports/i_progress_repository.dart';
@@ -19,9 +20,11 @@ import '../application/use_cases/fetch_remote_progress_use_case.dart';
 import '../application/use_cases/get_auth_session_use_case.dart';
 import '../application/use_cases/get_leaderboard_use_case.dart';
 import '../application/use_cases/get_progress_use_case.dart';
+import '../application/use_cases/hydrate_progress_on_auth_use_case.dart';
 import '../application/use_cases/list_levels_use_case.dart';
 import '../application/use_cases/login_use_case.dart';
 import '../application/use_cases/logout_use_case.dart';
+import '../application/use_cases/refresh_levels_use_case.dart';
 import '../application/use_cases/register_user_use_case.dart';
 import '../application/use_cases/select_variant_use_case.dart';
 import '../application/use_cases/submit_score_use_case.dart';
@@ -58,6 +61,7 @@ import '../infrastructure/levels/local_sort_level_repository.dart';
 import '../infrastructure/logging/console_logger.dart';
 import '../infrastructure/network/http_client_driver.dart';
 import '../infrastructure/storage/session_local_adapter.dart';
+import '../infrastructure/storage/shared_preferences_level_cache_store.dart';
 import '../infrastructure/storage/shared_preferences_progress_adapter.dart';
 import '../l10n/app_strings.dart';
 import '../presentation/viewmodels/auth_view_model.dart';
@@ -97,18 +101,18 @@ final apiBaseUrlProvider = Provider<String>(
   ),
 );
 
-final useRemoteLevelsProvider = Provider<bool>(
-  (_) => const bool.fromEnvironment(
-    'HEXABLOCK_USE_REMOTE_LEVELS',
-    defaultValue: false,
-  ),
-);
-
 final httpClientDriverProvider = Provider<HttpClientDriver>((ref) {
-  final driver = HttpClientDriver(baseUrl: ref.watch(apiBaseUrlProvider));
+  final driver = HttpClientDriver(
+    baseUrl: ref.watch(apiBaseUrlProvider),
+    timeout: const Duration(seconds: 5),
+  );
   ref.onDispose(driver.close);
   return driver;
 });
+
+final levelCacheStoreProvider = Provider<ILevelCacheStore>(
+  (_) => SharedPreferencesLevelCacheStore(),
+);
 
 final sessionStoreProvider = Provider<ISessionStore>(
   (_) => SessionLocalAdapter(),
@@ -206,6 +210,18 @@ final submitScoreUseCaseProvider =
   );
 });
 
+final hydrateProgressOnAuthUseCaseProvider =
+    Provider<IUseCase<List<String>, void>>((ref) {
+  final decorate = ref.watch(useCaseDecoratorProvider);
+  return decorate(
+    HydrateProgressOnAuthUseCase(
+      localRepository: ref.watch(progressRepositoryProvider),
+      remoteGateway: ref.watch(progressSyncGatewayProvider),
+      sessionStore: ref.watch(sessionStoreProvider),
+    ),
+  );
+});
+
 final authViewModelProvider =
     StateNotifierProvider<AuthViewModel, AuthViewState>((ref) {
   final vm = AuthViewModel(
@@ -213,6 +229,11 @@ final authViewModelProvider =
     loginUseCase: ref.watch(loginUseCaseProvider),
     registerUseCase: ref.watch(registerUserUseCaseProvider),
     logoutUseCase: ref.watch(logoutUseCaseProvider),
+    hydrateProgressUseCase: ref.watch(hydrateProgressOnAuthUseCaseProvider),
+    onProgressHydrated: () {
+      ref.invalidate(fitProgressProvider);
+      ref.invalidate(sortProgressProvider);
+    },
   );
   vm.loadSession();
   return vm;
@@ -273,18 +294,17 @@ final mergeViewModelProvider = StateNotifierProvider.autoDispose<
   return vm;
 });
 
+final fitLevelAdapterProvider = Provider<LevelApiAdapter<PolyHexPiece>>(
+  (ref) => LevelApiAdapter<PolyHexPiece>(
+    httpClient: ref.watch(httpClientDriverProvider),
+    parser: FitLevelCatalog.fromJson,
+    cacheStore: ref.watch(levelCacheStoreProvider),
+    fallbackRepository: LocalFitLevelRepository(),
+  ),
+);
+
 final fitLevelRepositoryProvider = Provider<ILevelRepository<PolyHexPiece>>(
-  (ref) {
-    final local = LocalFitLevelRepository();
-    if (!ref.watch(useRemoteLevelsProvider)) {
-      return local;
-    }
-    return LevelApiAdapter<PolyHexPiece>(
-      httpClient: ref.watch(httpClientDriverProvider),
-      parser: FitLevelCatalog.fromJson,
-      fallbackRepository: local,
-    );
-  },
+  (ref) => ref.watch(fitLevelAdapterProvider),
 );
 
 final fitLevelsProvider = FutureProvider<List<LevelDefinition<PolyHexPiece>>>(
@@ -326,19 +346,41 @@ final fitViewModelProvider = StateNotifierProvider.autoDispose.family<
   return vm;
 });
 
-final sortLevelRepositoryProvider = Provider<ILevelRepository<ColorStack>>(
-  (ref) {
-    final local = LocalSortLevelRepository();
-    if (!ref.watch(useRemoteLevelsProvider)) {
-      return local;
-    }
-    return LevelApiAdapter<ColorStack>(
-      httpClient: ref.watch(httpClientDriverProvider),
-      parser: SortLevelCatalog.fromJson,
-      fallbackRepository: local,
-    );
-  },
+final sortLevelAdapterProvider = Provider<LevelApiAdapter<ColorStack>>(
+  (ref) => LevelApiAdapter<ColorStack>(
+    httpClient: ref.watch(httpClientDriverProvider),
+    parser: SortLevelCatalog.fromJson,
+    cacheStore: ref.watch(levelCacheStoreProvider),
+    fallbackRepository: LocalSortLevelRepository(),
+  ),
 );
+
+final sortLevelRepositoryProvider = Provider<ILevelRepository<ColorStack>>(
+  (ref) => ref.watch(sortLevelAdapterProvider),
+);
+
+/// Refreshes local level definitions from the backend once on app open when
+/// internet access is available; keeps lastly updated local definitions if offline.
+final levelCatalogRefreshProvider = FutureProvider<void>((ref) async {
+  final decorate = ref.watch(useCaseDecoratorProvider);
+  final fitRefresh = decorate<String, bool>(
+    RefreshLevelsUseCase(refresher: ref.watch(fitLevelAdapterProvider)),
+  );
+  final sortRefresh = decorate<String, bool>(
+    RefreshLevelsUseCase(refresher: ref.watch(sortLevelAdapterProvider)),
+  );
+
+  final results = await Future.wait<bool>([
+    fitRefresh.execute('hexa-fit'),
+    sortRefresh.execute('hexa-sort'),
+  ]);
+  if (results[0]) {
+    ref.invalidate(fitLevelsProvider);
+  }
+  if (results[1]) {
+    ref.invalidate(sortLevelsProvider);
+  }
+});
 
 final sortLevelsProvider = FutureProvider<List<LevelDefinition<ColorStack>>>(
   (ref) {

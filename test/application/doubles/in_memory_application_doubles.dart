@@ -7,6 +7,7 @@ import 'package:hexablock_frontend/application/models/sync_result.dart';
 import 'package:hexablock_frontend/application/ports/i_audio_service.dart';
 import 'package:hexablock_frontend/application/ports/i_auth_gateway.dart';
 import 'package:hexablock_frontend/application/ports/i_leaderboard_gateway.dart';
+import 'package:hexablock_frontend/application/ports/i_level_cache_store.dart';
 import 'package:hexablock_frontend/application/ports/i_level_repository.dart';
 import 'package:hexablock_frontend/application/ports/i_logger.dart';
 import 'package:hexablock_frontend/application/ports/i_progress_repository.dart';
@@ -157,6 +158,25 @@ final class FakeLeaderboardGateway implements ILeaderboardGateway {
   ) async {
     lastSubmission = submission;
     lastAccessToken = accessToken;
+  }
+}
+
+/// Isolated in-memory [ILevelCacheStore] fake replacing `SharedPreferences`.
+final class InMemoryLevelCacheStore implements ILevelCacheStore {
+  final Map<String, List<Map<String, dynamic>>> _catalogs = {};
+
+  @override
+  Future<List<Map<String, dynamic>>?> readCatalog(String gameId) async {
+    final items = _catalogs[gameId];
+    return items == null ? null : List<Map<String, dynamic>>.of(items);
+  }
+
+  @override
+  Future<void> writeCatalog(
+    String gameId,
+    List<Map<String, dynamic>> records,
+  ) async {
+    _catalogs[gameId] = List<Map<String, dynamic>>.of(records);
   }
 }
 

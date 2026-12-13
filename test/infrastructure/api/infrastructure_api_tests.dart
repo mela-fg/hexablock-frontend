@@ -21,6 +21,7 @@ import 'package:hexablock_frontend/infrastructure/levels/local_fit_level_reposit
 import 'package:hexablock_frontend/infrastructure/network/api_exception.dart';
 import 'package:hexablock_frontend/infrastructure/network/http_client_driver.dart';
 import 'package:hexablock_frontend/infrastructure/storage/session_local_adapter.dart';
+import 'package:hexablock_frontend/infrastructure/storage/shared_preferences_level_cache_store.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -334,5 +335,50 @@ final class LevelApiAdapterApiTest {
 
   void then_fallback_local_catalog_was_returned(int expectedCount) {
     expect(_listedLevels, hasLength(expectedCount));
+  }
+}
+
+/// Test API verifying offline-first persistent level refresh across restarts
+/// (`SharedPreferencesLevelCacheStore` + `LevelApiAdapter`).
+final class OfflineFirstLevelSyncApiTest {
+  late SharedPreferencesLevelCacheStore _cacheStore;
+  late LevelApiAdapter<PolyHexPiece> _adapter;
+  bool? _lastRefreshChanged;
+  List<LevelDefinition<PolyHexPiece>>? _loadedLevels;
+
+  void given_persistent_cache_with_server(
+    Future<http.Response> Function(http.Request request) handler, {
+    bool resetPreferences = true,
+  }) {
+    if (resetPreferences) {
+      SharedPreferences.setMockInitialValues(const {});
+    }
+    _cacheStore = SharedPreferencesLevelCacheStore(
+      preferences: SharedPreferences.getInstance(),
+    );
+    _adapter = LevelApiAdapter<PolyHexPiece>(
+      httpClient: HttpClientDriver(
+        baseUrl: InfrastructureMother.baseUrl,
+        client: MockClient(handler),
+      ),
+      parser: FitLevelCatalog.fromJson,
+      cacheStore: _cacheStore,
+      fallbackRepository: LocalFitLevelRepository(),
+    );
+  }
+
+  Future<void> when_refreshing_and_listing(String gameId) async {
+    _lastRefreshChanged = await _adapter.refresh(gameId);
+    _loadedLevels = await _adapter.listByGame(gameId);
+  }
+
+  void then_refresh_result_and_level_par_seconds_match({
+    required bool expectedRefreshed,
+    required int expectedCount,
+    required int expectedFirstParSeconds,
+  }) {
+    expect(_lastRefreshChanged, expectedRefreshed);
+    expect(_loadedLevels, hasLength(expectedCount));
+    expect(_loadedLevels!.first.goals['parSeconds'], expectedFirstParSeconds);
   }
 }
