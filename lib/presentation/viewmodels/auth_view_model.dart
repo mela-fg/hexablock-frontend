@@ -32,22 +32,39 @@ final class AuthViewModel extends StateNotifier<AuthViewState> {
     required IUseCase<AuthCredentials, AuthSession> loginUseCase,
     required IUseCase<AuthCredentials, AuthSession> registerUseCase,
     required IUseCase<NoParams, void> logoutUseCase,
+    IUseCase<List<String>, void>? hydrateProgressUseCase,
+    List<String> variantGameIds = const [
+      'hexa-lines',
+      'hexa-fit',
+      'hexa-sort',
+      'hexa-merge',
+    ],
+    void Function()? onProgressHydrated,
   })  : _getSession = getSessionUseCase,
         _login = loginUseCase,
         _register = registerUseCase,
         _logout = logoutUseCase,
+        _hydrateProgress = hydrateProgressUseCase,
+        _variantGameIds = variantGameIds,
+        _onProgressHydrated = onProgressHydrated,
         super(const AuthViewState.initial());
 
   final IUseCase<NoParams, AuthSession?> _getSession;
   final IUseCase<AuthCredentials, AuthSession> _login;
   final IUseCase<AuthCredentials, AuthSession> _register;
   final IUseCase<NoParams, void> _logout;
+  final IUseCase<List<String>, void>? _hydrateProgress;
+  final List<String> _variantGameIds;
+  final void Function()? _onProgressHydrated;
 
   Future<void> loadSession() async {
     state = AuthViewState(isLoading: true, session: state.session);
     try {
       final session = await _getSession.execute(const NoParams());
       state = AuthViewState(isLoading: false, session: session);
+      if (session != null) {
+        await _hydrateRemoteProgress();
+      }
     } catch (error) {
       state = AuthViewState(
         isLoading: false,
@@ -67,6 +84,7 @@ final class AuthViewModel extends StateNotifier<AuthViewState> {
         AuthCredentials(email: email.trim(), password: password),
       );
       state = AuthViewState(isLoading: false, session: session);
+      await _hydrateRemoteProgress();
       return true;
     } catch (error) {
       state = AuthViewState(
@@ -88,6 +106,7 @@ final class AuthViewModel extends StateNotifier<AuthViewState> {
         AuthCredentials(email: email.trim(), password: password),
       );
       state = AuthViewState(isLoading: false, session: session);
+      await _hydrateRemoteProgress();
       return true;
     } catch (error) {
       state = AuthViewState(
@@ -96,6 +115,19 @@ final class AuthViewModel extends StateNotifier<AuthViewState> {
         errorMessage: _formatError(error),
       );
       return false;
+    }
+  }
+
+  Future<void> _hydrateRemoteProgress() async {
+    final hydrate = _hydrateProgress;
+    if (hydrate == null) {
+      return;
+    }
+    try {
+      await hydrate.execute(_variantGameIds);
+      _onProgressHydrated?.call();
+    } catch (_) {
+      // Hydration failures must never break authentication flow.
     }
   }
 

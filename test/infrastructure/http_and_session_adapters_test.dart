@@ -307,5 +307,75 @@ void main() {
       // Then
       api.then_fallback_local_catalog_was_returned(15);
     });
+
+    test(
+      'should_persist_refreshed_levels_and_serve_last_updated_catalog_when_offline',
+      () async {
+        // Given (online launch refreshes catalog to v2 with parSeconds=55)
+        final api = OfflineFirstLevelSyncApiTest();
+        api.given_persistent_cache_with_server(
+          (_) async => http.Response(
+            InfrastructureMother.envelopeJson(
+              success: true,
+              data: [
+                InfrastructureMother.fitLevelRecordPayload(
+                  version: 2,
+                  parSecondsOverride: 55,
+                ),
+              ],
+              message: 'Levels retrieved',
+            ),
+            200,
+          ),
+        );
+
+        // When
+        await api.when_refreshing_and_listing('hexa-fit');
+
+        // Then
+        api.then_refresh_result_and_level_par_seconds_match(
+          expectedRefreshed: true,
+          expectedCount: 1,
+          expectedFirstParSeconds: 55,
+        );
+
+        // Given (subsequent offline restart with same SharedPreferences cache)
+        api.given_persistent_cache_with_server(
+          (_) async => http.Response('offline', 503),
+          resetPreferences: false,
+        );
+
+        // When
+        await api.when_refreshing_and_listing('hexa-fit');
+
+        // Then (still serves the lastly updated persisted definition)
+        api.then_refresh_result_and_level_par_seconds_match(
+          expectedRefreshed: false,
+          expectedCount: 1,
+          expectedFirstParSeconds: 55,
+        );
+      },
+    );
+
+    test(
+      'should_fall_back_to_bundled_levels_when_first_launch_is_offline',
+      () async {
+        // Given
+        final api = OfflineFirstLevelSyncApiTest();
+        api.given_persistent_cache_with_server(
+          (_) async => http.Response('offline', 503),
+        );
+
+        // When
+        await api.when_refreshing_and_listing('hexa-fit');
+
+        // Then
+        api.then_refresh_result_and_level_par_seconds_match(
+          expectedRefreshed: false,
+          expectedCount: 15,
+          expectedFirstParSeconds: 30,
+        );
+      },
+    );
   });
 }

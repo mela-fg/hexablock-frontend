@@ -17,6 +17,8 @@ final class HexaBlockApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppStrings.of(ref.watch(appLanguageProvider));
+    // Trigger non-blocking startup level refresh from backend (offline-first).
+    ref.watch(levelCatalogRefreshProvider);
 
     return MaterialApp(
       title: strings.appTitle,

@@ -14,6 +14,7 @@ import 'package:hexablock_frontend/application/use_cases/get_auth_session_use_ca
 import 'package:hexablock_frontend/application/use_cases/get_leaderboard_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/get_level_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/get_progress_use_case.dart';
+import 'package:hexablock_frontend/application/use_cases/hydrate_progress_on_auth_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/list_levels_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/login_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/logout_use_case.dart';
@@ -528,5 +529,59 @@ final class SelectVariantUseCaseApiTest {
   void then_argument_error_is_thrown() {
     expect(_selected, isNull);
     expect(_error, isA<ArgumentError>());
+  }
+}
+
+/// Test API for [HydrateProgressOnAuthUseCase].
+final class HydrateProgressOnAuthUseCaseApiTest {
+  final InMemoryProgressRepository _local = InMemoryProgressRepository();
+  final FakeProgressSyncGateway _remote = FakeProgressSyncGateway();
+  final InMemorySessionStore _sessionStore = InMemorySessionStore();
+
+  Future<void> given_local_and_remote_progress({
+    AuthSession? session,
+    PlayerProgress? localProgress,
+    PlayerProgress? remoteProgress,
+  }) async {
+    if (session != null) {
+      await _sessionStore.saveSession(session);
+    }
+    if (localProgress != null) {
+      await _local.save(localProgress);
+    }
+    _remote.remoteProgress = remoteProgress;
+  }
+
+  Future<void> when_hydrating_games(List<String> gameIds) {
+    final useCase = HydrateProgressOnAuthUseCase(
+      localRepository: _local,
+      remoteGateway: _remote,
+      sessionStore: _sessionStore,
+    );
+    return useCase.execute(gameIds);
+  }
+
+  void then_local_and_remote_progress_are_merged({
+    required String gameId,
+    required int expectedBestScore,
+    required Set<String> expectedCompletedLevels,
+    required Map<String, int> expectedStars,
+    required int expectedUpsertCalls,
+  }) {
+    final saved = _local.peek(gameId);
+    expect(saved, isNotNull);
+    expect(saved!.bestScore, expectedBestScore);
+    expect(saved.completedLevels, expectedCompletedLevels);
+    expect(saved.starsByLevel, expectedStars);
+    expect(_remote.upsertCallCount, expectedUpsertCalls);
+    if (expectedUpsertCalls > 0) {
+      expect(_remote.remoteProgress?.bestScore, expectedBestScore);
+      expect(_remote.remoteProgress?.completedLevels, expectedCompletedLevels);
+    }
+  }
+
+  void then_remote_gateway_was_not_called() {
+    expect(_remote.fetchCallCount, 0);
+    expect(_remote.upsertCallCount, 0);
   }
 }

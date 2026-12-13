@@ -1,3 +1,5 @@
+import '../../application/ports/i_level_cache_store.dart';
+import '../../application/ports/i_level_refresher.dart';
 import '../../application/ports/i_level_repository.dart';
 import '../../domain/levels/level_definition.dart';
 import '../network/api_exception.dart';
@@ -16,28 +18,119 @@ final class _CachedLevel<TPiece> {
   final LevelDefinition<TPiece> level;
 }
 
-/// Generic HTTP adapter implementing [ILevelRepository] against
-/// `GET /levels?gameId=...` and `GET /levels/:id?gameId=...` (`NFR-008`).
+/// Generic HTTP adapter implementing [ILevelRepository] and [ILevelRefresher]
+/// against `GET /levels?gameId=...` and `GET /levels/:id?gameId=...` (`NFR-008`).
 ///
-/// Caches parsed definitions by `(gameId, levelId)` + `version` and optionally
-/// delegates to [fallbackRepository] when offline or when the remote catalog
-/// is empty.
-final class LevelApiAdapter<TPiece> implements ILevelRepository<TPiece> {
+/// When configured with an [ILevelCacheStore], operates in **offline-first**
+/// mode:
+/// - Reads (`listByGame` / `get`) serve immediately from the lastly updated
+///   persisted catalog, falling back to [fallbackRepository] only before the
+///   first successful remote sync.
+/// - [refresh] fetches the latest definitions from the backend on app open and
+///   persists any new or higher-versioned records; if offline, the previously
+///   persisted definitions remain untouched.
+final class LevelApiAdapter<TPiece>
+    implements ILevelRepository<TPiece>, ILevelRefresher {
   LevelApiAdapter({
     required HttpClientDriver httpClient,
     required LevelDefinitionParser<TPiece> parser,
+    ILevelCacheStore? cacheStore,
     ILevelRepository<TPiece>? fallbackRepository,
   })  : _httpClient = httpClient,
         _parser = parser,
+        _cacheStore = cacheStore,
         _fallbackRepository = fallbackRepository;
 
   final HttpClientDriver _httpClient;
   final LevelDefinitionParser<TPiece> _parser;
+  final ILevelCacheStore? _cacheStore;
   final ILevelRepository<TPiece>? _fallbackRepository;
   final Map<String, _CachedLevel<TPiece>> _cache = {};
 
   @override
+  Future<bool> refresh(String gameId) async {
+    try {
+      final data = await _httpClient.getJson(
+        '/levels',
+        queryParameters: {'gameId': gameId},
+      );
+      if (data is! List<dynamic> || data.isEmpty) {
+        return false;
+      }
+
+      final cacheStore = _cacheStore;
+      final existingRaw =
+          cacheStore != null ? await cacheStore.readCatalog(gameId) : null;
+      final mergedById = <String, Map<String, dynamic>>{};
+      if (existingRaw != null) {
+        for (final record in existingRaw) {
+          final id = record['levelId'] as String?;
+          if (id != null && id.trim().isNotEmpty) {
+            mergedById[id] = record;
+          }
+        }
+      }
+
+      var changed = false;
+      for (final item in data) {
+        if (item is! Map<String, dynamic>) {
+          continue;
+        }
+        final levelId = item['levelId'] as String?;
+        final definition = item['definition'];
+        if (levelId == null ||
+            levelId.trim().isEmpty ||
+            definition is! Map<String, dynamic>) {
+          continue;
+        }
+        final incomingVersion = (item['version'] as num?)?.toInt() ?? 1;
+        final existing = mergedById[levelId];
+        final existingVersion =
+            existing != null ? (existing['version'] as num?)?.toInt() ?? 0 : 0;
+
+        // Validate that the definition parses cleanly before persisting.
+        _parseAndCacheRecord(item, expectedGameId: gameId);
+        if (existing == null || incomingVersion > existingVersion) {
+          mergedById[levelId] = <String, dynamic>{
+            'gameId': (item['gameId'] as String?) ?? gameId,
+            'levelId': levelId,
+            'version': incomingVersion,
+            'definition': definition,
+          };
+          changed = true;
+        }
+      }
+
+      if (changed && cacheStore != null) {
+        final ordered = mergedById.values.toList()
+          ..sort(
+            (a, b) => (a['levelId'] as String).compareTo(b['levelId'] as String),
+          );
+        await cacheStore.writeCatalog(gameId, ordered);
+      }
+      return changed;
+    } on ApiException {
+      return false;
+    }
+  }
+
+  @override
   Future<List<LevelDefinition<TPiece>>> listByGame(String gameId) async {
+    final cacheStore = _cacheStore;
+    if (cacheStore != null) {
+      final cachedRaw = await cacheStore.readCatalog(gameId);
+      if (cachedRaw != null && cachedRaw.isNotEmpty) {
+        final levels = <LevelDefinition<TPiece>>[
+          for (final item in cachedRaw)
+            _parseAndCacheRecord(item, expectedGameId: gameId),
+        ];
+        return List<LevelDefinition<TPiece>>.unmodifiable(levels);
+      }
+      if (_fallbackRepository != null) {
+        return _fallbackRepository.listByGame(gameId);
+      }
+    }
+
     try {
       final data = await _httpClient.getJson(
         '/levels',
@@ -52,7 +145,8 @@ final class LevelApiAdapter<TPiece> implements ILevelRepository<TPiece> {
       }
 
       final levels = <LevelDefinition<TPiece>>[
-        for (final item in data) _parseAndCacheRecord(item, expectedGameId: gameId),
+        for (final item in data)
+          _parseAndCacheRecord(item, expectedGameId: gameId),
       ];
       return List<LevelDefinition<TPiece>>.unmodifiable(levels);
     } on ApiException {
@@ -65,6 +159,25 @@ final class LevelApiAdapter<TPiece> implements ILevelRepository<TPiece> {
 
   @override
   Future<LevelDefinition<TPiece>> get(String gameId, String levelId) async {
+    final cacheStore = _cacheStore;
+    if (cacheStore != null) {
+      final cachedRaw = await cacheStore.readCatalog(gameId);
+      if (cachedRaw != null) {
+        for (final item in cachedRaw) {
+          if (item['levelId'] == levelId) {
+            return _parseAndCacheRecord(
+              item,
+              expectedGameId: gameId,
+              expectedLevelId: levelId,
+            );
+          }
+        }
+      }
+      if (_fallbackRepository != null) {
+        return _fallbackRepository.get(gameId, levelId);
+      }
+    }
+
     try {
       final encodedId = Uri.encodeComponent(levelId);
       final data = await _httpClient.getJson(

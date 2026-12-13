@@ -229,5 +229,57 @@ void main() {
       // Then
       api.then_argument_error_is_thrown();
     });
+
+    test(
+      'should_pull_merge_remote_and_push_guest_progress_when_hydrating_on_auth',
+      () async {
+        // Given
+        final api = HydrateProgressOnAuthUseCaseApiTest();
+        await api.given_local_and_remote_progress(
+          session: UseCaseMother.activeSession(),
+          localProgress: UseCaseMother.progress(
+            gameId: 'hexa-fit',
+            bestScore: 900,
+            completedLevels: const {'fit-01'},
+            starsByLevel: const {'fit-01': 3},
+          ),
+          remoteProgress: UseCaseMother.progress(
+            gameId: 'hexa-fit',
+            bestScore: 1200,
+            completedLevels: const {'fit-02'},
+            starsByLevel: const {'fit-01': 2, 'fit-02': 3},
+          ),
+        );
+
+        // When
+        await api.when_hydrating_games(const ['hexa-fit']);
+
+        // Then
+        api.then_local_and_remote_progress_are_merged(
+          gameId: 'hexa-fit',
+          expectedBestScore: 1200,
+          expectedCompletedLevels: const {'fit-01', 'fit-02'},
+          expectedStars: const {'fit-01': 3, 'fit-02': 3},
+          expectedUpsertCalls: 1,
+        );
+      },
+    );
+
+    test(
+      'should_skip_remote_hydration_when_session_is_guest',
+      () async {
+        // Given
+        final api = HydrateProgressOnAuthUseCaseApiTest();
+        await api.given_local_and_remote_progress(
+          localProgress: UseCaseMother.progress(gameId: 'hexa-fit', bestScore: 500),
+        );
+
+        // When
+        await api.when_hydrating_games(const ['hexa-fit']);
+
+        // Then
+        api.then_remote_gateway_was_not_called();
+      },
+    );
   });
 }
