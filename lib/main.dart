@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'config/providers.dart';
 import 'l10n/app_strings.dart';
 import 'presentation/screens/home_screen.dart';
+import 'presentation/screens/title_screen.dart';
 import 'presentation/theme/app_theme.dart';
 
 void main() {
@@ -13,7 +14,12 @@ void main() {
 /// Root Material application shell configured with Riverpod DI, bilingual UI,
 /// and app-lifecycle management for Synthwave background music.
 final class HexaBlockApp extends ConsumerStatefulWidget {
-  const HexaBlockApp({super.key});
+  const HexaBlockApp({
+    super.key,
+    this.showTitleScreen = true,
+  });
+
+  final bool showTitleScreen;
 
   @override
   ConsumerState<HexaBlockApp> createState() => _HexaBlockAppState();
@@ -62,7 +68,7 @@ class _HexaBlockAppState extends ConsumerState<HexaBlockApp>
       title: strings.appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkSynthwave(),
-      home: const HomeScreen(),
+      home: widget.showTitleScreen ? const TitleScreen() : const HomeScreen(),
     );
   }
 }

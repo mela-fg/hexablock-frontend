@@ -67,6 +67,9 @@ final appLanguageProvider = StateProvider<AppLanguage>((_) => AppLanguage.en);
 
 final audioMutedProvider = StateProvider<bool>((_) => false);
 
+/// Enables continuous 60 FPS ambient animations (disabled in isolated widget tests).
+final ambientAnimationsProvider = Provider<bool>((_) => true);
+
 final loggerProvider = Provider<ILogger>((_) => const ConsoleLogger());
 
 final useCaseDecoratorProvider = Provider<UseCaseDecorator>((ref) {

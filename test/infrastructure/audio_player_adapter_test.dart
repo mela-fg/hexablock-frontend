@@ -108,5 +108,24 @@ void main() {
         );
       },
     );
+
+    test(
+      'should_fade_in_bgm_volume_smoothly_when_starting_music_with_fade_duration',
+      () async {
+        // Given
+        final api = AudioPlayerAdapterApiTest();
+        api.given_audio_adapter(
+          bgmFadeInDuration: const Duration(milliseconds: 120),
+        );
+
+        // When
+        await api.when_starting_music();
+        await api.when_waiting_for_bgm_fade(const Duration(milliseconds: 180));
+
+        // Then
+        api.then_bgm_ramped_to_target_volume(0.28);
+        await api.when_stopping_and_disposing();
+      },
+    );
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../application/ports/i_audio_service.dart';
 import 'audio_players_driver.dart';
 
@@ -8,15 +10,18 @@ final class AudioPlayerAdapter implements IAudioService {
     IAudioDriver? driver,
     double bgmVolume = 0.28,
     double sfxVolume = 0.78,
+    Duration bgmFadeInDuration = const Duration(milliseconds: 1200),
   })  : _driver = driver ?? AudioPlayersDriver(),
         _bgmVolume = bgmVolume,
-        _sfxVolume = sfxVolume;
+        _sfxVolume = sfxVolume,
+        _bgmFadeInDuration = bgmFadeInDuration;
 
   /// Looping background music asset path relative to Flutter's `assets/` root.
   static const String bgmAssetPath = 'audio/bgm_synthwave.wav';
 
   /// Maps canonical [AudioEffectIds] to WAV asset paths under `assets/audio/`.
   static const Map<String, String> effectAssetPaths = {
+    AudioEffectIds.titleIntro: 'audio/title_intro.wav',
     AudioEffectIds.uiClick: 'audio/ui_click.wav',
     AudioEffectIds.pieceSelect: 'audio/piece_select.wav',
     AudioEffectIds.movePlaced: 'audio/move_place.wav',
@@ -36,7 +41,9 @@ final class AudioPlayerAdapter implements IAudioService {
   final IAudioDriver _driver;
   final double _bgmVolume;
   final double _sfxVolume;
+  final Duration _bgmFadeInDuration;
 
+  Timer? _fadeTimer;
   bool _muted = false;
   bool _musicRequested = false;
   bool _musicPlaying = false;
@@ -74,6 +81,7 @@ final class AudioPlayerAdapter implements IAudioService {
 
   @override
   Future<void> stopMusic() async {
+    _cancelFade();
     _musicRequested = false;
     _musicPlaying = false;
     _bgmStartedOnce = false;
@@ -84,6 +92,7 @@ final class AudioPlayerAdapter implements IAudioService {
   Future<void> setMuted(bool muted) async {
     _muted = muted;
     if (_muted) {
+      _cancelFade();
       if (_musicPlaying || _bgmStartedOnce) {
         await _driver.setBgmVolume(0.0);
         await _driver.pauseBgm();
@@ -108,13 +117,48 @@ final class AudioPlayerAdapter implements IAudioService {
       }
     }
 
-    final started = await _driver.playBgm(bgmAssetPath, volume: _bgmVolume);
+    final initialVolume =
+        _bgmFadeInDuration > Duration.zero ? 0.02 : _bgmVolume;
+    final started = await _driver.playBgm(bgmAssetPath, volume: initialVolume);
     if (started) {
       _bgmStartedOnce = true;
       _musicPlaying = true;
+      if (_bgmFadeInDuration > Duration.zero) {
+        _startFadeIn();
+      }
     }
   }
 
+  void _startFadeIn() {
+    _cancelFade();
+    const totalSteps = 12;
+    final stepMicros =
+        (_bgmFadeInDuration.inMicroseconds / totalSteps).round().clamp(1000, 1000000);
+    var step = 1;
+    _fadeTimer = Timer.periodic(Duration(microseconds: stepMicros), (timer) {
+      if (_muted || !_musicPlaying) {
+        _cancelFade();
+        return;
+      }
+      final progress = step / totalSteps;
+      final volume = 0.02 + (_bgmVolume - 0.02) * progress;
+      _driver.setBgmVolume(volume);
+      if (step >= totalSteps) {
+        _cancelFade();
+      } else {
+        step++;
+      }
+    });
+  }
+
+  void _cancelFade() {
+    _fadeTimer?.cancel();
+    _fadeTimer = null;
+  }
+
   /// Releases underlying audio resources when the Riverpod provider disposes.
-  Future<void> dispose() => _driver.dispose();
+  Future<void> dispose() async {
+    _cancelFade();
+    await _driver.dispose();
+  }
 }

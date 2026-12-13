@@ -15,6 +15,7 @@ import '../../domain/variants/hexa_fit/fit_move.dart';
 import '../../domain/variants/hexa_fit/fit_state.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/arcade_backdrop.dart';
 import '../widgets/game_dialogs.dart';
 import '../widgets/hex_board_widget.dart';
 import '../widgets/hex_layout_math.dart';
@@ -325,8 +326,9 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(12),
+      body: ArcadeBackdrop(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
         child: Column(
           children: [
             Wrap(
@@ -577,6 +579,7 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }

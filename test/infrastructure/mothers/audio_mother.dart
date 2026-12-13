@@ -65,6 +65,7 @@ final class FakeAudioDriver implements IAudioDriver {
 /// Object Mother producing isolated [AudioPlayerAdapter] test doubles and canonical inputs.
 abstract final class AudioMother {
   static const List<String> allCanonicalEffectIds = [
+    AudioEffectIds.titleIntro,
     AudioEffectIds.uiClick,
     AudioEffectIds.pieceSelect,
     AudioEffectIds.movePlaced,
@@ -86,6 +87,7 @@ abstract final class AudioMother {
     bool failResumeBgm = false,
     double bgmVolume = 0.28,
     double sfxVolume = 0.78,
+    Duration bgmFadeInDuration = Duration.zero,
   }) {
     final driver = FakeAudioDriver()
       ..blockPlayBgm = blockPlayBgm
@@ -94,6 +96,7 @@ abstract final class AudioMother {
       driver: driver,
       bgmVolume: bgmVolume,
       sfxVolume: sfxVolume,
+      bgmFadeInDuration: bgmFadeInDuration,
     );
     return (driver: driver, adapter: adapter);
   }

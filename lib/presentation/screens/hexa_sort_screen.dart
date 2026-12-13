@@ -12,6 +12,7 @@ import '../../domain/variants/hexa_sort/place_stack_move.dart';
 import '../../domain/variants/hexa_sort/sort_state.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/arcade_backdrop.dart';
 import '../widgets/color_stack_widget.dart';
 import '../widgets/game_dialogs.dart';
 import '../widgets/hex_board_widget.dart';
@@ -308,8 +309,9 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(12),
+      body: ArcadeBackdrop(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
         child: Column(
           children: [
             Wrap(
@@ -515,6 +517,7 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }

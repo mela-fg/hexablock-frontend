@@ -10,6 +10,7 @@ import '../../domain/variants/hexa_merge/merge_tile.dart';
 import '../../domain/variants/hexa_merge/slide_move.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/arcade_backdrop.dart';
 import '../widgets/game_dialogs.dart';
 import '../widgets/hex_board_widget.dart';
 
@@ -92,8 +93,9 @@ class _HexaMergeScreenState extends ConsumerState<HexaMergeScreen> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(12),
+      body: ArcadeBackdrop(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
         child: Column(
           children: [
             Wrap(
@@ -200,6 +202,7 @@ class _HexaMergeScreenState extends ConsumerState<HexaMergeScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 

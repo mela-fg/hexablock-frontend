@@ -14,6 +14,7 @@ import '../../domain/variants/hexa_lines/lines_state.dart';
 import '../../domain/variants/hexa_lines/place_piece_move.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/arcade_backdrop.dart';
 import '../widgets/game_dialogs.dart';
 import '../widgets/hex_board_widget.dart';
 import '../widgets/hex_layout_math.dart';
@@ -170,8 +171,9 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(12),
+      body: ArcadeBackdrop(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
         child: Column(
           children: [
             Wrap(
@@ -364,6 +366,7 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }
