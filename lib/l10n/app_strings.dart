@@ -100,4 +100,30 @@ final class AppStrings {
   String get gameOverMessage => _isEs
       ? 'No quedan movimientos válidos.'
       : 'No valid moves remain.';
+
+  String get account => _isEs ? 'Cuenta' : 'Account';
+  String get login => _isEs ? 'Iniciar sesión' : 'Log in';
+  String get register => _isEs ? 'Registrarse' : 'Register';
+  String get logout => _isEs ? 'Cerrar sesión' : 'Log out';
+  String get continueAsGuest =>
+      _isEs ? 'Continuar como invitado' : 'Continue as Guest';
+  String get guestMode => _isEs ? 'Modo invitado' : 'Guest mode';
+  String get signedInAs => _isEs ? 'Conectado como' : 'Signed in as';
+  String get emailLabel => _isEs ? 'Correo electrónico' : 'Email';
+  String get passwordLabel => _isEs ? 'Contraseña' : 'Password';
+  String get passwordHint =>
+      _isEs ? 'Mínimo 8 caracteres' : 'At least 8 characters';
+  String get authSubtitle => _isEs
+      ? 'Sincroniza tu progreso y compite en el ranking global'
+      : 'Sync your progress and compete on global leaderboards';
+
+  String get leaderboard => _isEs ? 'Ranking' : 'Leaderboard';
+  String get allLevels => _isEs ? 'Global' : 'All';
+  String get emptyLeaderboard => _isEs
+      ? 'Aún no hay puntuaciones registradas.'
+      : 'No scores recorded yet.';
+  String get leaderboardLoadError => _isEs
+      ? 'No se pudo cargar el ranking.'
+      : 'Could not load leaderboard.';
+  String get pointsLabel => 'pts';
 }

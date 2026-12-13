@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hexablock_frontend/application/models/leaderboard_entry.dart';
 import 'package:hexablock_frontend/config/providers.dart';
 import 'package:hexablock_frontend/domain/geometry/board_shape.dart';
 import 'package:hexablock_frontend/domain/geometry/hex_coord.dart';
@@ -22,12 +23,20 @@ import '../../application/doubles/in_memory_application_doubles.dart';
 final class IsolatedAppProviders {
   IsolatedAppProviders({
     required this.progressRepository,
+    required this.sessionStore,
+    required this.authGateway,
+    required this.progressSyncGateway,
+    required this.leaderboardGateway,
     required this.audioService,
     required this.logger,
     required this.overrides,
   });
 
   final InMemoryProgressRepository progressRepository;
+  final InMemorySessionStore sessionStore;
+  final FakeAuthGateway authGateway;
+  final FakeProgressSyncGateway progressSyncGateway;
+  final FakeLeaderboardGateway leaderboardGateway;
   final FakeAudioService audioService;
   final InMemoryLogger logger;
   final List<Override> overrides;
@@ -72,14 +81,24 @@ abstract final class WidgetUiMother {
   static IsolatedAppProviders isolatedProviders({
     int linesSeed = 101,
     int mergeSeed = 42,
+    List<LeaderboardEntry> seededLeaderboard = const [],
   }) {
     final progressRepository = InMemoryProgressRepository();
+    final sessionStore = InMemorySessionStore();
+    final authGateway = FakeAuthGateway();
+    final progressSyncGateway = FakeProgressSyncGateway();
+    final leaderboardGateway = FakeLeaderboardGateway()
+      ..seededEntries.addAll(seededLeaderboard);
     final audioService = FakeAudioService();
     final logger = InMemoryLogger();
 
     final overrides = <Override>[
       loggerProvider.overrideWithValue(logger),
       progressRepositoryProvider.overrideWithValue(progressRepository),
+      sessionStoreProvider.overrideWithValue(sessionStore),
+      authGatewayProvider.overrideWithValue(authGateway),
+      progressSyncGatewayProvider.overrideWithValue(progressSyncGateway),
+      leaderboardGatewayProvider.overrideWithValue(leaderboardGateway),
       audioServiceProvider.overrideWith((ref) {
         final isMuted = ref.watch(audioMutedProvider);
         audioService.setMuted(isMuted);
@@ -93,6 +112,9 @@ abstract final class WidgetUiMother {
           progressRepository: ref.watch(progressRepositoryProvider),
           audioService: ref.watch(audioServiceProvider),
           decorateUseCase: ref.watch(useCaseDecoratorProvider),
+          syncProgressUseCase: ref.watch(syncProgressUseCaseProvider),
+          submitScoreUseCase: ref.watch(submitScoreUseCaseProvider),
+          getAuthSessionUseCase: ref.watch(getAuthSessionUseCaseProvider),
           initialSeed: linesSeed,
         );
         vm.start();
@@ -106,6 +128,9 @@ abstract final class WidgetUiMother {
           progressRepository: ref.watch(progressRepositoryProvider),
           audioService: ref.watch(audioServiceProvider),
           decorateUseCase: ref.watch(useCaseDecoratorProvider),
+          syncProgressUseCase: ref.watch(syncProgressUseCaseProvider),
+          submitScoreUseCase: ref.watch(submitScoreUseCaseProvider),
+          getAuthSessionUseCase: ref.watch(getAuthSessionUseCaseProvider),
           initialSeed: mergeSeed,
         );
         vm.start();
@@ -115,9 +140,31 @@ abstract final class WidgetUiMother {
 
     return IsolatedAppProviders(
       progressRepository: progressRepository,
+      sessionStore: sessionStore,
+      authGateway: authGateway,
+      progressSyncGateway: progressSyncGateway,
+      leaderboardGateway: leaderboardGateway,
       audioService: audioService,
       logger: logger,
       overrides: overrides,
     );
   }
+
+  static List<LeaderboardEntry> sampleLeaderboardEntries() => const [
+        LeaderboardEntry(
+          rank: 1,
+          userId: 'u-lines-1',
+          displayName: 'SynthMaster',
+          gameId: 'hexa-lines',
+          score: 4200,
+        ),
+        LeaderboardEntry(
+          rank: 1,
+          userId: 'u-fit-1',
+          displayName: 'HexArchitect',
+          gameId: 'hexa-fit',
+          levelId: 'fit-01',
+          score: 1850,
+        ),
+      ];
 }

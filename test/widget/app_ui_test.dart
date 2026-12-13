@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock_frontend/application/models/auth_session.dart';
 
 import 'api/app_ui_api_tests.dart';
 import 'mothers/widget_ui_mother.dart';
@@ -158,6 +159,91 @@ void main() {
 
         // Then
         api.then_merge_paused_disabled_controls_and_resume_restored_play();
+      },
+    );
+
+    testWidgets(
+      'should_register_persist_session_and_logout_when_using_auth_screen',
+      (tester) async {
+        // Given
+        final api = HexaBlockAppUiApiTest(tester);
+        await api.given_launched_app();
+
+        // When
+        await api.when_registering_through_auth_screen(
+          email: 'arcade@hexablock.test',
+          password: 'synth-password',
+        );
+
+        // Then
+        api.then_auth_screen_shows_signed_in_email('arcade@hexablock.test');
+
+        // When
+        await api.when_logging_out_from_auth_screen();
+
+        // Then
+        api.then_auth_screen_returned_to_guest_mode();
+      },
+    );
+
+    testWidgets(
+      'should_display_ranked_entries_and_filter_by_variant_when_opening_leaderboard_screen',
+      (tester) async {
+        // Given
+        final api = HexaBlockAppUiApiTest(tester);
+        await api.given_launched_app(
+          seededLeaderboard: WidgetUiMother.sampleLeaderboardEntries(),
+        );
+
+        // When
+        await api.when_opening_leaderboard_and_switching_to_variant('hexa-fit');
+
+        // Then
+        api.then_leaderboard_shows_entry(
+          expectedDisplayName: 'HexArchitect',
+          expectedScoreText: '1850 pts',
+        );
+      },
+    );
+  });
+
+  group('GameViewModel Post-Match Sync Hooks', () {
+    test(
+      'should_sync_progress_and_submit_score_when_authenticated_match_ends',
+      () async {
+        // Given
+        final api = GameViewModelSyncApiTest();
+        await api.given_fit_view_model(
+          activeSession: const AuthSession(
+            userId: 'user-7',
+            email: 'pilot@hexablock.test',
+            accessToken: 'jwt-live',
+          ),
+        );
+
+        // When
+        await api.when_solving_fit_level_one();
+
+        // Then
+        api.then_remote_progress_and_score_were_submitted(
+          expectedToken: 'jwt-live',
+          expectedLevelId: 'fit-01',
+        );
+      },
+    );
+
+    test(
+      'should_skip_remote_calls_and_keep_local_progress_when_guest_match_ends',
+      () async {
+        // Given
+        final api = GameViewModelSyncApiTest();
+        await api.given_fit_view_model();
+
+        // When
+        await api.when_solving_fit_level_one();
+
+        // Then
+        api.then_guest_match_completed_without_remote_calls();
       },
     );
   });

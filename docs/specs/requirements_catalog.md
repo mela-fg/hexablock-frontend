@@ -75,13 +75,13 @@
 | ID | Category | Requirement Description | Priority | Status | Traceability (UC / Code) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **FR-037** | Progress / UI | The system shall allow level selection in Hexa Fit and Hexa Sort. | Mandatory | Implemented | `UC-050` · `ListLevelsUseCase`, `GetLevelUseCase`, `ILevelRepository<TPiece>`, `HexaFitLevelsScreen`, `HexaSortLevelsScreen` |
-| **FR-038** | Auth / UI | The system shall allow the user to log in, register, or play as a guest when opening the suite for the first time. | Mandatory | Partial *(Use cases, `AuthApiAdapter`, `SessionLocalAdapter` ready; UI planned)* | `UC-051` · `LoginUseCase`, `RegisterUserUseCase`, `AuthApiAdapter`, `SessionLocalAdapter` |
+| **FR-038** | Auth / UI | The system shall allow the user to log in, register, or play as a guest when opening the suite for the first time. | Mandatory | Implemented | `UC-051` · `LoginUseCase`, `RegisterUserUseCase`, `AuthApiAdapter`, `SessionLocalAdapter`, `AuthViewModel`, `AuthScreen` |
 | **FR-039** | Progress / UI | The system shall display player progress and locked levels. | Mandatory | Implemented | `UC-050` · `PlayerProgress`, `IProgressRepository`, `HexaFitLevelsScreen`, `HexaSortLevelsScreen` |
 | **FR-040** | Persistence | The system shall locally persist completed levels, earned stars, and scores per variant. | Mandatory | Implemented | `UC-052` · `SaveProgressUseCase`, `SharedPreferencesProgressAdapter` |
 | **FR-041** | Persistence | The system shall record the high score for Hexa Lines and Hexa Merge. | Mandatory | Implemented | `UC-052` · `LinesProgressModel`, `MergeProgressModel`, `GameViewModel` |
 | **FR-042** | Audio / UI | The system shall play sound effects and background music with a mute toggle option. | Mandatory | Partial *(Mute & click SFX done; music & `audioplayers` planned)* | `UC-053` · `IAudioService`, `InMemoryAudioService`, `SettingsScreen` |
 | **FR-043** | Localization | The system shall allow using the application in at least Spanish and English. | Mandatory | Implemented | `UC-054` · `AppLanguage`, `AppStrings`, `SettingsScreen` |
-| **FR-044** | Sync | The system shall upload local progress (and leaderboard scores) to the server at the end of each match if the user is logged in. | Mandatory | Partial *(Use cases & HTTP adapters ready; VM post-match hook & leaderboard UI planned)* | `UC-055` · `SyncProgressUseCase`, `SubmitScoreUseCase`, `ProgressSyncApiAdapter`, `LeaderboardApiAdapter` |
+| **FR-044** | Sync | The system shall upload local progress (and leaderboard scores) to the server at the end of each match if the user is logged in. | Mandatory | Implemented | `UC-053` · `SyncProgressUseCase`, `SubmitScoreUseCase`, `ProgressSyncApiAdapter`, `LeaderboardApiAdapter`, `GameViewModel`, `LeaderboardScreen` |
 
 ---
 

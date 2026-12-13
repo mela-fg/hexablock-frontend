@@ -3,6 +3,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock_frontend/application/models/auth_session.dart';
+import 'package:hexablock_frontend/application/models/leaderboard_entry.dart';
+import 'package:hexablock_frontend/application/use_cases/get_auth_session_use_case.dart';
+import 'package:hexablock_frontend/application/use_cases/submit_score_use_case.dart';
+import 'package:hexablock_frontend/application/use_cases/sync_progress_use_case.dart';
 import 'package:hexablock_frontend/config/providers.dart';
 import 'package:hexablock_frontend/domain/engine/game_status.dart';
 import 'package:hexablock_frontend/domain/geometry/board_shape.dart';
@@ -11,12 +16,19 @@ import 'package:hexablock_frontend/domain/geometry/hex_direction.dart';
 import 'package:hexablock_frontend/domain/pieces/hex_color.dart';
 import 'package:hexablock_frontend/domain/pieces/piece_id.dart';
 import 'package:hexablock_frontend/domain/pieces/poly_hex_piece.dart';
+import 'package:hexablock_frontend/domain/variants/hexa_fit/fit_factory.dart';
+import 'package:hexablock_frontend/domain/variants/hexa_fit/fit_level_catalog.dart';
+import 'package:hexablock_frontend/domain/variants/hexa_fit/fit_move.dart';
+import 'package:hexablock_frontend/domain/variants/hexa_fit/fit_state.dart';
 import 'package:hexablock_frontend/domain/variants/hexa_merge/merge_tile.dart';
 import 'package:hexablock_frontend/domain/variants/hexa_sort/color_stack.dart';
+import 'package:hexablock_frontend/infrastructure/levels/local_fit_level_repository.dart';
 import 'package:hexablock_frontend/main.dart';
+import 'package:hexablock_frontend/presentation/viewmodels/game_view_model.dart';
 import 'package:hexablock_frontend/presentation/widgets/hex_board_widget.dart';
 import 'package:hexablock_frontend/presentation/widgets/hex_layout_math.dart';
 
+import '../../application/doubles/in_memory_application_doubles.dart';
 import '../mothers/widget_ui_mother.dart';
 
 /// Test API for pure pointy-top projection & gesture math in `HexLayoutMath`.
@@ -130,20 +142,24 @@ final class HexaBlockAppUiApiTest {
   void given_isolated_app_dependencies({
     int linesSeed = 101,
     int mergeSeed = 42,
+    List<LeaderboardEntry> seededLeaderboard = const [],
   }) {
     _isolated = WidgetUiMother.isolatedProviders(
       linesSeed: linesSeed,
       mergeSeed: mergeSeed,
+      seededLeaderboard: seededLeaderboard,
     );
   }
 
   Future<void> given_launched_app({
     int linesSeed = 101,
     int mergeSeed = 42,
+    List<LeaderboardEntry> seededLeaderboard = const [],
   }) async {
     given_isolated_app_dependencies(
       linesSeed: linesSeed,
       mergeSeed: mergeSeed,
+      seededLeaderboard: seededLeaderboard,
     );
     await when_launching_app();
   }
@@ -338,6 +354,39 @@ final class HexaBlockAppUiApiTest {
     await _tester.pumpAndSettle();
   }
 
+  Future<void> when_registering_through_auth_screen({
+    required String email,
+    required String password,
+  }) async {
+    await _tester.tap(find.byKey(const ValueKey('home-auth-pill')));
+    await _tester.pumpAndSettle();
+
+    await _tester.tap(find.byKey(const ValueKey('auth-mode-register')));
+    await _tester.pumpAndSettle();
+
+    await _tester.enterText(find.byKey(const ValueKey('auth-email-field')), email);
+    await _tester.enterText(
+      find.byKey(const ValueKey('auth-password-field')),
+      password,
+    );
+    await _tester.tap(find.byKey(const ValueKey('auth-submit-button')));
+    await _tester.pumpAndSettle();
+  }
+
+  Future<void> when_logging_out_from_auth_screen() async {
+    await _tester.tap(find.byKey(const ValueKey('auth-logout-button')));
+    await _tester.pumpAndSettle();
+  }
+
+  Future<void> when_opening_leaderboard_and_switching_to_variant(
+    String gameId,
+  ) async {
+    await _tester.tap(find.byIcon(Icons.leaderboard_rounded));
+    await _tester.pumpAndSettle();
+    await _tester.tap(find.byKey(ValueKey('leaderboard-tab-$gameId')));
+    await _tester.pumpAndSettle();
+  }
+
   void then_home_screen_shows_four_variants_and_settings() {
     expect(find.text('HexaBlock Suite'), findsOneWidget);
     expect(find.text('Hexa Lines'), findsOneWidget);
@@ -464,5 +513,101 @@ final class HexaBlockAppUiApiTest {
           .every((button) => button.onPressed != null),
       isTrue,
     );
+  }
+
+  void then_auth_screen_shows_signed_in_email(String email) {
+    expect(find.text(email), findsOneWidget);
+    expect(find.byKey(const ValueKey('auth-logout-button')), findsOneWidget);
+    expect(_isolated.sessionStore.current?.email, email);
+  }
+
+  void then_auth_screen_returned_to_guest_mode() {
+    expect(find.text('Guest mode'), findsOneWidget);
+    expect(_isolated.sessionStore.current, isNull);
+  }
+
+  void then_leaderboard_shows_entry({
+    required String expectedDisplayName,
+    required String expectedScoreText,
+  }) {
+    expect(find.text(expectedDisplayName), findsOneWidget);
+    expect(find.text(expectedScoreText), findsOneWidget);
+  }
+}
+
+/// Test API verifying [GameViewModel] post-match remote sync and score
+/// submission hooks (`FR-044`, `UC-053`).
+final class GameViewModelSyncApiTest {
+  late InMemoryProgressRepository _progressRepository;
+  late InMemorySessionStore _sessionStore;
+  late FakeProgressSyncGateway _syncGateway;
+  late FakeLeaderboardGateway _leaderboardGateway;
+  late GameViewModel<PieceId, FitMove, FitState, PolyHexPiece> _viewModel;
+
+  Future<void> given_fit_view_model({AuthSession? activeSession}) async {
+    _progressRepository = InMemoryProgressRepository();
+    _sessionStore = InMemorySessionStore();
+    if (activeSession != null) {
+      await _sessionStore.saveSession(activeSession);
+    }
+    _syncGateway = FakeProgressSyncGateway();
+    _leaderboardGateway = FakeLeaderboardGateway();
+
+    _viewModel = GameViewModel<PieceId, FitMove, FitState, PolyHexPiece>(
+      gameId: 'hexa-fit',
+      factory: const FitFactory(),
+      progressRepository: _progressRepository,
+      audioService: FakeAudioService(),
+      levelRepository: LocalFitLevelRepository(),
+      syncProgressUseCase: SyncProgressUseCase(
+        gateway: _syncGateway,
+        sessionStore: _sessionStore,
+      ),
+      submitScoreUseCase: SubmitScoreUseCase(
+        gateway: _leaderboardGateway,
+        sessionStore: _sessionStore,
+      ),
+      getAuthSessionUseCase: GetAuthSessionUseCase(
+        sessionStore: _sessionStore,
+      ),
+    );
+    await _viewModel.start(levelId: 'fit-01');
+  }
+
+  Future<void> when_solving_fit_level_one() async {
+    final solution = FitLevelCatalog.solutionFor('fit-01');
+    for (final step in solution) {
+      for (var r = 0; r < step.rotationToSolve; r++) {
+        await _viewModel.submitMove(FitMove.rotate(pieceId: step.pieceId));
+      }
+      await _viewModel.submitMove(
+        FitMove.place(
+          pieceId: step.pieceId,
+          target: step.anchor,
+          elapsedSeconds: 10,
+        ),
+      );
+    }
+  }
+
+  void then_remote_progress_and_score_were_submitted({
+    required String expectedToken,
+    required String expectedLevelId,
+  }) {
+    expect(_viewModel.state.session?.status, GameStatus.won);
+    expect(_syncGateway.upsertCallCount, 1);
+    expect(_syncGateway.lastAccessToken, expectedToken);
+    expect(_syncGateway.remoteProgress?.completedLevels, contains(expectedLevelId));
+    expect(_leaderboardGateway.lastAccessToken, expectedToken);
+    expect(_leaderboardGateway.lastSubmission?.gameId, 'hexa-fit');
+    expect(_leaderboardGateway.lastSubmission?.levelId, expectedLevelId);
+    expect(_leaderboardGateway.lastSubmission?.score, greaterThan(0));
+  }
+
+  void then_guest_match_completed_without_remote_calls() {
+    expect(_viewModel.state.session?.status, GameStatus.won);
+    expect(_syncGateway.upsertCallCount, 0);
+    expect(_leaderboardGateway.lastSubmission, isNull);
+    expect(_progressRepository.peek('hexa-fit')?.completedLevels, contains('fit-01'));
   }
 }

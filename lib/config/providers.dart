@@ -60,6 +60,7 @@ import '../infrastructure/network/http_client_driver.dart';
 import '../infrastructure/storage/session_local_adapter.dart';
 import '../infrastructure/storage/shared_preferences_progress_adapter.dart';
 import '../l10n/app_strings.dart';
+import '../presentation/viewmodels/auth_view_model.dart';
 import '../presentation/viewmodels/game_view_model.dart';
 
 final appLanguageProvider = StateProvider<AppLanguage>((_) => AppLanguage.en);
@@ -202,6 +203,28 @@ final submitScoreUseCaseProvider =
   );
 });
 
+final authViewModelProvider =
+    StateNotifierProvider<AuthViewModel, AuthViewState>((ref) {
+  final vm = AuthViewModel(
+    getSessionUseCase: ref.watch(getAuthSessionUseCaseProvider),
+    loginUseCase: ref.watch(loginUseCaseProvider),
+    registerUseCase: ref.watch(registerUserUseCaseProvider),
+    logoutUseCase: ref.watch(logoutUseCaseProvider),
+  );
+  vm.loadSession();
+  return vm;
+});
+
+typedef LeaderboardFilter = ({String gameId, String? levelId});
+
+final leaderboardEntriesProvider = FutureProvider.autoDispose
+    .family<List<LeaderboardEntry>, LeaderboardFilter>((ref, filter) {
+  final useCase = ref.watch(getLeaderboardUseCaseProvider);
+  return useCase.execute(
+    LeaderboardQuery(gameId: filter.gameId, levelId: filter.levelId),
+  );
+});
+
 final availableVariantsProvider = Provider<List<GameVariantDescriptor>>(
   (_) => defaultGameVariants,
 );
@@ -222,6 +245,9 @@ final linesViewModelProvider = StateNotifierProvider.autoDispose<
     progressRepository: ref.watch(progressRepositoryProvider),
     audioService: ref.watch(audioServiceProvider),
     decorateUseCase: ref.watch(useCaseDecoratorProvider),
+    syncProgressUseCase: ref.watch(syncProgressUseCaseProvider),
+    submitScoreUseCase: ref.watch(submitScoreUseCaseProvider),
+    getAuthSessionUseCase: ref.watch(getAuthSessionUseCaseProvider),
   );
   vm.start();
   return vm;
@@ -236,6 +262,9 @@ final mergeViewModelProvider = StateNotifierProvider.autoDispose<
     progressRepository: ref.watch(progressRepositoryProvider),
     audioService: ref.watch(audioServiceProvider),
     decorateUseCase: ref.watch(useCaseDecoratorProvider),
+    syncProgressUseCase: ref.watch(syncProgressUseCaseProvider),
+    submitScoreUseCase: ref.watch(submitScoreUseCaseProvider),
+    getAuthSessionUseCase: ref.watch(getAuthSessionUseCaseProvider),
   );
   vm.start();
   return vm;
@@ -286,6 +315,9 @@ final fitViewModelProvider = StateNotifierProvider.autoDispose.family<
     audioService: ref.watch(audioServiceProvider),
     decorateUseCase: ref.watch(useCaseDecoratorProvider),
     levelRepository: ref.watch(fitLevelRepositoryProvider),
+    syncProgressUseCase: ref.watch(syncProgressUseCaseProvider),
+    submitScoreUseCase: ref.watch(submitScoreUseCaseProvider),
+    getAuthSessionUseCase: ref.watch(getAuthSessionUseCaseProvider),
   );
   vm.start(levelId: levelId);
   return vm;
@@ -336,6 +368,9 @@ final sortViewModelProvider = StateNotifierProvider.autoDispose.family<
     audioService: ref.watch(audioServiceProvider),
     decorateUseCase: ref.watch(useCaseDecoratorProvider),
     levelRepository: ref.watch(sortLevelRepositoryProvider),
+    syncProgressUseCase: ref.watch(syncProgressUseCaseProvider),
+    submitScoreUseCase: ref.watch(submitScoreUseCaseProvider),
+    getAuthSessionUseCase: ref.watch(getAuthSessionUseCaseProvider),
   );
   vm.start(levelId: levelId);
   return vm;
