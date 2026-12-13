@@ -86,6 +86,7 @@ abstract final class AudioMother {
     bool failResumeBgm = false,
     double bgmVolume = 0.28,
     double sfxVolume = 0.78,
+    Duration bgmFadeInDuration = Duration.zero,
   }) {
     final driver = FakeAudioDriver()
       ..blockPlayBgm = blockPlayBgm
@@ -94,6 +95,7 @@ abstract final class AudioMother {
       driver: driver,
       bgmVolume: bgmVolume,
       sfxVolume: sfxVolume,
+      bgmFadeInDuration: bgmFadeInDuration,
     );
     return (driver: driver, adapter: adapter);
   }

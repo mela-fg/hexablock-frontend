@@ -5,6 +5,7 @@ import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/arcade_backdrop.dart';
 
 /// Authentication screen supporting Login, Register, Logout, and Guest Mode
 /// (`FR-038`, `UC-051`).
@@ -49,8 +50,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(strings.account)),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+      body: ArcadeBackdrop(
+        child: ListView(
+          padding: const EdgeInsets.all(20),
         children: [
           Container(
             padding: const EdgeInsets.all(18),
@@ -218,6 +220,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           ],
         ],
       ),
+    ),
     );
   }
 }

@@ -14,6 +14,12 @@ final class AppStrings {
   String get appTitle => 'HexaBlock Suite';
   String get subtitle =>
       _isEs ? 'Cuatro juegos, un solo motor' : 'Four games, one single engine';
+  String get arcadeEdition =>
+      _isEs ? 'EDICIÓN ARCADE SYNTHWAVE' : 'SYNTHWAVE ARCADE EDITION';
+  String get pressToStart =>
+      _isEs ? 'PULSA PARA INICIAR' : 'PRESS TO START';
+  String get tapAnywhereHint =>
+      _isEs ? 'Toca en cualquier lugar o pulsa Iniciar' : 'Tap anywhere or press Start';
   String get settings => _isEs ? 'Ajustes' : 'Settings';
   String get languageLabel => _isEs ? 'Idioma' : 'Language';
   String get audioMutedLabel =>

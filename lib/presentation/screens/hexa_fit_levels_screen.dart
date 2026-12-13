@@ -7,6 +7,7 @@ import '../../domain/levels/level_definition.dart';
 import '../../domain/pieces/poly_hex_piece.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/arcade_backdrop.dart';
 import 'hexa_fit_screen.dart';
 
 /// Level selector for Hexa Fit showing earned stars and locked levels (`FR-037`, `FR-039`).
@@ -24,7 +25,8 @@ final class HexaFitLevelsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text('${strings.hexaFitTitle} · ${strings.levels}'),
       ),
-      body: levelsAsync.when(
+      body: ArcadeBackdrop(
+        child: levelsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
           child: Text(
@@ -157,6 +159,7 @@ final class HexaFitLevelsScreen extends ConsumerWidget {
           );
         },
       ),
+    ),
     );
   }
 

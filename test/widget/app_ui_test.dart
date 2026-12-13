@@ -205,6 +205,24 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'should_transition_from_title_screen_to_home_and_start_music_when_pressing_start',
+      (tester) async {
+        // Given
+        final api = HexaBlockAppUiApiTest(tester);
+        await api.given_launched_title_screen();
+
+        // Then
+        api.then_title_screen_displays_press_to_start();
+
+        // When
+        await api.when_pressing_start_on_title_screen();
+
+        // Then
+        api.then_title_transitioned_to_home_and_started_music();
+      },
+    );
   });
 
   group('GameViewModel Post-Match Sync Hooks', () {

@@ -15,6 +15,7 @@ import '../../domain/variants/hexa_fit/fit_move.dart';
 import '../../domain/variants/hexa_fit/fit_state.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/arcade_backdrop.dart';
 import '../widgets/game_dialogs.dart';
 import '../widgets/hex_board_widget.dart';
 import '../widgets/hex_layout_math.dart';
@@ -48,6 +49,8 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
   bool _endDialogShown = false;
   int _elapsedSeconds = 0;
   Timer? _timer;
+  String? _calloutText;
+  int _calloutId = 0;
 
   @override
   void initState() {
@@ -247,6 +250,10 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
           session.status == GameStatus.won &&
           !_endDialogShown) {
         _endDialogShown = true;
+        setState(() {
+          _calloutText = 'EXACT FIT!';
+          _calloutId++;
+        });
         final nextLevel = _nextLevelId();
         _showFitVictoryDialog(
           strings: strings,
@@ -325,8 +332,9 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(12),
+      body: ArcadeBackdrop(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
         child: Column(
           children: [
             Wrap(
@@ -398,27 +406,12 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
                       }
                     },
                     builder: (context, _, _) {
-                      return Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppPalette.boardBackdrop,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color:
-                                AppPalette.neonYellow.withValues(alpha: 0.55),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color:
-                                  AppPalette.neonYellow.withValues(alpha: 0.14),
-                              blurRadius: 18,
-                            ),
-                          ],
-                        ),
+                      return ArcadeBoardFrame(
+                        accentColor: AppPalette.neonYellow,
                         child: HexBoardWidget<PieceId>(
                           key: _boardKey,
                           board: board,
+                          animationRevision: viewState.revision,
                           ghostPreview: ghostPreview,
                           cellBuilder: (cell) {
                             final pieceId = cell.content;
@@ -466,6 +459,11 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
                         ),
                       );
                     },
+                  ),
+                  ArcadeCalloutOverlay(
+                    calloutId: _calloutId,
+                    text: _calloutText,
+                    accentColor: AppPalette.neonYellow,
                   ),
                   if (isPaused)
                     Positioned.fill(
@@ -577,6 +575,7 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }
