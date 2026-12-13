@@ -1,69 +1,61 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexablock_frontend/domain/engine/game_session.dart';
-import 'package:hexablock_frontend/domain/engine/move_result.dart';
-import 'package:hexablock_frontend/domain/engine/rule_resolution.dart';
-import 'package:hexablock_frontend/domain/events/game_event.dart';
 import 'package:hexablock_frontend/domain/events/game_event_type.dart';
+
+import '../api/domain_core_api_tests.dart';
+import '../mothers/domain_core_mother.dart';
 
 void main() {
   group('MoveResult & RuleResolution', () {
     test('should_create_accepted_result_when_move_succeeds', () {
-      // Arrange
-      final session = GameSession<int>.start(15);
-      final event = GameEvent(
-        type: GameEventType.lineCleared,
-        details: {'lines': 2},
+      // Given
+      final api = MoveResultApiTest();
+      api.given_session_and_events(
+        state: 15,
+        events: [DomainCoreMother.lineClearedEvent(lines: 2)],
       );
 
-      // Act
-      final result = MoveResult<int>.accepted(
-        session: session,
-        events: [event],
-      );
+      // When
+      api.when_creating_accepted_move_result();
 
-      // Assert
-      expect(result.accepted, isTrue);
-      expect(result.session.state, 15);
-      expect(result.events, hasLength(1));
-      expect(result.events.first.type, GameEventType.lineCleared);
-      expect(result.errorMessage, isNull);
+      // Then
+      api.then_accepted_result_matches(
+        expectedState: 15,
+        expectedEventType: GameEventType.lineCleared,
+      );
     });
 
     test('should_create_rejected_result_with_reason_when_move_fails', () {
-      // Arrange
-      final session = GameSession<int>.start(10);
+      // Given
+      final api = MoveResultApiTest();
+      api.given_session_and_events(state: 10);
 
-      // Act
-      final result = MoveResult<int>.rejected(
-        session: session,
-        errorMessage: 'Target cell is already occupied.',
+      // When
+      api.when_creating_rejected_move_result('Target cell is already occupied.');
+
+      // Then
+      api.then_rejected_result_matches(
+        expectedState: 10,
+        expectedReason: 'Target cell is already occupied.',
       );
-
-      // Assert
-      expect(result.accepted, isFalse);
-      expect(result.session.state, 10);
-      expect(result.events, isEmpty);
-      expect(result.errorMessage, 'Target cell is already occupied.');
     });
 
     test('should_expose_unmodifiable_events_when_creating_rule_resolution', () {
-      // Arrange
-      final event = GameEvent(type: GameEventType.tileMerged);
+      // Given
+      final api = MoveResultApiTest();
+      api.given_resolution_events([DomainCoreMother.tileMergedEvent()]);
 
-      // Act
-      final resolution = RuleResolution<int>(
+      // When
+      api.when_creating_rule_resolution_and_attempting_event_mutation(
         nextState: 64,
-        events: [event],
         clearedCount: 1,
+        illegalAppendedEvent: DomainCoreMother.gameOverEvent(),
       );
 
-      // Assert
-      expect(resolution.nextState, 64);
-      expect(resolution.clearedCount, 1);
-      expect(resolution.events, hasLength(1));
-      expect(
-        () => resolution.events.add(GameEvent(type: GameEventType.gameOver)),
-        throwsUnsupportedError,
+      // Then
+      api.then_rule_resolution_is_unmodifiable(
+        expectedNextState: 64,
+        expectedClearedCount: 1,
+        expectedEventCount: 1,
       );
     });
   });

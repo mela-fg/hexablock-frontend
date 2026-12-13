@@ -89,6 +89,7 @@ void main() {
     test('should_throw_argument_error_when_registering_with_password_shorter_than_8_chars', () async {
       // Given
       final api = AuthSessionUseCasesApiTest();
+      api.given_empty_session_store();
 
       // When
       await api.when_registering_with(UseCaseMother.shortPasswordCredentials());
@@ -99,7 +100,7 @@ void main() {
 
     test('should_list_all_levels_for_game_when_calling_list_levels_use_case', () async {
       // Given
-      final api = ListLevelsUseCaseApiTest();
+      final api = LevelUseCasesApiTest();
       api.given_levels([
         UseCaseMother.level(gameId: 'hexa-fit', levelId: 'fit-01'),
         UseCaseMother.level(gameId: 'hexa-fit', levelId: 'fit-02'),
@@ -145,7 +146,7 @@ void main() {
 
     test('should_throw_argument_error_when_submitting_negative_score', () async {
       // Given
-      final api = LeaderboardGuardsApiTest();
+      final api = LeaderboardUseCasesApiTest();
       await api.given_authenticated_session();
 
       // When
@@ -157,7 +158,8 @@ void main() {
 
     test('should_throw_argument_error_when_querying_leaderboard_with_blank_game_id', () async {
       // Given
-      final api = LeaderboardGuardsApiTest();
+      final api = LeaderboardUseCasesApiTest();
+      api.given_leaderboard_gateway();
 
       // When
       await api.when_querying_leaderboard(

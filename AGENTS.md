@@ -40,4 +40,4 @@ Stack: **Flutter 3.44+ / Dart 3.12+**, **Riverpod (MVVM)**, `http`, `shared_pref
 ## Required Verification Commands
 Run before opening or merging any PR:
 - `flutter analyze` (zero errors/warnings)
-- `flutter test` (all tests pass, following `should_[expected_result]_when_[condition]`, **Given-When-Then** `// Given` / `// When` / `// Then`, **Test API** `[SUT]ApiTest` with `given_*`/`when_*`/`then_*`, and **Object Mother**)
+- `flutter test` (all tests pass, following `should_[expected_result]_when_[condition]`, **Given-When-Then** `// Given` / `// When` / `// Then`, **Test API** `[SUT]ApiTest` with `given_*`/`when_*`/`then_*`, and **Object Mother**; unit tests follow Khorikov's definition: "an automated test that verifies a unit of behavior, runs quickly, and does so in isolation from shared dependencies")

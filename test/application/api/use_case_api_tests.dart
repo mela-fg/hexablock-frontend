@@ -1,3 +1,5 @@
+// ignore_for_file: non_constant_identifier_names
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_frontend/application/i_use_case.dart';
 import 'package:hexablock_frontend/application/models/auth_credentials.dart';
@@ -5,119 +7,42 @@ import 'package:hexablock_frontend/application/models/auth_session.dart';
 import 'package:hexablock_frontend/application/models/leaderboard_entry.dart';
 import 'package:hexablock_frontend/application/models/score_submission.dart';
 import 'package:hexablock_frontend/application/models/sync_result.dart';
-import 'package:hexablock_frontend/application/ports/i_auth_gateway.dart';
-import 'package:hexablock_frontend/application/ports/i_leaderboard_gateway.dart';
-import 'package:hexablock_frontend/application/ports/i_level_repository.dart';
-import 'package:hexablock_frontend/application/ports/i_progress_repository.dart';
-import 'package:hexablock_frontend/application/ports/i_progress_sync_gateway.dart';
-import 'package:hexablock_frontend/application/ports/i_session_store.dart';
+import 'package:hexablock_frontend/application/use_cases/apply_move_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/fetch_remote_progress_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/get_auth_session_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/get_leaderboard_use_case.dart';
+import 'package:hexablock_frontend/application/use_cases/get_level_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/get_progress_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/list_levels_use_case.dart';
+import 'package:hexablock_frontend/application/use_cases/login_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/logout_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/pause_game_use_case.dart';
+import 'package:hexablock_frontend/application/use_cases/redo_move_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/register_user_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/resume_game_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/save_progress_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/start_game_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/submit_score_use_case.dart';
 import 'package:hexablock_frontend/application/use_cases/sync_progress_use_case.dart';
+import 'package:hexablock_frontend/application/use_cases/undo_move_use_case.dart';
 import 'package:hexablock_frontend/domain/engine/game_session.dart';
 import 'package:hexablock_frontend/domain/engine/game_status.dart';
+import 'package:hexablock_frontend/domain/engine/move_result.dart';
 import 'package:hexablock_frontend/domain/engine/player_progress.dart';
+import 'package:hexablock_frontend/domain/geometry/hex_coord.dart';
 import 'package:hexablock_frontend/domain/levels/level_definition.dart';
 import 'package:hexablock_frontend/domain/variants/hexa_merge/merge_factory.dart';
 import 'package:hexablock_frontend/domain/variants/hexa_merge/merge_state.dart';
 import 'package:hexablock_frontend/domain/variants/hexa_merge/merge_tile.dart';
 import 'package:hexablock_frontend/domain/variants/hexa_merge/slide_move.dart';
+import 'package:hexablock_frontend/infrastructure/aop/tracing_use_case_decorator.dart';
 
+import '../doubles/in_memory_application_doubles.dart';
 import '../mothers/use_case_mother.dart';
-
-final class _MemoryProgressRepository implements IProgressRepository {
-  final Map<String, PlayerProgress> _store = {};
-
-  @override
-  Future<PlayerProgress?> findByGame(String gameId) async => _store[gameId];
-
-  @override
-  Future<void> save(PlayerProgress progress) async {
-    _store[progress.gameId] = progress;
-  }
-}
-
-final class _MemorySessionStore implements ISessionStore {
-  AuthSession? _session;
-
-  @override
-  Future<void> clearSession() async => _session = null;
-
-  @override
-  Future<AuthSession?> getSession() async => _session;
-
-  @override
-  Future<void> saveSession(AuthSession session) async => _session = session;
-}
-
-final class _StubSyncGateway implements IProgressSyncGateway {
-  PlayerProgress? remoteProgress;
-  int fetchCalls = 0;
-
-  @override
-  Future<PlayerProgress?> fetch(String gameId, String accessToken) async {
-    fetchCalls++;
-    return remoteProgress;
-  }
-
-  @override
-  Future<SyncResult> upsert(PlayerProgress progress, String accessToken) async {
-    remoteProgress = progress;
-    return SyncResult(synced: true, syncedAt: DateTime.utc(2026, 12, 12));
-  }
-}
-
-final class _StubLevelRepository implements ILevelRepository<String> {
-  final List<LevelDefinition<String>> items;
-  _StubLevelRepository(this.items);
-
-  @override
-  Future<LevelDefinition<String>> get(String gameId, String levelId) async =>
-      items.firstWhere((e) => e.gameId == gameId && e.levelId == levelId);
-
-  @override
-  Future<List<LevelDefinition<String>>> listByGame(String gameId) async =>
-      items.where((e) => e.gameId == gameId).toList();
-}
-
-final class _StubAuthGateway implements IAuthGateway {
-  @override
-  Future<AuthSession> login(AuthCredentials credentials) async =>
-      UseCaseMother.activeSession(email: credentials.email);
-
-  @override
-  Future<AuthSession> register(AuthCredentials credentials) async =>
-      UseCaseMother.activeSession(email: credentials.email);
-}
-
-final class _StubLeaderboardGateway implements ILeaderboardGateway {
-  @override
-  Future<List<LeaderboardEntry>> getTop({
-    required String gameId,
-    String? levelId,
-  }) async =>
-      const [];
-
-  @override
-  Future<void> submitScore(
-    ScoreSubmission submission,
-    String accessToken,
-  ) async {}
-}
 
 /// Test API for `SaveProgressUseCase` & `GetProgressUseCase` (`UC-052`).
 final class ProgressUseCasesApiTest {
-  final _MemoryProgressRepository _repo = _MemoryProgressRepository();
+  final InMemoryProgressRepository _repo = InMemoryProgressRepository();
   PlayerProgress? _loaded;
 
   Future<void> given_existing_local_progress(PlayerProgress progress) async {
@@ -148,10 +73,14 @@ final class ProgressUseCasesApiTest {
 
 /// Test API for `FetchRemoteProgressUseCase` & `SyncProgressUseCase` (`UC-053`).
 final class RemoteProgressUseCasesApiTest {
-  final _MemorySessionStore _store = _MemorySessionStore();
-  final _StubSyncGateway _gateway = _StubSyncGateway();
+  final InMemorySessionStore _store = InMemorySessionStore();
+  final FakeProgressSyncGateway _gateway = FakeProgressSyncGateway();
   PlayerProgress? _fetched;
   SyncResult? _syncResult;
+
+  Future<void> given_active_session({AuthSession? session}) async {
+    await _store.saveSession(session ?? UseCaseMother.activeSession());
+  }
 
   Future<void> given_active_session_with_remote_progress(
     PlayerProgress remote,
@@ -181,29 +110,44 @@ final class RemoteProgressUseCasesApiTest {
   void then_remote_progress_is_returned(int expectedBestScore) {
     expect(_fetched, isNotNull);
     expect(_fetched!.bestScore, expectedBestScore);
-    expect(_gateway.fetchCalls, 1);
+    expect(_gateway.fetchCallCount, 1);
   }
 
   void then_guest_fetch_returns_null_without_calling_gateway() {
     expect(_fetched, isNull);
-    expect(_gateway.fetchCalls, 0);
+    expect(_gateway.fetchCallCount, 0);
+  }
+
+  void then_progress_synced_to_remote_gateway({
+    required String expectedToken,
+    required int expectedBestScore,
+  }) {
+    expect(_syncResult, isNotNull);
+    expect(_syncResult!.synced, isTrue);
+    expect(_gateway.lastAccessToken, expectedToken);
+    expect(_gateway.remoteProgress?.bestScore, expectedBestScore);
   }
 
   void then_guest_sync_skips_gracefully() {
     expect(_syncResult, isNotNull);
     expect(_syncResult!.synced, isFalse);
     expect(_syncResult!.errorMessage, isNotNull);
+    expect(_gateway.upsertCallCount, 0);
   }
 }
 
-/// Test API for `GetAuthSessionUseCase`, `LogoutUseCase` & `RegisterUserUseCase` (`UC-051`).
+/// Test API for `RegisterUserUseCase`, `LoginUseCase`, `GetAuthSessionUseCase`,
+/// and `LogoutUseCase` (`UC-051`).
 final class AuthSessionUseCasesApiTest {
-  final _MemorySessionStore _store = _MemorySessionStore();
+  final InMemorySessionStore _store = InMemorySessionStore();
+  final FakeAuthGateway _authGateway = FakeAuthGateway();
   AuthSession? _session;
-  Object? _error;
+  final List<Object> _errors = [];
 
-  Future<void> given_saved_session() async {
-    await _store.saveSession(UseCaseMother.activeSession());
+  void given_empty_session_store() {}
+
+  Future<void> given_saved_session({AuthSession? session}) async {
+    await _store.saveSession(session ?? UseCaseMother.activeSession());
   }
 
   Future<void> when_getting_session() async {
@@ -218,38 +162,141 @@ final class AuthSessionUseCasesApiTest {
 
   Future<void> when_registering_with(AuthCredentials credentials) async {
     final useCase = RegisterUserUseCase(
-      authGateway: _StubAuthGateway(),
+      authGateway: _authGateway,
       sessionStore: _store,
     );
     try {
       _session = await useCase.execute(credentials);
     } catch (e) {
-      _error = e;
+      _errors.add(e);
     }
+  }
+
+  Future<void> when_logging_in_with(AuthCredentials credentials) async {
+    final useCase = LoginUseCase(
+      authGateway: _authGateway,
+      sessionStore: _store,
+    );
+    try {
+      _session = await useCase.execute(credentials);
+    } catch (e) {
+      _errors.add(e);
+    }
+  }
+
+  void then_session_is_returned_and_persisted({
+    required String expectedUserId,
+    required String expectedAccessToken,
+  }) {
+    expect(_session, isNotNull);
+    expect(_session!.userId, expectedUserId);
+    expect(_store.current?.accessToken, expectedAccessToken);
   }
 
   void then_session_is_present() => expect(_session, isNotNull);
 
   void then_session_is_null() => expect(_session, isNull);
 
-  void then_argument_error_is_thrown() => expect(_error, isA<ArgumentError>());
+  void then_argument_error_is_thrown() {
+    expect(_errors, isNotEmpty);
+    for (final error in _errors) {
+      expect(error, isA<ArgumentError>());
+    }
+  }
 }
 
-/// Test API for `ListLevelsUseCase` (`UC-050`).
-final class ListLevelsUseCaseApiTest {
-  late _StubLevelRepository _repo;
-  List<LevelDefinition<String>> _result = const [];
+/// Test API for `GetLevelUseCase` & `ListLevelsUseCase` (`UC-050`).
+final class LevelUseCasesApiTest {
+  late InMemoryLevelRepository<String> _repo;
+  List<LevelDefinition<String>> _listed = const [];
+  LevelDefinition<String>? _fetched;
 
   void given_levels(List<LevelDefinition<String>> levels) {
-    _repo = _StubLevelRepository(levels);
+    _repo = InMemoryLevelRepository<String>(levels);
   }
 
   Future<void> when_listing_levels(String gameId) async {
     final useCase = ListLevelsUseCase<String>(levels: _repo);
-    _result = await useCase.execute(gameId);
+    _listed = await useCase.execute(gameId);
   }
 
-  void then_levels_count_is(int expected) => expect(_result, hasLength(expected));
+  Future<void> when_getting_level(LevelQuery query) async {
+    final useCase = GetLevelUseCase<String>(levels: _repo);
+    _fetched = await useCase.execute(query);
+  }
+
+  void then_levels_count_is(int expected) =>
+      expect(_listed, hasLength(expected));
+
+  void then_fetched_level_matches({
+    required String expectedGameId,
+    required String expectedLevelId,
+    required List<String> expectedPieces,
+  }) {
+    expect(_fetched, isNotNull);
+    expect(_fetched!.gameId, expectedGameId);
+    expect(_fetched!.levelId, expectedLevelId);
+    expect(_fetched!.pieces, expectedPieces);
+  }
+}
+
+/// Test API for `GetLeaderboardUseCase` & `SubmitScoreUseCase` (`UC-053`).
+final class LeaderboardUseCasesApiTest {
+  final InMemorySessionStore _store = InMemorySessionStore();
+  final FakeLeaderboardGateway _gateway = FakeLeaderboardGateway();
+  List<LeaderboardEntry> _entries = const [];
+  Object? _error;
+
+  void given_leaderboard_gateway() {}
+
+  Future<void> given_authenticated_session({AuthSession? session}) async {
+    await _store.saveSession(session ?? UseCaseMother.activeSession());
+  }
+
+  Future<void> when_submitting_score(ScoreSubmission submission) async {
+    final useCase = SubmitScoreUseCase(
+      gateway: _gateway,
+      sessionStore: _store,
+    );
+    try {
+      await useCase.execute(submission);
+    } catch (e) {
+      _error = e;
+    }
+  }
+
+  Future<void> when_querying_leaderboard(LeaderboardQuery query) async {
+    final useCase = GetLeaderboardUseCase(gateway: _gateway);
+    try {
+      _entries = await useCase.execute(query);
+    } catch (e) {
+      _error = e;
+    }
+  }
+
+  void then_leaderboard_entries_are_returned({
+    required String expectedGameId,
+    required String? expectedLevelId,
+    required int expectedTopScore,
+  }) {
+    expect(_gateway.lastQueryGameId, expectedGameId);
+    expect(_gateway.lastQueryLevelId, expectedLevelId);
+    expect(_entries, hasLength(1));
+    expect(_entries.first.score, expectedTopScore);
+  }
+
+  void then_score_was_submitted_with_token({
+    required String expectedToken,
+    required String expectedGameId,
+    required int expectedScore,
+  }) {
+    expect(_error, isNull);
+    expect(_gateway.lastAccessToken, expectedToken);
+    expect(_gateway.lastSubmission?.gameId, expectedGameId);
+    expect(_gateway.lastSubmission?.score, expectedScore);
+  }
+
+  void then_argument_error_is_thrown() => expect(_error, isA<ArgumentError>());
 }
 
 /// Test API for `PauseGameUseCase` & `ResumeGameUseCase` (`UC-005`).
@@ -308,35 +355,117 @@ final class SeededStartGameApiTest {
   }
 }
 
-/// Test API for leaderboard & score input guards (`UC-053`).
-final class LeaderboardGuardsApiTest {
-  final _MemorySessionStore _store = _MemorySessionStore();
+/// Test API for variant-independent `StartGameUseCase`, `ApplyMoveUseCase`,
+/// `UndoMoveUseCase`, and `RedoMoveUseCase`.
+final class GameFlowUseCasesApiTest {
+  late FakeVariantGameFactory _factory;
+  late StartedGame<String, HexCoord, int> _started;
+  MoveResult<int>? _appliedResult;
+  MoveResult<int>? _redoneResult;
+  int? _stateAfterUndo;
+
+  void given_fake_variant_factory() {
+    _factory = FakeVariantGameFactory();
+  }
+
+  Future<void> given_started_fake_game() async {
+    _factory = FakeVariantGameFactory();
+    final startGame = StartGameUseCase<String, HexCoord, int, String>(
+      factory: _factory,
+    );
+    _started = await startGame.execute(UseCaseMother.fakeGameRequest());
+  }
+
+  Future<void> when_starting_game(StartGameRequest request) async {
+    final startGame = StartGameUseCase<String, HexCoord, int, String>(
+      factory: _factory,
+    );
+    _started = await startGame.execute(request);
+  }
+
+  Future<void> when_applying_undoing_and_redoing_move(HexCoord move) async {
+    final applyMove = ApplyMoveUseCase<String, HexCoord, int>(
+      engine: _started.engine,
+      history: _started.history,
+    );
+    final undoMove = UndoMoveUseCase<int>(history: _started.history);
+    final redoMove = RedoMoveUseCase<int>(history: _started.history);
+
+    _appliedResult = await applyMove.execute(move);
+    await undoMove.execute(const NoParams());
+    _stateAfterUndo = _started.engine.session.state;
+    _redoneResult = await redoMove.execute(const NoParams());
+  }
+
+  void then_engine_and_history_are_initialized({
+    required int expectedInitialState,
+    required int expectedCellCount,
+  }) {
+    expect(_started.engine.session.state, expectedInitialState);
+    expect(_started.engine.board.cellCount, expectedCellCount);
+    expect(_started.history.canUndo, isFalse);
+  }
+
+  void then_move_undo_and_redo_are_consistent({
+    required HexCoord targetCoord,
+    required int expectedStateAfterUndo,
+    required int expectedStateAfterRedo,
+    required String expectedContent,
+  }) {
+    expect(_appliedResult?.accepted, isTrue);
+    expect(_stateAfterUndo, expectedStateAfterUndo);
+    expect(_redoneResult?.accepted, isTrue);
+    expect(_started.engine.session.state, expectedStateAfterRedo);
+    expect(_started.engine.board.getContent(targetCoord), expectedContent);
+  }
+}
+
+/// Test API for SOLID AOP `TracingUseCaseDecorator`.
+final class TracingUseCaseDecoratorApiTest {
+  final InMemoryProgressRepository _repo = InMemoryProgressRepository();
+  final InMemoryLogger _logger = InMemoryLogger();
+  late TracingUseCaseDecorator<PlayerProgress, void> _decoratedSave;
+  late TracingUseCaseDecorator<NoParams, void> _decoratedFailing;
   Object? _error;
 
-  Future<void> given_authenticated_session() async {
-    await _store.saveSession(UseCaseMother.activeSession());
-  }
-
-  Future<void> when_submitting_score(ScoreSubmission submission) async {
-    final useCase = SubmitScoreUseCase(
-      gateway: _StubLeaderboardGateway(),
-      sessionStore: _store,
+  void given_tracing_decorated_save_progress_use_case() {
+    _decoratedSave = TracingUseCaseDecorator<PlayerProgress, void>(
+      inner: SaveProgressUseCase(repository: _repo),
+      logger: _logger,
     );
+  }
+
+  void given_tracing_decorated_failing_use_case() {
+    _decoratedFailing = TracingUseCaseDecorator<NoParams, void>(
+      inner: FailingUseCase(),
+      logger: _logger,
+    );
+  }
+
+  Future<void> when_executing_save_progress(PlayerProgress progress) async {
+    await _decoratedSave.execute(progress);
+  }
+
+  Future<void> when_executing_failing_use_case() async {
     try {
-      await useCase.execute(submission);
+      await _decoratedFailing.execute(const NoParams());
     } catch (e) {
       _error = e;
     }
   }
 
-  Future<void> when_querying_leaderboard(LeaderboardQuery query) async {
-    final useCase = GetLeaderboardUseCase(gateway: _StubLeaderboardGateway());
-    try {
-      await useCase.execute(query);
-    } catch (e) {
-      _error = e;
-    }
+  void then_progress_is_saved_and_traced({
+    required String gameId,
+    required int expectedBestScore,
+    required int expectedInfoCount,
+  }) {
+    expect(_repo.peek(gameId)?.bestScore, expectedBestScore);
+    expect(_logger.infoMessages, hasLength(expectedInfoCount));
+    expect(_logger.errorMessages, isEmpty);
   }
 
-  void then_argument_error_is_thrown() => expect(_error, isA<ArgumentError>());
+  void then_error_is_logged_and_state_error_rethrown() {
+    expect(_error, isA<StateError>());
+    expect(_logger.errorMessages, hasLength(1));
+  }
 }
