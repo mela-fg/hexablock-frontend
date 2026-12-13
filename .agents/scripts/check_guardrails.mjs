@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '..', '..');
 
-// Flip to true once the 11 legacy AAA test suites in test/ are refactored to Given-When-Then + [SUT]ApiTest.
-const ENFORCE_GWT_REPO_WIDE = false;
+// Repo-wide Given-When-Then + [SUT]ApiTest enforcement across all test suites.
+const ENFORCE_GWT_REPO_WIDE = true;
 
 const SECRET_PATTERNS = [
   new RegExp('-----BEGIN [A-Z ]*' + 'PRIVATE KEY-----'),
