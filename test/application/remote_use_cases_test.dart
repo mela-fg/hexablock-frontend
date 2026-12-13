@@ -140,7 +140,10 @@ void main() {
 
       // Act
       final session = await useCase.execute(
-        const AuthCredentials(email: 'dev@hexablock.app', password: 'secret'),
+        const AuthCredentials(
+          email: 'dev@hexablock.app',
+          password: 'secret123',
+        ),
       );
 
       // Assert
@@ -158,7 +161,10 @@ void main() {
 
       // Act
       final session = await useCase.execute(
-        const AuthCredentials(email: 'dev@hexablock.app', password: 'secret'),
+        const AuthCredentials(
+          email: 'dev@hexablock.app',
+          password: 'secret123',
+        ),
       );
 
       // Assert
@@ -208,18 +214,21 @@ void main() {
       expect(gateway.lastProgress?.bestScore, 910);
     });
 
-    test('should_throw_state_error_when_syncing_progress_without_session', () async {
+    test('should_skip_sync_gracefully_when_syncing_progress_without_session', () async {
       // Arrange
       final useCase = SyncProgressUseCase(
         gateway: _FakeSyncGateway(),
         sessionStore: _InMemorySessionStore(),
       );
 
-      // Act & Assert
-      await expectLater(
-        () => useCase.execute(PlayerProgress(gameId: 'hexa-lines', bestScore: 10)),
-        throwsStateError,
+      // Act
+      final result = await useCase.execute(
+        PlayerProgress(gameId: 'hexa-lines', bestScore: 10),
       );
+
+      // Assert
+      expect(result.synced, isFalse);
+      expect(result.errorMessage, isNotNull);
     });
 
     test('should_fetch_leaderboard_filtered_by_game_and_level_when_querying', () async {

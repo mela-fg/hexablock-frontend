@@ -17,9 +17,20 @@ final class SyncProgressUseCase implements IUseCase<PlayerProgress, SyncResult> 
 
   @override
   Future<SyncResult> execute(PlayerProgress request) async {
+    if (request.gameId.trim().isEmpty) {
+      throw ArgumentError.value(
+        request.gameId,
+        'gameId',
+        'Game ID cannot be empty.',
+      );
+    }
     final session = await _sessionStore.getSession();
     if (session == null) {
-      throw StateError('Authentication is required before syncing progress.');
+      return SyncResult(
+        synced: false,
+        syncedAt: DateTime.now().toUtc(),
+        errorMessage: 'Guest session: remote sync skipped.',
+      );
     }
     return _gateway.upsert(request, session.accessToken);
   }

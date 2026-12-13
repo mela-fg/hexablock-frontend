@@ -23,6 +23,20 @@ final class GetLevelUseCase<TPiece>
 
   @override
   Future<LevelDefinition<TPiece>> execute(LevelQuery request) {
+    if (request.gameId.trim().isEmpty) {
+      throw ArgumentError.value(
+        request.gameId,
+        'gameId',
+        'Game ID cannot be empty.',
+      );
+    }
+    if (request.levelId.trim().isEmpty) {
+      throw ArgumentError.value(
+        request.levelId,
+        'levelId',
+        'Level ID cannot be empty.',
+      );
+    }
     return _levels.get(request.gameId, request.levelId);
   }
 }

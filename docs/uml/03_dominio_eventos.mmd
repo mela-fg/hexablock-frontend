@@ -50,8 +50,12 @@ class GameEngine~TCell, TMove, TState extends Object~ {
   -scoringPolicy : IScoringPolicy~TState~
   -eventPublisher : IGameEventPublisher
   -session : GameSession~TState~
+  +board : HexBoard~TCell~
+  +session : GameSession~TState~
+  +pause() void
+  +resume() void
   +processMove(move: TMove) MoveResult~TState~
-  +snapshot() GameSnapshot~TCell, TState~
+  +snapshot(timestamp: DateTime?) GameSnapshot~TCell, TState~
   +restore(snapshot: GameSnapshot~TCell, TState~) void
 }
 
@@ -67,6 +71,7 @@ class MoveCommand~TCell, TMove, TState extends Object~ {
   -move : TMove
   -before : GameSnapshot~TCell, TState~?
   -after : GameSnapshot~TCell, TState~?
+  -result : MoveResult~TState~?
   +execute() MoveResult~TState~
   +undo() void
   +redo() MoveResult~TState~
@@ -102,6 +107,8 @@ class CommandHistory~TState extends Object~ {
   -policy : IUndoPolicy
   +canUndo : bool
   +canRedo : bool
+  +undoDepth : int
+  +redoDepth : int
   +execute(command: IGameCommand~TState~) MoveResult~TState~
   +undo() void
   +redo() MoveResult~TState~

@@ -16,6 +16,20 @@ final class SubmitScoreUseCase implements IUseCase<ScoreSubmission, void> {
 
   @override
   Future<void> execute(ScoreSubmission request) async {
+    if (request.gameId.trim().isEmpty) {
+      throw ArgumentError.value(
+        request.gameId,
+        'gameId',
+        'Game ID cannot be empty.',
+      );
+    }
+    if (request.score < 0) {
+      throw ArgumentError.value(
+        request.score,
+        'score',
+        'Score must be non-negative.',
+      );
+    }
     final session = await _sessionStore.getSession();
     if (session == null) {
       throw StateError('Authentication is required before submitting a score.');

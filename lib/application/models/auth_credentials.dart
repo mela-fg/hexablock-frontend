@@ -8,6 +8,9 @@ final class AuthCredentials {
   final String email;
   final String password;
 
+  /// Minimum password length matching `hexablock-backend` (`UC-051`).
+  static const int minRegistrationPasswordLength = 8;
+
   /// Validates that both credential fields are non-blank before calling the API.
   void validate() {
     if (email.trim().isEmpty) {
@@ -18,6 +21,18 @@ final class AuthCredentials {
         password,
         'password',
         'Password cannot be empty.',
+      );
+    }
+  }
+
+  /// Validates credentials for user registration, enforcing minimum password length.
+  void validateForRegistration() {
+    validate();
+    if (password.length < minRegistrationPasswordLength) {
+      throw ArgumentError.value(
+        password,
+        'password',
+        'Password must contain at least $minRegistrationPasswordLength characters.',
       );
     }
   }

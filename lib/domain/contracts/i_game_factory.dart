@@ -9,7 +9,10 @@ import 'i_undo_policy.dart';
 
 /// Abstract Factory contract producing a coherent family of variant components.
 abstract interface class IGameFactory<TCell, TMove, TState extends Object, TPiece> {
-  HexBoard<TCell> createBoard({LevelDefinition<TPiece>? level});
+  HexBoard<TCell> createBoard({
+    LevelDefinition<TPiece>? level,
+    IRandomSeeded? rng,
+  });
 
   IPieceSource<TPiece> createPieceSource({
     LevelDefinition<TPiece>? level,

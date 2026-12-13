@@ -10,7 +10,16 @@ final class SaveProgressUseCase implements IUseCase<PlayerProgress, void> {
   final IProgressRepository _repository;
 
   @override
-  Future<void> execute(PlayerProgress request) {
-    return _repository.save(request);
+  Future<void> execute(PlayerProgress request) async {
+    if (request.gameId.trim().isEmpty) {
+      throw ArgumentError.value(
+        request.gameId,
+        'gameId',
+        'Game ID cannot be empty.',
+      );
+    }
+    final existing = await _repository.findByGame(request.gameId);
+    final merged = existing != null ? existing.merge(request) : request;
+    return _repository.save(merged);
   }
 }

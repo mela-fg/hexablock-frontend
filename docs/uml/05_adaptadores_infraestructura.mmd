@@ -3,6 +3,11 @@ direction TB
 
 %% Layer 3 - Interface Adapters & Layer 4 - Frameworks / Infrastructure / SOLID AOP
 
+class IGameEventListener {
+  <<port - Layer 1>>
+  +onEvent(event: GameEvent) void
+}
+
 class IUseCase~TRequest, TResponse~ {
   <<port - Layer 2>>
   +execute(request: TRequest) Future~TResponse~
@@ -16,7 +21,7 @@ class IProgressSyncGateway {
   <<port - Layer 2>>
 }
 
-class ILevelRepository {
+class ILevelRepository~TPiece~ {
   <<port - Layer 2>>
 }
 
@@ -37,81 +42,108 @@ class IAudioService {
 }
 
 class ILogger {
-  <<port - Layer 3>>
+  <<port - Layer 2>>
   +info(message: String) void
-  +error(message: String, error: Object) void
+  +error(message: String, error: Object?) void
 }
 
-class GameViewModel {
+class GameViewState~TCell, TState extends Object~ {
   <<Adapter / Layer 3>>
-  -startGame : IUseCase
-  -applyMove : IUseCase
-  -undoMove : IUseCase
-  -redoMove : IUseCase
-  -audio : IAudioService
-  +start(request: StartGameRequest) Future~void~
-  +submit(action: UiAction) Future~void~
+  +isLoading : bool
+  +board : HexBoard~TCell~?
+  +session : GameSession~TState~?
+  +canUndo : bool
+  +canRedo : bool
+  +bestScore : int
+  +revision : int
+  +errorMessage : String?
+}
+
+class GameViewModel~TCell, TMove, TState extends Object, TPiece~ {
+  <<Adapter / Layer 3>>
+  -factory : IGameFactory~TCell, TMove, TState, TPiece~
+  -progressRepository : IProgressRepository
+  -audioService : IAudioService
+  -decorateUseCase : UseCaseDecorator
+  +start(levelId: String?, seed: int?) Future~void~
+  +submitMove(move: TMove) Future~void~
   +undo() Future~void~
   +redo() Future~void~
-}
-
-class GameInputMapper {
-  <<Adapter / Layer 3>>
-  +toMove(action: UiAction) Object
+  +onEvent(event: GameEvent) void
 }
 
 class TracingUseCaseDecorator~TRequest, TResponse~ {
-  <<AOP Decorator / Layer 3>>
+  <<AOP Decorator / Layer 4>>
   -inner : IUseCase~TRequest, TResponse~
   -logger : ILogger
   +execute(request: TRequest) Future~TResponse~
 }
 
-class ProgressLocalAdapter {
-  <<Adapter / Layer 3>>
+class SharedPreferencesProgressAdapter {
+  <<Adapter / Layer 4>>
   +save(progress: PlayerProgress) Future~void~
   +findByGame(gameId: String) Future~PlayerProgress?~
 }
 
+class InMemoryAudioService {
+  <<Adapter / Layer 4>>
+  +isMuted : bool
+  +playedEffects : List~String~
+  +playEffect(effectId: String) Future~void~
+  +setMuted(muted: bool) Future~void~
+}
+
+class ConsoleLogger {
+  <<Adapter / Layer 4>>
+  +info(message: String) void
+  +error(message: String, error: Object?) void
+}
+
 class ProgressSyncApiAdapter {
-  <<Adapter / Layer 3>>
+  <<Planned Adapter / Layer 3>>
   +upsert(progress: PlayerProgress, token: String) Future~SyncResult~
   +fetch(gameId: String, token: String) Future~PlayerProgress?~
 }
 
 class LevelApiAdapter {
-  <<Adapter / Layer 3>>
+  <<Planned Adapter / Layer 3>>
   +get(gameId: String, levelId: String) Future~LevelDefinition~
   +listByGame(gameId: String) Future~List~LevelDefinition~~
 }
 
 class LeaderboardApiAdapter {
-  <<Adapter / Layer 3>>
+  <<Planned Adapter / Layer 3>>
   +getTop(gameId: String, levelId: String?) Future~List~LeaderboardEntry~~
   +submitScore(entry: ScoreSubmission, token: String) Future~void~
 }
 
 class AuthApiAdapter {
-  <<Adapter / Layer 3>>
-  +register(email: String, password: String) Future~AuthSession~
-  +login(email: String, password: String) Future~AuthSession~
+  <<Planned Adapter / Layer 3>>
+  +register(credentials: AuthCredentials) Future~AuthSession~
+  +login(credentials: AuthCredentials) Future~AuthSession~
 }
 
 class SessionLocalAdapter {
-  <<Adapter / Layer 3>>
+  <<Planned Adapter / Layer 3>>
   +saveSession(session: AuthSession) Future~void~
   +getSession() Future~AuthSession?~
   +clearSession() Future~void~
 }
 
-class AudioPlayerAdapter {
-  <<Adapter / Layer 3>>
-  +playEffect(effectId: String) Future~void~
-  +setMuted(muted: bool) Future~void~
-}
-
 class FlutterUi {
   <<Infrastructure / Layer 4>>
+}
+
+class AppLanguage {
+  <<enumeration>>
+  en
+  es
+}
+
+class AppStrings {
+  <<Infrastructure / Layer 4>>
+  +language : AppLanguage
+  +AppStrings.of(language: AppLanguage)$ AppStrings
 }
 
 class AppTheme {
@@ -129,12 +161,19 @@ class AppPalette {
   +arcadeBlue : Color
   +neonYellow : Color
   +softWhite : Color
+  +surfaceCard : Color
+  +emptyHexFill : Color
+  +emptyHexBorder : Color
+  +boardBackdrop : Color
+  +invalidGhost : Color
+  +neonMint : Color
   +variantAccent(gameId: String) Color
 }
 
 class HexBoardWidget~TCell~ {
   <<Infrastructure / Layer 4>>
   +board : HexBoard~TCell~
+  +cellBuilder : HexCellBuilder~TCell~
   +ghostPreview : HexGhostPreview?
   +onCellTap : ValueChanged~HexCoord~?
   +onSwipeDirection : ValueChanged~HexDirection~?
@@ -147,17 +186,29 @@ class HexGhostPreview {
   +color : Color
 }
 
+class PiecePreviewWidget {
+  <<Infrastructure / Layer 4>>
+  +piece : PolyHexPiece
+  +selected : bool
+  +dimmed : bool
+}
+
 class HexLayoutMath {
-  <<Adapter / Layer 3>>
-  +axialToPixel(coord: HexCoord, hexSize: double, origin: Offset) Offset
-  +pixelToAxial(point: Offset, hexSize: double, origin: Offset) HexCoord
-  +snapPieceOrigin(shape: BoardShape, size: Size, center: Offset, offsets: Iterable~HexCoord~) HexCoord?
-  +hitTest(shape: BoardShape, size: Size, point: Offset) HexCoord?
-  +deltaToDirection(delta: Offset) HexDirection?
+  <<Infrastructure / Layer 4>>
+  +unitCenter(coord: HexCoord)$ Offset
+  +fitHexSize(shape: BoardShape, canvasSize: Size)$ double
+  +boardOrigin(shape: BoardShape, canvasSize: Size, hexSize: double)$ Offset
+  +axialToPixel(coord: HexCoord, hexSize: double, origin: Offset)$ Offset
+  +pieceUnitCenter(offsets: Iterable~HexCoord~)$ Offset
+  +pixelToAxial(point: Offset, hexSize: double, origin: Offset)$ HexCoord
+  +snapPieceOrigin(shape: BoardShape, size: Size, center: Offset, offsets: Iterable~HexCoord~)$ HexCoord?
+  +hitTest(shape: BoardShape, size: Size, point: Offset)$ HexCoord?
+  +deltaToDirection(delta: Offset)$ HexDirection?
+  +hexPath(center: Offset, radius: double)$ Path
 }
 
 class RiverpodContainer {
-  <<Infrastructure / Layer 4>>
+  <<Composition Root / lib/config>>
 }
 
 class SharedPreferencesDriver {
@@ -165,55 +216,60 @@ class SharedPreferencesDriver {
 }
 
 class HttpClientDriver {
-  <<Infrastructure / Layer 4>>
+  <<Planned Infrastructure / Layer 4>>
 }
 
 class AudioPlayersDriver {
-  <<Infrastructure / Layer 4>>
-}
-
-class ConsoleLoggerDriver {
-  <<Infrastructure / Layer 4>>
+  <<Planned Infrastructure / Layer 4>>
 }
 
 class AdaptersLegend {
   <<Legend>>
-  Amber = Layer 2 Ports
-  Purple = Layer 3 Adapters & AOP Decorator
-  Rose = Layer 4 Infrastructure Drivers
+  Teal = Layer 1 Domain Port
+  Amber = Layer 2 Application Ports
+  Purple = Layer 3 Presentation / Adapters
+  Rose = Layer 4 Infrastructure &amp; UI
+  Dashed = Planned (not yet implemented)
 }
 
+IGameEventListener <|.. GameViewModel : Observer
+GameViewModel --> GameViewState : publishes
 GameViewModel --> IUseCase : invokes decorated
-GameViewModel --> GameInputMapper
+GameViewModel --> IProgressRepository
 GameViewModel --> IAudioService
 IUseCase <|.. TracingUseCaseDecorator : implements
 TracingUseCaseDecorator o--> IUseCase : wraps
 TracingUseCaseDecorator --> ILogger
 
-IProgressRepository <|.. ProgressLocalAdapter
+IProgressRepository <|.. SharedPreferencesProgressAdapter
 IProgressSyncGateway <|.. ProgressSyncApiAdapter
 ILevelRepository <|.. LevelApiAdapter
 ILeaderboardGateway <|.. LeaderboardApiAdapter
 IAuthGateway <|.. AuthApiAdapter
 ISessionStore <|.. SessionLocalAdapter
-IAudioService <|.. AudioPlayerAdapter
-ILogger <|.. ConsoleLoggerDriver
+IAudioService <|.. InMemoryAudioService
+ILogger <|.. ConsoleLogger
 
-ProgressLocalAdapter --> SharedPreferencesDriver
+SharedPreferencesProgressAdapter --> SharedPreferencesDriver
 SessionLocalAdapter --> SharedPreferencesDriver
 ProgressSyncApiAdapter --> HttpClientDriver
 LevelApiAdapter --> HttpClientDriver
 LeaderboardApiAdapter --> HttpClientDriver
 AuthApiAdapter --> HttpClientDriver
-AudioPlayerAdapter --> AudioPlayersDriver
 FlutterUi ..> GameViewModel
 FlutterUi --> AppTheme
+FlutterUi --> AppStrings : localizes
+AppStrings --> AppLanguage
 FlutterUi --> HexBoardWidget : renders
+FlutterUi --> PiecePreviewWidget : renders
 AppTheme --> AppPalette : reads tokens
 HexBoardWidget --> HexGhostPreview : overlays
 HexBoardWidget --> HexLayoutMath : projects / snaps
-RiverpodContainer ..> GameViewModel : injects
+PiecePreviewWidget --> HexLayoutMath : renders piece
+RiverpodContainer ..> GameViewModel : injects UseCaseDecorator
 RiverpodContainer ..> TracingUseCaseDecorator : composes
+
+style IGameEventListener fill:#d0e0e3,stroke:#134f5c,stroke-width:2px,color:#0c343d
 
 style IUseCase fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style IProgressRepository fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
@@ -223,29 +279,32 @@ style ILeaderboardGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a
 style IAuthGateway fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style ISessionStore fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style IAudioService fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style ILogger fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 
-style ILogger fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style GameViewState fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
 style GameViewModel fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-style GameInputMapper fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-style TracingUseCaseDecorator fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-style ProgressLocalAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-style ProgressSyncApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-style LevelApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-style LeaderboardApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-style AuthApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-style SessionLocalAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-style AudioPlayerAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-style HexLayoutMath fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
+style ProgressSyncApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,stroke-dasharray:5 5,color:#2c1254
+style LevelApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,stroke-dasharray:5 5,color:#2c1254
+style LeaderboardApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,stroke-dasharray:5 5,color:#2c1254
+style AuthApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,stroke-dasharray:5 5,color:#2c1254
+style SessionLocalAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,stroke-dasharray:5 5,color:#2c1254
 
+style TracingUseCaseDecorator fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style SharedPreferencesProgressAdapter fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style InMemoryAudioService fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style ConsoleLogger fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style FlutterUi fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style AppLanguage fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style AppStrings fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style AppTheme fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style AppPalette fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style HexBoardWidget fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style HexGhostPreview fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style PiecePreviewWidget fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style HexLayoutMath fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style RiverpodContainer fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style SharedPreferencesDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
-style HttpClientDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
-style AudioPlayersDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
-style ConsoleLoggerDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style HttpClientDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,stroke-dasharray:5 5,color:#5c1a18
+style AudioPlayersDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,stroke-dasharray:5 5,color:#5c1a18
 
 style AdaptersLegend fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333

@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/i_use_case.dart';
 import '../../application/ports/i_audio_service.dart';
 import '../../application/ports/i_level_repository.dart';
-import '../../application/ports/i_logger.dart';
 import '../../application/ports/i_progress_repository.dart';
 import '../../application/use_cases/apply_move_use_case.dart';
+import '../../application/use_cases/get_progress_use_case.dart';
+import '../../application/use_cases/pause_game_use_case.dart';
 import '../../application/use_cases/redo_move_use_case.dart';
+import '../../application/use_cases/resume_game_use_case.dart';
 import '../../application/use_cases/save_progress_use_case.dart';
 import '../../application/use_cases/start_game_use_case.dart';
 import '../../application/use_cases/undo_move_use_case.dart';
@@ -17,7 +19,11 @@ import '../../domain/engine/move_result.dart';
 import '../../domain/engine/player_progress.dart';
 import '../../domain/events/game_event.dart';
 import '../../domain/events/game_event_listener.dart';
-import '../../infrastructure/aop/tracing_use_case_decorator.dart';
+
+IUseCase<TReq, TRes> _identityDecorator<TReq, TRes>(
+  IUseCase<TReq, TRes> inner,
+) =>
+    inner;
 
 /// Immutable UI state exposed by [GameViewModel] for any HexaBlock variant.
 final class GameViewState<TCell, TState extends Object> {
@@ -61,14 +67,14 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     required IGameFactory<TCell, TMove, TState, TPiece> factory,
     required IProgressRepository progressRepository,
     required IAudioService audioService,
-    required ILogger logger,
+    UseCaseDecorator? decorateUseCase,
     ILevelRepository<TPiece>? levelRepository,
     int? initialSeed,
   })  : _gameId = gameId,
         _factory = factory,
         _progressRepository = progressRepository,
         _audioService = audioService,
-        _logger = logger,
+        _decorateUseCase = decorateUseCase ?? _identityDecorator,
         _levelRepository = levelRepository,
         _initialSeed = initialSeed,
         super(const GameViewState.loading());
@@ -77,7 +83,7 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
   final IGameFactory<TCell, TMove, TState, TPiece> _factory;
   final IProgressRepository _progressRepository;
   final IAudioService _audioService;
-  final ILogger _logger;
+  final UseCaseDecorator _decorateUseCase;
   final ILevelRepository<TPiece>? _levelRepository;
   final int? _initialSeed;
 
@@ -85,24 +91,28 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
   IUseCase<TMove, MoveResult<TState>>? _applyMove;
   IUseCase<NoParams, void>? _undoMove;
   IUseCase<NoParams, MoveResult<TState>>? _redoMove;
+  IUseCase<NoParams, GameSession<TState>>? _pauseGame;
+  IUseCase<NoParams, GameSession<TState>>? _resumeGame;
+  late final IUseCase<String, PlayerProgress?> _getProgress =
+      _decorateUseCase<String, PlayerProgress?>(
+    GetProgressUseCase(repository: _progressRepository),
+  );
   late final IUseCase<PlayerProgress, void> _saveProgress =
-      TracingUseCaseDecorator<PlayerProgress, void>(
-    inner: SaveProgressUseCase(repository: _progressRepository),
-    logger: _logger,
+      _decorateUseCase<PlayerProgress, void>(
+    SaveProgressUseCase(repository: _progressRepository),
   );
 
   Future<void> start({String? levelId, int? seed}) async {
     _activeGame?.eventPublisher.unsubscribe(this);
     state = const GameViewState.loading();
 
-    final saved = await _progressRepository.findByGame(_gameId);
-    final startUseCase = TracingUseCaseDecorator<StartGameRequest,
+    final saved = await _getProgress.execute(_gameId);
+    final startUseCase = _decorateUseCase<StartGameRequest,
         StartedGame<TCell, TMove, TState>>(
-      inner: StartGameUseCase<TCell, TMove, TState, TPiece>(
+      StartGameUseCase<TCell, TMove, TState, TPiece>(
         factory: _factory,
         levels: _levelRepository,
       ),
-      logger: _logger,
     );
 
     final started = await startUseCase.execute(
@@ -115,20 +125,23 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     started.eventPublisher.subscribe(this);
     _activeGame = started;
 
-    _applyMove = TracingUseCaseDecorator<TMove, MoveResult<TState>>(
-      inner: ApplyMoveUseCase<TCell, TMove, TState>(
+    _applyMove = _decorateUseCase<TMove, MoveResult<TState>>(
+      ApplyMoveUseCase<TCell, TMove, TState>(
         engine: started.engine,
         history: started.history,
       ),
-      logger: _logger,
     );
-    _undoMove = TracingUseCaseDecorator<NoParams, void>(
-      inner: UndoMoveUseCase<TState>(history: started.history),
-      logger: _logger,
+    _undoMove = _decorateUseCase<NoParams, void>(
+      UndoMoveUseCase<TState>(history: started.history),
     );
-    _redoMove = TracingUseCaseDecorator<NoParams, MoveResult<TState>>(
-      inner: RedoMoveUseCase<TState>(history: started.history),
-      logger: _logger,
+    _redoMove = _decorateUseCase<NoParams, MoveResult<TState>>(
+      RedoMoveUseCase<TState>(history: started.history),
+    );
+    _pauseGame = _decorateUseCase<NoParams, GameSession<TState>>(
+      PauseGameUseCase<TCell, TMove, TState>(engine: started.engine),
+    );
+    _resumeGame = _decorateUseCase<NoParams, GameSession<TState>>(
+      ResumeGameUseCase<TCell, TMove, TState>(engine: started.engine),
     );
 
     _publishSnapshot(
@@ -181,6 +194,26 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     if (redoMove == null || game == null || !game.history.canRedo) return;
 
     await redoMove.execute(const NoParams());
+    _publishSnapshot(bestScore: state.bestScore, errorMessage: null);
+  }
+
+  Future<void> pause() async {
+    final pauseGame = _pauseGame;
+    final game = _activeGame;
+    if (pauseGame == null || game == null || !game.engine.session.canMove) {
+      return;
+    }
+
+    await pauseGame.execute(const NoParams());
+    _publishSnapshot(bestScore: state.bestScore, errorMessage: null);
+  }
+
+  Future<void> resume() async {
+    final resumeGame = _resumeGame;
+    final game = _activeGame;
+    if (resumeGame == null || game == null) return;
+
+    await resumeGame.execute(const NoParams());
     _publishSnapshot(bestScore: state.bestScore, errorMessage: null);
   }
 

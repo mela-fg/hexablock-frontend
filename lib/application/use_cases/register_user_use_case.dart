@@ -18,7 +18,7 @@ final class RegisterUserUseCase
 
   @override
   Future<AuthSession> execute(AuthCredentials request) async {
-    request.validate();
+    request.validateForRegistration();
     final session = await _authGateway.register(request);
     await _sessionStore.saveSession(session);
     return session;
