@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
@@ -25,6 +26,9 @@ final class HomeScreen extends ConsumerWidget {
     final session = authState.session;
 
     Future<void> onSelectVariant(String gameId) async {
+      final audio = ref.read(audioServiceProvider);
+      await audio.playEffect(AudioEffectIds.uiClick);
+      await audio.startMusic();
       final selected = await selectVariant.execute(gameId);
       if (!context.mounted) return;
       final destination = _screenForVariant(selected.gameId);
@@ -56,11 +60,16 @@ final class HomeScreen extends ConsumerWidget {
               Icons.leaderboard_rounded,
               color: AppPalette.neonYellow,
             ),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const LeaderboardScreen(),
-              ),
-            ),
+            onPressed: () {
+              final audio = ref.read(audioServiceProvider);
+              audio.playEffect(AudioEffectIds.uiClick);
+              audio.startMusic();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const LeaderboardScreen(),
+                ),
+              );
+            },
           ),
           IconButton(
             tooltip: strings.account,
@@ -72,16 +81,26 @@ final class HomeScreen extends ConsumerWidget {
                   ? AppPalette.neonMint
                   : AppPalette.hotPink,
             ),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AuthScreen()),
-            ),
+            onPressed: () {
+              final audio = ref.read(audioServiceProvider);
+              audio.playEffect(AudioEffectIds.uiClick);
+              audio.startMusic();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AuthScreen()),
+              );
+            },
           ),
           IconButton(
             tooltip: strings.settings,
             icon: const Icon(Icons.settings, color: AppPalette.electricCyan),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-            ),
+            onPressed: () {
+              final audio = ref.read(audioServiceProvider);
+              audio.playEffect(AudioEffectIds.uiClick);
+              audio.startMusic();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+              );
+            },
           ),
         ],
       ),

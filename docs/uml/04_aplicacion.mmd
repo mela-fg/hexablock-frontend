@@ -147,7 +147,10 @@ class ISessionStore {
 class IAudioService {
   <<port>>
   +isMuted : bool
+  +isMusicPlaying : bool
   +playEffect(effectId: String) Future~void~
+  +startMusic() Future~void~
+  +stopMusic() Future~void~
   +setMuted(muted: bool) Future~void~
 }
 

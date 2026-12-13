@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../domain/levels/level_definition.dart';
 import '../../domain/variants/hexa_sort/color_stack.dart';
@@ -133,6 +134,10 @@ final class HexaSortLevelsScreen extends ConsumerWidget {
                     goalsLabel: strings.goals,
                     onTap: isUnlocked
                         ? () async {
+                            final audio = ref.read(audioServiceProvider);
+                            await audio.playEffect(AudioEffectIds.uiClick);
+                            await audio.startMusic();
+                            if (!context.mounted) return;
                             await Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) => HexaSortScreen(
@@ -145,7 +150,9 @@ final class HexaSortLevelsScreen extends ConsumerWidget {
                             );
                             ref.invalidate(sortProgressProvider);
                           }
-                        : null,
+                        : () => ref
+                            .read(audioServiceProvider)
+                            .playEffect(AudioEffectIds.moveRejected),
                   );
                 },
               ),

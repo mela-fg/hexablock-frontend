@@ -88,9 +88,24 @@ class SharedPreferencesProgressAdapter {
 class InMemoryAudioService {
   <<Adapter / Layer 4>>
   +isMuted : bool
+  +isMusicPlaying : bool
   +playedEffects : List~String~
   +playEffect(effectId: String) Future~void~
+  +startMusic() Future~void~
+  +stopMusic() Future~void~
   +setMuted(muted: bool) Future~void~
+}
+
+class AudioPlayerAdapter {
+  <<Adapter / Layer 4>>
+  -driver : IAudioDriver
+  +isMuted : bool
+  +isMusicPlaying : bool
+  +playEffect(effectId: String) Future~void~
+  +startMusic() Future~void~
+  +stopMusic() Future~void~
+  +setMuted(muted: bool) Future~void~
+  +dispose() Future~void~
 }
 
 class ConsoleLogger {
@@ -220,7 +235,7 @@ class HttpClientDriver {
 }
 
 class AudioPlayersDriver {
-  <<Planned Infrastructure / Layer 4>>
+  <<Infrastructure / Layer 4>>
 }
 
 class AdaptersLegend {
@@ -248,6 +263,8 @@ ILeaderboardGateway <|.. LeaderboardApiAdapter
 IAuthGateway <|.. AuthApiAdapter
 ISessionStore <|.. SessionLocalAdapter
 IAudioService <|.. InMemoryAudioService
+IAudioService <|.. AudioPlayerAdapter
+AudioPlayerAdapter --> AudioPlayersDriver
 ILogger <|.. ConsoleLogger
 
 SharedPreferencesProgressAdapter --> SharedPreferencesDriver
@@ -292,6 +309,7 @@ style SessionLocalAdapter fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c
 style TracingUseCaseDecorator fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style SharedPreferencesProgressAdapter fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style InMemoryAudioService fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style AudioPlayerAdapter fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style ConsoleLogger fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style FlutterUi fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style AppLanguage fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
@@ -305,6 +323,6 @@ style HexLayoutMath fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style RiverpodContainer fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style SharedPreferencesDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style HttpClientDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
-style AudioPlayersDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,stroke-dasharray:5 5,color:#5c1a18
+style AudioPlayersDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 
 style AdaptersLegend fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333

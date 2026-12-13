@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../domain/board/hex_board.dart';
 import '../../domain/engine/game_status.dart';
@@ -199,6 +200,9 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
         actions: [
           TextButton(
             onPressed: () {
+              ref
+                  .read(audioServiceProvider)
+                  .playEffect(AudioEffectIds.uiClick);
               Navigator.of(dialogContext).pop();
               Navigator.of(context).pop();
             },
@@ -206,6 +210,9 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
           ),
           OutlinedButton(
             onPressed: () {
+              ref
+                  .read(audioServiceProvider)
+                  .playEffect(AudioEffectIds.uiClick);
               Navigator.of(dialogContext).pop();
               onRetry();
             },
@@ -214,6 +221,9 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
           if (onNextLevel != null)
             FilledButton(
               onPressed: () {
+                ref
+                    .read(audioServiceProvider)
+                    .playEffect(AudioEffectIds.uiClick);
                 Navigator.of(dialogContext).pop();
                 onNextLevel();
               },
@@ -306,6 +316,9 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
             tooltip: strings.restart,
             icon: const Icon(Icons.refresh),
             onPressed: () {
+              ref
+                  .read(audioServiceProvider)
+                  .playEffect(AudioEffectIds.uiClick);
               _resetLocalUi();
               vm.start(levelId: _currentLevelId);
             },
@@ -479,6 +492,7 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
                               rotationSteps: 5,
                               elapsedSeconds: _elapsedSeconds,
                             ),
+                            effectId: AudioEffectIds.rotate,
                           ),
                   icon: const Icon(Icons.rotate_left_rounded, size: 18),
                   label: Text(strings.rotateLeft),
@@ -494,6 +508,7 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
                               rotationSteps: 1,
                               elapsedSeconds: _elapsedSeconds,
                             ),
+                            effectId: AudioEffectIds.rotate,
                           ),
                   icon: const Icon(Icons.rotate_right_rounded, size: 18),
                   label: Text(strings.rotateRight),
@@ -533,17 +548,27 @@ class _HexaFitScreenState extends ConsumerState<HexaFitScreen> {
                       piece: piece,
                       dimmed: true,
                     ),
-                    onDragStarted: () => setState(() {
-                      _selectedPieceId = piece.id;
-                      _draggingPiece = piece;
-                      _hoverOrigin = null;
-                    }),
+                    onDragStarted: () {
+                      ref
+                          .read(audioServiceProvider)
+                          .playEffect(AudioEffectIds.pieceSelect);
+                      setState(() {
+                        _selectedPieceId = piece.id;
+                        _draggingPiece = piece;
+                        _hoverOrigin = null;
+                      });
+                    },
                     onDragEnd: (_) => _clearDragPreview(),
                     onDraggableCanceled: (_, _) => _clearDragPreview(),
                     child: PiecePreviewWidget(
                       piece: piece,
                       selected: piece.id == effectiveSelection,
-                      onTap: () => setState(() => _selectedPieceId = piece.id),
+                      onTap: () {
+                        ref
+                            .read(audioServiceProvider)
+                            .playEffect(AudioEffectIds.pieceSelect);
+                        setState(() => _selectedPieceId = piece.id);
+                      },
                     ),
                   );
                 },

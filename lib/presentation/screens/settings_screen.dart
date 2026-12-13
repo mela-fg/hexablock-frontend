@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
@@ -39,6 +40,9 @@ final class SettingsScreen extends ConsumerWidget {
                     ],
                     selected: {language},
                     onSelectionChanged: (selection) {
+                      ref
+                          .read(audioServiceProvider)
+                          .playEffect(AudioEffectIds.uiClick);
                       ref.read(appLanguageProvider.notifier).state =
                           selection.first;
                     },
@@ -56,8 +60,14 @@ final class SettingsScreen extends ConsumerWidget {
                   ),
                   subtitle: Text(strings.audioMutedHint),
                   value: muted,
-                  onChanged: (value) {
+                  onChanged: (value) async {
                     ref.read(audioMutedProvider.notifier).state = value;
+                    final audio = ref.read(audioServiceProvider);
+                    await audio.setMuted(value);
+                    if (!value) {
+                      await audio.playEffect(AudioEffectIds.uiClick);
+                      await audio.startMusic();
+                    }
                   },
                 ),
               ],

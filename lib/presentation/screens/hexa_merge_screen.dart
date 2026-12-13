@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../domain/engine/game_status.dart';
 import '../../domain/geometry/hex_direction.dart';
@@ -40,6 +41,9 @@ class _HexaMergeScreenState extends ConsumerState<HexaMergeScreen> {
           won: status == GameStatus.won,
           score: next.session?.state.score ?? 0,
           onRetry: () {
+            ref
+                .read(audioServiceProvider)
+                .playEffect(AudioEffectIds.uiClick);
             _endDialogShown = false;
             vm.start();
           },
@@ -79,6 +83,9 @@ class _HexaMergeScreenState extends ConsumerState<HexaMergeScreen> {
             tooltip: strings.restart,
             icon: const Icon(Icons.refresh),
             onPressed: () {
+              ref
+                  .read(audioServiceProvider)
+                  .playEffect(AudioEffectIds.uiClick);
               _endDialogShown = false;
               vm.start();
             },
