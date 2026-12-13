@@ -34,4 +34,4 @@
 - Terminal sessions (`won` / `lost`) can never be paused or resumed.
 
 ## Verification Criteria
-- `test/domain/engine/game_session_test.dart` & `test/application/use_cases_gwt_test.dart` (`PauseGameUseCaseApiTest`, `ResumeGameUseCaseApiTest`).
+- `test/domain/engine/game_session_test.dart`, `test/application/use_cases_gwt_test.dart` (`PauseGameUseCaseApiTest`, `ResumeGameUseCaseApiTest`), and `test/widget/app_ui_test.dart` (`HexaBlockAppUiApiTest`).

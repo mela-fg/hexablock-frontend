@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_frontend/config/providers.dart';
+import 'package:hexablock_frontend/domain/engine/game_status.dart';
 import 'package:hexablock_frontend/domain/geometry/board_shape.dart';
 import 'package:hexablock_frontend/domain/geometry/hex_coord.dart';
 import 'package:hexablock_frontend/domain/geometry/hex_direction.dart';
@@ -120,6 +121,11 @@ final class HexaBlockAppUiApiTest {
   HexGhostPreview? _observedDragGhost;
   bool? _initialMergeCanUndo;
   bool? _mergeCanUndoAfterSlide;
+  GameStatus? _pausedStatusSnapshot;
+  bool? _pauseOverlayVisibleWhilePaused;
+  int? _pausedLinesTrayCount;
+  int? _pausedLinesScore;
+  bool? _mergeDirectionButtonsDisabledWhilePaused;
 
   void given_isolated_app_dependencies({
     int linesSeed = 101,
@@ -291,6 +297,47 @@ final class HexaBlockAppUiApiTest {
     await _tester.pumpAndSettle();
   }
 
+  Future<void> when_pausing_attempting_lines_tap_and_resuming() async {
+    await _tester.tap(find.byIcon(Icons.pause));
+    await _tester.pumpAndSettle();
+
+    final boardFinder = find.byType(HexBoardWidget<HexColor>);
+    final container = ProviderScope.containerOf(_tester.element(boardFinder));
+    _pauseOverlayVisibleWhilePaused =
+        find.text('Game paused').evaluate().isNotEmpty;
+    _pausedStatusSnapshot = container.read(linesViewModelProvider).session?.status;
+
+    // Attempting to tap the paused board (away from the Resume button) must be ignored.
+    final boardRect = _tester.getRect(boardFinder);
+    await _tester.tapAt(boardRect.topLeft + const Offset(16, 16));
+    await _tester.pumpAndSettle();
+    final pausedState = container.read(linesViewModelProvider).session?.state;
+    _pausedLinesScore = pausedState?.score;
+    _pausedLinesTrayCount = pausedState?.tray.length;
+
+    await _tester.tap(find.text('Resume'));
+    await _tester.pumpAndSettle();
+    await _tester.tap(boardFinder);
+    await _tester.pumpAndSettle();
+  }
+
+  Future<void> when_pausing_and_resuming_hexa_merge() async {
+    await _tester.tap(find.byIcon(Icons.pause));
+    await _tester.pumpAndSettle();
+
+    final boardFinder = find.byType(HexBoardWidget<MergeTile>);
+    final container = ProviderScope.containerOf(_tester.element(boardFinder));
+    _pauseOverlayVisibleWhilePaused =
+        find.text('Game paused').evaluate().isNotEmpty;
+    _pausedStatusSnapshot = container.read(mergeViewModelProvider).session?.status;
+    _mergeDirectionButtonsDisabledWhilePaused = _tester
+        .widgetList<OutlinedButton>(find.byType(OutlinedButton))
+        .every((button) => button.onPressed == null);
+
+    await _tester.tap(find.text('Resume'));
+    await _tester.pumpAndSettle();
+  }
+
   void then_home_screen_shows_four_variants_and_settings() {
     expect(find.text('HexaBlock Suite'), findsOneWidget);
     expect(find.text('Hexa Lines'), findsOneWidget);
@@ -383,5 +430,39 @@ final class HexaBlockAppUiApiTest {
     expect(sortState.session?.state.score, greaterThan(0));
     expect(sortState.session?.state.tray, hasLength(2));
     expect(sortState.canUndo, isFalse);
+  }
+
+  void then_lines_paused_blocked_move_and_resume_allowed_placement({
+    required int expectedRemainingTrayCount,
+  }) {
+    expect(_pauseOverlayVisibleWhilePaused, isTrue);
+    expect(_pausedStatusSnapshot, GameStatus.paused);
+    expect(_pausedLinesScore, 0);
+    expect(_pausedLinesTrayCount, 3);
+    expect(find.text('Game paused'), findsNothing);
+
+    final boardFinder = find.byType(HexBoardWidget<HexColor>);
+    final container = ProviderScope.containerOf(_tester.element(boardFinder));
+    final linesState = container.read(linesViewModelProvider);
+    expect(linesState.session?.status, GameStatus.playing);
+    expect(linesState.session?.state.score, greaterThan(0));
+    expect(linesState.session?.state.tray, hasLength(expectedRemainingTrayCount));
+  }
+
+  void then_merge_paused_disabled_controls_and_resume_restored_play() {
+    expect(_pauseOverlayVisibleWhilePaused, isTrue);
+    expect(_pausedStatusSnapshot, GameStatus.paused);
+    expect(_mergeDirectionButtonsDisabledWhilePaused, isTrue);
+    expect(find.text('Game paused'), findsNothing);
+
+    final boardFinder = find.byType(HexBoardWidget<MergeTile>);
+    final container = ProviderScope.containerOf(_tester.element(boardFinder));
+    expect(container.read(mergeViewModelProvider).session?.status, GameStatus.playing);
+    expect(
+      _tester
+          .widgetList<OutlinedButton>(find.byType(OutlinedButton))
+          .every((button) => button.onPressed != null),
+      isTrue,
+    );
   }
 }

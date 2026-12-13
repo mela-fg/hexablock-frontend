@@ -109,7 +109,8 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
     });
 
     final board = viewState.board;
-    final LinesState? gameState = viewState.session?.state;
+    final session = viewState.session;
+    final LinesState? gameState = session?.state;
     if (viewState.isLoading || board == null || gameState == null) {
       return Scaffold(
         appBar: AppBar(title: Text(strings.hexaLinesTitle)),
@@ -117,6 +118,7 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
       );
     }
 
+    final isPaused = session!.status == GameStatus.paused;
     final tray = gameState.tray;
     final effectiveSelection =
         tray.any((p) => p.id == _selectedPieceId) ? _selectedPieceId : tray.firstOrNull?.id;
@@ -124,7 +126,7 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
     final draggingPiece = _draggingPiece;
     final hoverOrigin = _hoverOrigin;
     final HexGhostPreview? ghostPreview =
-        (draggingPiece != null && hoverOrigin != null)
+        (draggingPiece != null && hoverOrigin != null && !isPaused)
             ? HexGhostPreview(
                 cells: draggingPiece.occupiedCoords(hoverOrigin).toSet(),
                 isValid: _canPlacePiece(board, draggingPiece, hoverOrigin),
@@ -136,6 +138,18 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
       appBar: AppBar(
         title: Text(strings.hexaLinesTitle),
         actions: [
+          IconButton(
+            tooltip: isPaused ? strings.resume : strings.pause,
+            icon: Icon(isPaused ? Icons.play_arrow_rounded : Icons.pause),
+            onPressed: session.status.isTerminal
+                ? null
+                : () {
+                    if (!isPaused) {
+                      _clearDragPreview();
+                    }
+                    isPaused ? vm.resume() : vm.pause();
+                  },
+          ),
           IconButton(
             tooltip: strings.restart,
             icon: const Icon(Icons.refresh),
@@ -182,93 +196,107 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
             ),
             const SizedBox(height: 10),
             Expanded(
-              child: DragTarget<PolyHexPiece>(
-                onWillAcceptWithDetails: (_) => true,
-                onMove: (details) {
-                  final nextOrigin = _resolveAnchor(
-                    board.shape,
-                    details.data,
-                    details.offset,
-                  );
-                  if (_draggingPiece != details.data ||
-                      _hoverOrigin != nextOrigin) {
-                    setState(() {
-                      _draggingPiece = details.data;
-                      _hoverOrigin = nextOrigin;
-                    });
-                  }
-                },
-                onLeave: (_) {
-                  if (_hoverOrigin != null) {
-                    setState(() => _hoverOrigin = null);
-                  }
-                },
-                onAcceptWithDetails: (details) {
-                  final anchor = _resolveAnchor(
+              child: Stack(
+                children: [
+                  DragTarget<PolyHexPiece>(
+                    onWillAcceptWithDetails: (_) => !isPaused,
+                    onMove: (details) {
+                      if (isPaused) return;
+                      final nextOrigin = _resolveAnchor(
                         board.shape,
                         details.data,
                         details.offset,
-                      ) ??
-                      _hoverOrigin;
-                  _clearDragPreview();
-                  if (anchor != null &&
-                      _canPlacePiece(board, details.data, anchor)) {
-                    vm.submitMove(
-                      PlacePieceMove(
-                        pieceId: details.data.id,
-                        target: anchor,
-                      ),
-                    );
-                  }
-                },
-                builder: (context, _, _) {
-                  return Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppPalette.boardBackdrop,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: AppPalette.hotPink.withValues(alpha: 0.55),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppPalette.hotPink.withValues(alpha: 0.16),
-                          blurRadius: 18,
-                        ),
-                      ],
-                    ),
-                    child: HexBoardWidget<HexColor>(
-                      key: _boardKey,
-                      board: board,
-                      ghostPreview: ghostPreview,
-                      cellBuilder: (cell) {
-                        final color = cell.content;
-                        if (color == null) {
-                          return const HexCellVisual(
-                            fillColor: AppPalette.emptyHexFill,
-                            borderColor: AppPalette.emptyHexBorder,
-                          );
-                        }
-                        final fill = hexColorToMaterial(color);
-                        return HexCellVisual(
-                          fillColor: fill,
-                          borderColor:
-                              AppPalette.softWhite.withValues(alpha: 0.72),
-                          glowColor: fill,
+                      );
+                      if (_draggingPiece != details.data ||
+                          _hoverOrigin != nextOrigin) {
+                        setState(() {
+                          _draggingPiece = details.data;
+                          _hoverOrigin = nextOrigin;
+                        });
+                      }
+                    },
+                    onLeave: (_) {
+                      if (_hoverOrigin != null) {
+                        setState(() => _hoverOrigin = null);
+                      }
+                    },
+                    onAcceptWithDetails: (details) {
+                      if (isPaused) return;
+                      final anchor = _resolveAnchor(
+                            board.shape,
+                            details.data,
+                            details.offset,
+                          ) ??
+                          _hoverOrigin;
+                      _clearDragPreview();
+                      if (anchor != null &&
+                          _canPlacePiece(board, details.data, anchor)) {
+                        vm.submitMove(
+                          PlacePieceMove(
+                            pieceId: details.data.id,
+                            target: anchor,
+                          ),
                         );
-                      },
-                      onCellTap: effectiveSelection == null
-                          ? null
-                          : (coord) => vm.submitMove(
-                                PlacePieceMove(
-                                  pieceId: effectiveSelection,
-                                  target: coord,
-                                ),
-                              ),
+                      }
+                    },
+                    builder: (context, _, _) {
+                      return Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppPalette.boardBackdrop,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: AppPalette.hotPink.withValues(alpha: 0.55),
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppPalette.hotPink.withValues(alpha: 0.16),
+                              blurRadius: 18,
+                            ),
+                          ],
+                        ),
+                        child: HexBoardWidget<HexColor>(
+                          key: _boardKey,
+                          board: board,
+                          ghostPreview: ghostPreview,
+                          cellBuilder: (cell) {
+                            final color = cell.content;
+                            if (color == null) {
+                              return const HexCellVisual(
+                                fillColor: AppPalette.emptyHexFill,
+                                borderColor: AppPalette.emptyHexBorder,
+                              );
+                            }
+                            final fill = hexColorToMaterial(color);
+                            return HexCellVisual(
+                              fillColor: fill,
+                              borderColor:
+                                  AppPalette.softWhite.withValues(alpha: 0.72),
+                              glowColor: fill,
+                            );
+                          },
+                          onCellTap: (isPaused || effectiveSelection == null)
+                              ? null
+                              : (coord) => vm.submitMove(
+                                    PlacePieceMove(
+                                      pieceId: effectiveSelection,
+                                      target: coord,
+                                    ),
+                                  ),
+                        ),
+                      );
+                    },
+                  ),
+                  if (isPaused)
+                    Positioned.fill(
+                      child: GamePauseOverlay(
+                        strings: strings,
+                        accentColor: AppPalette.hotPink,
+                        onResume: () => vm.resume(),
+                      ),
                     ),
-                  );
-                },
+                ],
               ),
             ),
             const SizedBox(height: 8),
@@ -287,6 +315,7 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
                 for (final piece in tray)
                   Draggable<PolyHexPiece>(
                     data: piece,
+                    maxSimultaneousDrags: isPaused ? 0 : 1,
                     feedbackOffset: _touchLiftOffset,
                     dragAnchorStrategy: (_, _, _) =>
                         const Offset(_feedbackSize / 2, _feedbackSize / 2),
@@ -308,7 +337,9 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
                     child: PiecePreviewWidget(
                       piece: piece,
                       selected: piece.id == effectiveSelection,
-                      onTap: () => setState(() => _selectedPieceId = piece.id),
+                      onTap: isPaused
+                          ? null
+                          : () => setState(() => _selectedPieceId = piece.id),
                     ),
                   ),
               ],

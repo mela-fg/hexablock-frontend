@@ -48,13 +48,16 @@ class _HexaMergeScreenState extends ConsumerState<HexaMergeScreen> {
     });
 
     final board = viewState.board;
-    final MergeState? gameState = viewState.session?.state;
+    final session = viewState.session;
+    final MergeState? gameState = session?.state;
     if (viewState.isLoading || board == null || gameState == null) {
       return Scaffold(
         appBar: AppBar(title: Text(strings.hexaMergeTitle)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
+
+    final isPaused = session!.status == GameStatus.paused;
 
     return Scaffold(
       appBar: AppBar(
@@ -63,7 +66,14 @@ class _HexaMergeScreenState extends ConsumerState<HexaMergeScreen> {
           IconButton(
             tooltip: strings.undo,
             icon: const Icon(Icons.undo),
-            onPressed: viewState.canUndo ? vm.undo : null,
+            onPressed: viewState.canUndo && !isPaused ? vm.undo : null,
+          ),
+          IconButton(
+            tooltip: isPaused ? strings.resume : strings.pause,
+            icon: Icon(isPaused ? Icons.play_arrow_rounded : Icons.pause),
+            onPressed: session.status.isTerminal
+                ? null
+                : () => isPaused ? vm.resume() : vm.pause(),
           ),
           IconButton(
             tooltip: strings.restart,
@@ -103,43 +113,58 @@ class _HexaMergeScreenState extends ConsumerState<HexaMergeScreen> {
             ),
             const SizedBox(height: 10),
             Expanded(
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppPalette.boardBackdrop,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: AppPalette.laserPurple.withValues(alpha: 0.55),
-                    width: 1.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppPalette.laserPurple.withValues(alpha: 0.18),
-                      blurRadius: 18,
+              child: Stack(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppPalette.boardBackdrop,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: AppPalette.laserPurple.withValues(alpha: 0.55),
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppPalette.laserPurple.withValues(alpha: 0.18),
+                          blurRadius: 18,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: HexBoardWidget<MergeTile>(
-                  board: board,
-                  cellBuilder: (cell) {
-                    final tile = cell.content;
-                    if (tile == null) {
-                      return const HexCellVisual(
-                        fillColor: AppPalette.emptyHexFill,
-                        borderColor: AppPalette.emptyHexBorder,
-                      );
-                    }
-                    final fill = _tileColor(tile.value);
-                    return HexCellVisual(
-                      fillColor: fill,
-                      borderColor: AppPalette.softWhite.withValues(alpha: 0.7),
-                      label: '${tile.value}',
-                      textColor: _tileTextColor(tile.value),
-                      glowColor: fill,
-                    );
-                  },
-                  onSwipeDirection: (dir) => vm.submitMove(SlideMove(dir)),
-                ),
+                    child: HexBoardWidget<MergeTile>(
+                      board: board,
+                      cellBuilder: (cell) {
+                        final tile = cell.content;
+                        if (tile == null) {
+                          return const HexCellVisual(
+                            fillColor: AppPalette.emptyHexFill,
+                            borderColor: AppPalette.emptyHexBorder,
+                          );
+                        }
+                        final fill = _tileColor(tile.value);
+                        return HexCellVisual(
+                          fillColor: fill,
+                          borderColor:
+                              AppPalette.softWhite.withValues(alpha: 0.7),
+                          label: '${tile.value}',
+                          textColor: _tileTextColor(tile.value),
+                          glowColor: fill,
+                        );
+                      },
+                      onSwipeDirection: isPaused
+                          ? null
+                          : (dir) => vm.submitMove(SlideMove(dir)),
+                    ),
+                  ),
+                  if (isPaused)
+                    Positioned.fill(
+                      child: GamePauseOverlay(
+                        strings: strings,
+                        accentColor: AppPalette.laserPurple,
+                        onResume: () => vm.resume(),
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 8),
@@ -159,7 +184,8 @@ class _HexaMergeScreenState extends ConsumerState<HexaMergeScreen> {
               children: [
                 for (final dir in HexDirection.values)
                   OutlinedButton(
-                    onPressed: () => vm.submitMove(SlideMove(dir)),
+                    onPressed:
+                        isPaused ? null : () => vm.submitMove(SlideMove(dir)),
                     child: Text(dir.name.toUpperCase()),
                   ),
               ],

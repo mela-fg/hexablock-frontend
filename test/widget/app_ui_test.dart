@@ -128,5 +128,37 @@ void main() {
         api.then_sort_stack_merged_goal_is_reached_with_no_undo('sort-01');
       },
     );
+
+    testWidgets(
+      'should_pause_block_moves_and_resume_when_toggling_pause_on_hexa_lines_screen',
+      (tester) async {
+        // Given
+        final api = HexaBlockAppUiApiTest(tester);
+        await api.given_hexa_lines_screen_opened(linesSeed: 101);
+
+        // When
+        await api.when_pausing_attempting_lines_tap_and_resuming();
+
+        // Then
+        api.then_lines_paused_blocked_move_and_resume_allowed_placement(
+          expectedRemainingTrayCount: 2,
+        );
+      },
+    );
+
+    testWidgets(
+      'should_pause_disable_controls_and_resume_when_toggling_pause_on_hexa_merge_screen',
+      (tester) async {
+        // Given
+        final api = HexaBlockAppUiApiTest(tester);
+        await api.given_hexa_merge_screen_opened(mergeSeed: 42);
+
+        // When
+        await api.when_pausing_and_resuming_hexa_merge();
+
+        // Then
+        api.then_merge_paused_disabled_controls_and_resume_restored_play();
+      },
+    );
   });
 }

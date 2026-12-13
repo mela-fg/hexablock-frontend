@@ -22,7 +22,7 @@
 | **FR-008** | Core / Rules | The system shall determine the victory or defeat conditions corresponding to the game variant. | Mandatory | Implemented | `UC-003` · `IGameRules.evaluateEnd`, `GameSession.finish`, `GameStatus` |
 | **FR-009** | Core / Scoring | The system shall calculate and display the score according to the variant's rules. | Mandatory | Implemented | `UC-003` · `IScoringPolicy`, `GameHudChip` |
 | **FR-010** | Core / UI | The system shall display the match results and allow retrying or continuing when applicable. | Mandatory | Implemented | `UC-004` · `showGameEndDialog`, `HexaFitScreen`, `HexaSortScreen`, `GameViewModel.start` |
-| **FR-051** | Core / Lifecycle | The system shall support pausing and resuming an active game session while blocking moves in non-playing states. | Mandatory | Implemented *(Domain)* | `UC-005` · `GameSession.pause/resume`, `GameEngine.pause/resume` |
+| **FR-051** | Core / Lifecycle | The system shall support pausing and resuming an active game session while blocking moves in non-playing states. | Mandatory | Implemented | `UC-005` · `GameSession.pause/resume`, `GameEngine.pause/resume`, `GamePauseOverlay`, all 4 game screens |
 
 ### 1.2 Variant A — Hexa Lines (Endless Mode)
 
