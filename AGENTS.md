@@ -2,6 +2,11 @@
 
 Stack: **Flutter 3.44+ / Dart 3.12+**, **Riverpod (MVVM)**, `http`, `shared_preferences`, `intl`, `mocktail`.
 
+## Spec-Driven SSOT (`docs/specs/`)
+- **Requirements:** `docs/specs/requirements_catalog.md` (`FR-001`–`FR-044`, `FR-051`, `NFR-001`–`NFR-009`, `C-001`–`C-010`)
+- **Domain Glossary:** `docs/specs/entity_model.md` (canonical vocabulary & variant bindings)
+- **Use Cases:** `docs/specs/usecases/UC-###.md` (read before implementing or modifying behavior; see `.agents/rules/` & `.agents/skills/`)
+
 ## Layer Structure (`lib/`)
 1. `lib/domain/` (**Layer 1 — Pure Dart ONLY**): Zero imports from `flutter`, `riverpod`, `http`, or `shared_preferences`. Houses `geometry/`, `board/`, `engine/`, `rules/`, `pieces/`, `events/`, `commands/`, and domain models.
 2. `lib/application/` (**Layer 2 — Pure Dart ONLY**): Generic use cases implementing `IUseCase<TReq, TRes>` (`StartGameUseCase`, `ApplyMoveUseCase`, `UndoMoveUseCase`, `RedoMoveUseCase`, `SaveProgressUseCase`, `SyncProgressUseCase`, `GetLeaderboardUseCase`, `GetLevelUseCase`, auth use cases) and output ports (`IProgressRepository`, `IProgressSyncGateway`, `ILevelRepository`, `ILeaderboardGateway`, `IAuthGateway`, `ISessionStore`, `IAudioService`).
