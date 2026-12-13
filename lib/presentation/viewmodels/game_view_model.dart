@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../application/i_use_case.dart';
+import '../../application/models/auth_session.dart';
+import '../../application/models/score_submission.dart';
+import '../../application/models/sync_result.dart';
 import '../../application/ports/i_audio_service.dart';
 import '../../application/ports/i_level_repository.dart';
 import '../../application/ports/i_progress_repository.dart';
@@ -69,6 +72,9 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     required IAudioService audioService,
     UseCaseDecorator? decorateUseCase,
     ILevelRepository<TPiece>? levelRepository,
+    IUseCase<PlayerProgress, SyncResult>? syncProgressUseCase,
+    IUseCase<ScoreSubmission, void>? submitScoreUseCase,
+    IUseCase<NoParams, AuthSession?>? getAuthSessionUseCase,
     int? initialSeed,
   })  : _gameId = gameId,
         _factory = factory,
@@ -76,6 +82,9 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
         _audioService = audioService,
         _decorateUseCase = decorateUseCase ?? _identityDecorator,
         _levelRepository = levelRepository,
+        _syncProgressUseCase = syncProgressUseCase,
+        _submitScoreUseCase = submitScoreUseCase,
+        _getAuthSessionUseCase = getAuthSessionUseCase,
         _initialSeed = initialSeed,
         super(const GameViewState.loading());
 
@@ -85,8 +94,12 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
   final IAudioService _audioService;
   final UseCaseDecorator _decorateUseCase;
   final ILevelRepository<TPiece>? _levelRepository;
+  final IUseCase<PlayerProgress, SyncResult>? _syncProgressUseCase;
+  final IUseCase<ScoreSubmission, void>? _submitScoreUseCase;
+  final IUseCase<NoParams, AuthSession?>? _getAuthSessionUseCase;
   final int? _initialSeed;
 
+  String? _activeLevelId;
   StartedGame<TCell, TMove, TState>? _activeGame;
   IUseCase<TMove, MoveResult<TState>>? _applyMove;
   IUseCase<NoParams, void>? _undoMove;
@@ -104,6 +117,7 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
 
   Future<void> start({String? levelId, int? seed}) async {
     _activeGame?.eventPublisher.unsubscribe(this);
+    _activeLevelId = levelId;
     state = const GameViewState.loading();
 
     final saved = await _getProgress.execute(_gameId);
@@ -163,20 +177,61 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
 
     if (result.accepted &&
         (nextBest > state.bestScore || game.engine.session.status.isTerminal)) {
-      await _saveProgress.execute(
-        PlayerProgress(
-          gameId: _gameId,
-          bestScore: nextBest,
-          completedLevels: progress.completedLevels,
-          starsByLevel: progress.starsByLevel,
-        ),
+      final snapshotProgress = PlayerProgress(
+        gameId: _gameId,
+        bestScore: nextBest,
+        completedLevels: progress.completedLevels,
+        starsByLevel: progress.starsByLevel,
       );
+      await _saveProgress.execute(snapshotProgress);
+
+      if (game.engine.session.status.isTerminal) {
+        final mergedLocal =
+            await _getProgress.execute(_gameId) ?? snapshotProgress;
+        await _syncRemoteOnMatchEnd(
+          mergedLocal,
+          matchScore: progress.bestScore,
+        );
+      }
     }
 
     _publishSnapshot(
       bestScore: nextBest,
       errorMessage: result.accepted ? null : result.errorMessage,
     );
+  }
+
+  Future<void> _syncRemoteOnMatchEnd(
+    PlayerProgress mergedProgress, {
+    required int matchScore,
+  }) async {
+    final syncProgress = _syncProgressUseCase;
+    if (syncProgress != null) {
+      try {
+        await syncProgress.execute(mergedProgress);
+      } catch (_) {
+        // Offline or server errors must never disrupt local match completion.
+      }
+    }
+
+    final submitScore = _submitScoreUseCase;
+    final getSession = _getAuthSessionUseCase;
+    if (submitScore != null && getSession != null && matchScore >= 0) {
+      try {
+        final session = await getSession.execute(const NoParams());
+        if (session != null) {
+          await submitScore.execute(
+            ScoreSubmission(
+              gameId: _gameId,
+              score: matchScore,
+              levelId: _activeLevelId,
+            ),
+          );
+        }
+      } catch (_) {
+        // Score submission failures are non-fatal for offline gameplay.
+      }
+    }
   }
 
   Future<void> undo() async {

@@ -58,6 +58,50 @@ final class GameHudChip extends StatelessWidget {
   }
 }
 
+/// Shared pause overlay displayed over the board while a session is paused.
+final class GamePauseOverlay extends StatelessWidget {
+  const GamePauseOverlay({
+    super.key,
+    required this.strings,
+    required this.accentColor,
+    required this.onResume,
+  });
+
+  final AppStrings strings;
+  final Color accentColor;
+  final VoidCallback onResume;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppPalette.deepNavy.withValues(alpha: 0.82),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              strings.pausedMessage,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: accentColor,
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: onResume,
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: Text(strings.resume),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Shared Victory / Game Over modal dialog reused across variants.
 Future<void> showGameEndDialog({
   required BuildContext context,

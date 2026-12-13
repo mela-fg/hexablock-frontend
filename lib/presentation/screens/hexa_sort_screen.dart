@@ -431,34 +431,10 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
                   ),
                   if (isPaused)
                     Positioned.fill(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppPalette.deepNavy.withValues(alpha: 0.82),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                strings.pausedMessage,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.copyWith(
-                                      color: AppPalette.electricCyan,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                              ),
-                              const SizedBox(height: 12),
-                              FilledButton.icon(
-                                onPressed: () => vm.resume(),
-                                icon: const Icon(Icons.play_arrow_rounded),
-                                label: Text(strings.resume),
-                              ),
-                            ],
-                          ),
-                        ),
+                      child: GamePauseOverlay(
+                        strings: strings,
+                        accentColor: AppPalette.electricCyan,
+                        onResume: () => vm.resume(),
                       ),
                     ),
                 ],

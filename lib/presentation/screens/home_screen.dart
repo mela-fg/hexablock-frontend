@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/providers.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
+import 'auth_screen.dart';
 import 'hexa_fit_levels_screen.dart';
 import 'hexa_lines_screen.dart';
 import 'hexa_merge_screen.dart';
 import 'hexa_sort_levels_screen.dart';
+import 'leaderboard_screen.dart';
 import 'settings_screen.dart';
 
 /// Home screen selector linking all four HexaBlock variants and Settings.
@@ -19,6 +21,8 @@ final class HomeScreen extends ConsumerWidget {
     final strings = AppStrings.of(ref.watch(appLanguageProvider));
     final variants = ref.watch(availableVariantsProvider);
     final selectVariant = ref.watch(selectVariantUseCaseProvider);
+    final authState = ref.watch(authViewModelProvider);
+    final session = authState.session;
 
     Future<void> onSelectVariant(String gameId) async {
       final selected = await selectVariant.execute(gameId);
@@ -47,6 +51,32 @@ final class HomeScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
+            tooltip: strings.leaderboard,
+            icon: const Icon(
+              Icons.leaderboard_rounded,
+              color: AppPalette.neonYellow,
+            ),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const LeaderboardScreen(),
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: strings.account,
+            icon: Icon(
+              session != null
+                  ? Icons.person_rounded
+                  : Icons.person_outline_rounded,
+              color: session != null
+                  ? AppPalette.neonMint
+                  : AppPalette.hotPink,
+            ),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AuthScreen()),
+            ),
+          ),
+          IconButton(
             tooltip: strings.settings,
             icon: const Icon(Icons.settings, color: AppPalette.electricCyan),
             onPressed: () => Navigator.of(context).push(
@@ -56,10 +86,10 @@ final class HomeScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
         children: [
           Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [
@@ -85,12 +115,75 @@ final class HomeScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  strings.subtitle,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: AppPalette.softWhite,
-                        fontWeight: FontWeight.w800,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        strings.subtitle,
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineSmall
+                            ?.copyWith(
+                              color: AppPalette.softWhite,
+                              fontWeight: FontWeight.w800,
+                            ),
                       ),
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      key: const ValueKey('home-auth-pill'),
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const AuthScreen(),
+                        ),
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: (session != null
+                                  ? AppPalette.neonMint
+                                  : AppPalette.hotPink)
+                              .withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: (session != null
+                                    ? AppPalette.neonMint
+                                    : AppPalette.hotPink)
+                                .withValues(alpha: 0.5),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              session != null
+                                  ? Icons.verified_user_rounded
+                                  : Icons.person_outline_rounded,
+                              size: 14,
+                              color: session != null
+                                  ? AppPalette.neonMint
+                                  : AppPalette.hotPink,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              session?.email ?? strings.guestMode,
+                              style: TextStyle(
+                                color: session != null
+                                    ? AppPalette.neonMint
+                                    : AppPalette.softWhite,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -103,7 +196,7 @@ final class HomeScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           for (final variant in variants)
             _VariantCard(
               title: _titleForVariant(variant.gameId, strings),

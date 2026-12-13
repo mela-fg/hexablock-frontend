@@ -100,31 +100,31 @@ class ConsoleLogger {
 }
 
 class ProgressSyncApiAdapter {
-  <<Planned Adapter / Layer 3>>
+  <<Adapter / Layer 4>>
   +upsert(progress: PlayerProgress, token: String) Future~SyncResult~
   +fetch(gameId: String, token: String) Future~PlayerProgress?~
 }
 
-class LevelApiAdapter {
-  <<Planned Adapter / Layer 3>>
-  +get(gameId: String, levelId: String) Future~LevelDefinition~
-  +listByGame(gameId: String) Future~List~LevelDefinition~~
+class LevelApiAdapter~TPiece~ {
+  <<Adapter / Layer 4>>
+  +get(gameId: String, levelId: String) Future~LevelDefinition~TPiece~~
+  +listByGame(gameId: String) Future~List~LevelDefinition~TPiece~~~
 }
 
 class LeaderboardApiAdapter {
-  <<Planned Adapter / Layer 3>>
+  <<Adapter / Layer 4>>
   +getTop(gameId: String, levelId: String?) Future~List~LeaderboardEntry~~
   +submitScore(entry: ScoreSubmission, token: String) Future~void~
 }
 
 class AuthApiAdapter {
-  <<Planned Adapter / Layer 3>>
+  <<Adapter / Layer 4>>
   +register(credentials: AuthCredentials) Future~AuthSession~
   +login(credentials: AuthCredentials) Future~AuthSession~
 }
 
 class SessionLocalAdapter {
-  <<Planned Adapter / Layer 3>>
+  <<Adapter / Layer 4>>
   +saveSession(session: AuthSession) Future~void~
   +getSession() Future~AuthSession?~
   +clearSession() Future~void~
@@ -216,7 +216,7 @@ class SharedPreferencesDriver {
 }
 
 class HttpClientDriver {
-  <<Planned Infrastructure / Layer 4>>
+  <<Infrastructure / Layer 4>>
 }
 
 class AudioPlayersDriver {
@@ -283,11 +283,11 @@ style ILogger fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 
 style GameViewState fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
 style GameViewModel fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,color:#2c1254
-style ProgressSyncApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,stroke-dasharray:5 5,color:#2c1254
-style LevelApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,stroke-dasharray:5 5,color:#2c1254
-style LeaderboardApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,stroke-dasharray:5 5,color:#2c1254
-style AuthApiAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,stroke-dasharray:5 5,color:#2c1254
-style SessionLocalAdapter fill:#e4d9f5,stroke:#5b3296,stroke-width:2px,stroke-dasharray:5 5,color:#2c1254
+style ProgressSyncApiAdapter fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style LevelApiAdapter fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style LeaderboardApiAdapter fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style AuthApiAdapter fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style SessionLocalAdapter fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 
 style TracingUseCaseDecorator fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style SharedPreferencesProgressAdapter fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
@@ -304,7 +304,7 @@ style PiecePreviewWidget fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1
 style HexLayoutMath fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style RiverpodContainer fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style SharedPreferencesDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
-style HttpClientDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,stroke-dasharray:5 5,color:#5c1a18
+style HttpClientDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style AudioPlayersDriver fill:#f8cecc,stroke:#b85450,stroke-width:2px,stroke-dasharray:5 5,color:#5c1a18
 
 style AdaptersLegend fill:#f3f3f3,stroke:#666666,stroke-dasharray:4 4,color:#333333

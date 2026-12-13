@@ -1,0 +1,128 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../application/i_use_case.dart';
+import '../../application/models/auth_credentials.dart';
+import '../../application/models/auth_session.dart';
+
+/// Immutable UI state exposed by [AuthViewModel].
+final class AuthViewState {
+  const AuthViewState({
+    required this.isLoading,
+    this.session,
+    this.errorMessage,
+  });
+
+  const AuthViewState.initial()
+      : isLoading = false,
+        session = null,
+        errorMessage = null;
+
+  final bool isLoading;
+  final AuthSession? session;
+  final String? errorMessage;
+
+  bool get isAuthenticated => session != null;
+}
+
+/// Shared MVVM ViewModel coordinating registration, login, session restore,
+/// and logout through decorated Layer 2 use cases (`FR-038`, `UC-051`).
+final class AuthViewModel extends StateNotifier<AuthViewState> {
+  AuthViewModel({
+    required IUseCase<NoParams, AuthSession?> getSessionUseCase,
+    required IUseCase<AuthCredentials, AuthSession> loginUseCase,
+    required IUseCase<AuthCredentials, AuthSession> registerUseCase,
+    required IUseCase<NoParams, void> logoutUseCase,
+  })  : _getSession = getSessionUseCase,
+        _login = loginUseCase,
+        _register = registerUseCase,
+        _logout = logoutUseCase,
+        super(const AuthViewState.initial());
+
+  final IUseCase<NoParams, AuthSession?> _getSession;
+  final IUseCase<AuthCredentials, AuthSession> _login;
+  final IUseCase<AuthCredentials, AuthSession> _register;
+  final IUseCase<NoParams, void> _logout;
+
+  Future<void> loadSession() async {
+    state = AuthViewState(isLoading: true, session: state.session);
+    try {
+      final session = await _getSession.execute(const NoParams());
+      state = AuthViewState(isLoading: false, session: session);
+    } catch (error) {
+      state = AuthViewState(
+        isLoading: false,
+        session: state.session,
+        errorMessage: _formatError(error),
+      );
+    }
+  }
+
+  Future<bool> login({
+    required String email,
+    required String password,
+  }) async {
+    state = AuthViewState(isLoading: true, session: state.session);
+    try {
+      final session = await _login.execute(
+        AuthCredentials(email: email.trim(), password: password),
+      );
+      state = AuthViewState(isLoading: false, session: session);
+      return true;
+    } catch (error) {
+      state = AuthViewState(
+        isLoading: false,
+        session: state.session,
+        errorMessage: _formatError(error),
+      );
+      return false;
+    }
+  }
+
+  Future<bool> register({
+    required String email,
+    required String password,
+  }) async {
+    state = AuthViewState(isLoading: true, session: state.session);
+    try {
+      final session = await _register.execute(
+        AuthCredentials(email: email.trim(), password: password),
+      );
+      state = AuthViewState(isLoading: false, session: session);
+      return true;
+    } catch (error) {
+      state = AuthViewState(
+        isLoading: false,
+        session: state.session,
+        errorMessage: _formatError(error),
+      );
+      return false;
+    }
+  }
+
+  Future<void> logout() async {
+    state = AuthViewState(isLoading: true, session: state.session);
+    try {
+      await _logout.execute(const NoParams());
+      state = const AuthViewState(isLoading: false, session: null);
+    } catch (error) {
+      state = AuthViewState(
+        isLoading: false,
+        session: state.session,
+        errorMessage: _formatError(error),
+      );
+    }
+  }
+
+  void clearError() {
+    if (state.errorMessage != null) {
+      state = AuthViewState(isLoading: state.isLoading, session: state.session);
+    }
+  }
+
+  static String _formatError(Object error) {
+    if (error is ArgumentError && error.message != null) {
+      return error.message.toString();
+    }
+    return error.toString().replaceFirst('Exception: ', '');
+  }
+}
