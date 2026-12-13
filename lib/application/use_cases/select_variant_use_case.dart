@@ -6,7 +6,7 @@ const List<GameVariantDescriptor> defaultGameVariants = [
   GameVariantDescriptor(gameId: 'hexa-lines', enabled: true),
   GameVariantDescriptor(gameId: 'hexa-merge', enabled: true),
   GameVariantDescriptor(gameId: 'hexa-fit', enabled: true),
-  GameVariantDescriptor(gameId: 'hexa-sort', enabled: false),
+  GameVariantDescriptor(gameId: 'hexa-sort', enabled: true),
 ];
 
 /// Validates and resolves a player's game variant selection (`UC-001`, `FR-002`).

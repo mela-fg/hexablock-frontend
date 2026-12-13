@@ -2,9 +2,9 @@
 
 This guide explains how **HexaBlock Suite** implements **four distinct games on a single generic engine** (`GameEngine<TCell, TMove, TState>`) and demonstrates, step by step, how to add a **fifth variant (e.g., Hexa Fill)** without modifying the shared engine.
 
-> **Current Implementation Status (2026-12-04):**
-> - **Implemented & Tested (`66/66` tests):** `HexCoord`, `HexGeometry`, `HexAxis`, `HexDirection`, `BoardShape`, `Cell<TCell>`, `HexBoard<TCell>` (with `clone()`), `GameStatus`, `GameSession<TState extends Object>`, `GameSnapshot`, `GameEngine<TCell, TMove, TState>`, `IGameRules`, `IGameFactory`, `IPieceSource`, `IScoringPolicy`, `IProgressModel`, `IUndoPolicy`, `IMergeable<T>`, `CommandHistory`, `GameEventBus`, `SeededRandom`, Layer 2 use cases/ports, `TracingUseCaseDecorator` (AOP), **Hexa Lines**, and **Hexa Merge**.
-> - **Designed in UML / In Progress by Team:** `LevelBuilder`, **Hexa Fit**, **Hexa Sort**, `GameViewModel`, and Layer 3/4 UI/HTTP/local adapters.
+> **Current Implementation Status (2026-12-13):**
+> - **Implemented:** `HexCoord`, `HexGeometry`, `HexAxis`, `HexDirection`, `BoardShape`, `Cell<TCell>`, `HexBoard<TCell>` (with `clone()`), `GameStatus`, `GameSession<TState extends Object>`, `GameSnapshot`, `GameEngine<TCell, TMove, TState>`, `IGameRules`, `IGameFactory`, `IPieceSource`, `IScoringPolicy`, `IProgressModel`, `IUndoPolicy`, `IMergeable<T>`, `ITimed`, `ILevelBuilder`/`LevelBuilder<TPiece>`, `CommandHistory`, `GameEventBus`, `SeededRandom`, Layer 2 use cases/ports, `TracingUseCaseDecorator` (AOP), `GameViewModel`, `HexBoardWidget<TCell>`, and all four variants (**Hexa Lines**, **Hexa Fit** with 15 levels, **Hexa Sort** with 12 levels, and **Hexa Merge**).
+> - **In Progress by Team:** Remote HTTP adapters (`LevelApiAdapter`, `ProgressSyncApiAdapter`, `AuthApiAdapter`), `audioplayers` adapter, and Android release packaging.
 
 ![Extensibility Diagram](uml/rendered/06_extensibilidad.svg)
 

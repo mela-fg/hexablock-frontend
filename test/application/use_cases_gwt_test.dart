@@ -197,7 +197,7 @@ void main() {
     test('should_throw_state_error_when_selecting_disabled_variant', () async {
       // Given
       final api = SelectVariantUseCaseApiTest();
-      api.given_default_variant_catalog();
+      api.given_catalog_with_disabled_variant(UseCaseMother.disabledVariantId());
 
       // When
       await api.when_selecting_variant(UseCaseMother.disabledVariantId());

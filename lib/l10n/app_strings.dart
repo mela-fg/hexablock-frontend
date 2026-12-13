@@ -51,6 +51,7 @@ final class AppStrings {
   String get combo => 'Combo';
   String get streak => _isEs ? 'Racha' : 'Streak';
   String get target => _isEs ? 'Meta' : 'Target';
+  String get goals => _isEs ? 'Metas' : 'Goals';
   String get undo => _isEs ? 'Deshacer' : 'Undo';
   String get redo => _isEs ? 'Rehacer' : 'Redo';
   String get pause => _isEs ? 'Pausar' : 'Pause';
@@ -75,6 +76,9 @@ final class AppStrings {
   String get fitHint => _isEs
       ? 'Arrastra o toca para encajar · Toca una pieza puesta para retirarla'
       : 'Drag or tap to fit · Tap a placed piece to remove it';
+  String get sortHint => _isEs
+      ? 'Arrastra o toca una celda vacía · 10 fichas iguales limpian la pila'
+      : 'Drag or tap an empty cell · 10 matching tiles clear the stack';
   String get mergeHint => _isEs
       ? 'Desliza en el tablero o usa las flechas en 6 direcciones'
       : 'Swipe on the board or use the 6 direction buttons';
@@ -86,6 +90,12 @@ final class AppStrings {
   String get fitVictoryMessage => _isEs
       ? '¡Nivel completado con encaje exacto!'
       : 'Level solved with an exact fit!';
+  String get sortVictoryMessage => _isEs
+      ? '¡Todas las metas de pilas completadas!'
+      : 'All stack goals completed!';
+  String get sortGameOverMessage => _isEs
+      ? 'El tablero está lleno y no quedan movimientos válidos.'
+      : 'The board is full with no valid moves left.';
   String get gameOverTitle => _isEs ? 'Fin de partida' : 'Game Over';
   String get gameOverMessage => _isEs
       ? 'No quedan movimientos válidos.'

@@ -483,6 +483,15 @@ final class SelectVariantUseCaseApiTest {
     _useCase = SelectVariantUseCase();
   }
 
+  void given_catalog_with_disabled_variant(String disabledGameId) {
+    _useCase = SelectVariantUseCase(
+      variants: [
+        ...defaultGameVariants,
+        GameVariantDescriptor(gameId: disabledGameId, enabled: false),
+      ],
+    );
+  }
+
   void when_listing_available_variants() {
     _available = _useCase.availableVariants;
   }

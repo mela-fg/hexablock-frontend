@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import 'hexa_fit_levels_screen.dart';
 import 'hexa_lines_screen.dart';
 import 'hexa_merge_screen.dart';
+import 'hexa_sort_levels_screen.dart';
 import 'settings_screen.dart';
 
 /// Home screen selector linking all four HexaBlock variants and Settings.
@@ -123,6 +124,7 @@ final class HomeScreen extends ConsumerWidget {
   static Widget? _screenForVariant(String gameId) => switch (gameId) {
         'hexa-lines' => const HexaLinesScreen(),
         'hexa-fit' => const HexaFitLevelsScreen(),
+        'hexa-sort' => const HexaSortLevelsScreen(),
         'hexa-merge' => const HexaMergeScreen(),
         _ => null,
       };

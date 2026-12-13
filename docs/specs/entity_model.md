@@ -113,7 +113,7 @@ All four games share the exact same `HexBoard<TCell>`, `GameSession<TState>`, `G
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Hexa Lines** | `hexa-lines` | `HexColor` | `PlacePieceMove` | `LinesState` | `PolyHexPiece` | Hexagon radius 4 (61 cells) | `NoUndoPolicy` | Implemented |
 | **Hexa Fit** | `hexa-fit` | `PieceId` | `FitMove` | `FitState` (`ITimed`) | `PolyHexPiece` | Arbitrary closed `BoardShape` per level | `UnlimitedUndoPolicy` | Implemented |
-| **Hexa Sort** | `hexa-sort` | `ColorStack` | `PlaceStackMove` | `SortState` | `ColorStack` | Hexagon radius 2 (19 cells) | `NoUndoPolicy` | Planned |
+| **Hexa Sort** | `hexa-sort` | `ColorStack` | `PlaceStackMove` | `SortState` | `ColorStack` | Hexagon radius 2 (19 cells) | `NoUndoPolicy` | Implemented |
 | **Hexa Merge** | `hexa-merge` | `MergeTile` (`IMergeable`) | `SlideMove` | `MergeState` | `MergeTile` | Hexagon radius 2 (19 cells) | `SingleStepUndoPolicy` | Implemented |
 
 ---
@@ -183,7 +183,7 @@ All four games share the exact same `HexBoard<TCell>`, `GameSession<TState>`, `G
 | **`MergeTile` / `TileMerger<TCell extends IMergeable<TCell>>` / `LineMergeOutcome<TCell>`** | Implemented | Hexa Merge | Power-of-two tile (`value >= 2`) implementing `IMergeable<MergeTile>`, plus bounded-generic single-pass line merger used by `MergeRules`. |
 | **`SlideMove` / `MergeState` / `MergePieceSource` / `MergeScoringPolicy` / `MergeProgressModel`** | Implemented | Hexa Merge | 6-direction slide payload, state (`score`, `targetValue`, `seed`, `lastMergePoints`, `lastMergedValues`), seeded 90%/10% `2`/`4` spawner, merge-sum scoring, high-score progress mapper. |
 | **`FitMoveAction` / `FitMove` / `FitState` / `FitRules` / `FitFactory`** | Implemented | Hexa Fit | Exact-fit level placement/removal/60°-rotation model with `ITimed` elapsed seconds, 1–3 star scoring (`FitScoringPolicy`), 15-level catalog + JSON codec (`FitLevelCatalog`), progress mapping (`FitProgressModel`), and unlimited undo. |
-| **`ColorStack` / `PlaceStackMove` / `SortState` / `SortRules` / `SortFactory`** | Planned | Hexa Sort | Layered color stack model (`layers`, `topColor`, `topCount`, `length`) with adjacent cascade transfers and 10-tile clear rule. |
+| **`ColorStack` / `PlaceStackMove` / `SortState` / `SortRules` / `SortFactory`** | Implemented | Hexa Sort | Layered color stack model (`layers`, `topColor`, `topCount`, `length`), adjacent highest-count cascade transfers, 10-tile clear rule (`GameEventType.stackMerged`), 12-level catalog + JSON codec (`SortLevelCatalog`), star/goal scoring (`SortScoringPolicy`), progress mapping (`SortProgressModel`), and `NoUndoPolicy`. |
 
 ---
 

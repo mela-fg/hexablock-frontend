@@ -24,9 +24,14 @@ import '../domain/variants/hexa_merge/merge_factory.dart';
 import '../domain/variants/hexa_merge/merge_state.dart';
 import '../domain/variants/hexa_merge/merge_tile.dart';
 import '../domain/variants/hexa_merge/slide_move.dart';
+import '../domain/variants/hexa_sort/color_stack.dart';
+import '../domain/variants/hexa_sort/place_stack_move.dart';
+import '../domain/variants/hexa_sort/sort_factory.dart';
+import '../domain/variants/hexa_sort/sort_state.dart';
 import '../infrastructure/aop/tracing_use_case_decorator.dart';
 import '../infrastructure/audio/in_memory_audio_service.dart';
 import '../infrastructure/levels/local_fit_level_repository.dart';
+import '../infrastructure/levels/local_sort_level_repository.dart';
 import '../infrastructure/logging/console_logger.dart';
 import '../infrastructure/storage/shared_preferences_progress_adapter.dart';
 import '../l10n/app_strings.dart';
@@ -104,7 +109,7 @@ final fitLevelsProvider = FutureProvider<List<LevelDefinition<PolyHexPiece>>>(
     final decorate = ref.watch(useCaseDecoratorProvider);
     final useCase = decorate<String, List<LevelDefinition<PolyHexPiece>>>(
       ListLevelsUseCase<PolyHexPiece>(
-        repository: ref.watch(fitLevelRepositoryProvider),
+        levels: ref.watch(fitLevelRepositoryProvider),
       ),
     );
     return useCase.execute('hexa-fit');
@@ -130,6 +135,46 @@ final fitViewModelProvider = StateNotifierProvider.autoDispose.family<
     audioService: ref.watch(audioServiceProvider),
     decorateUseCase: ref.watch(useCaseDecoratorProvider),
     levelRepository: ref.watch(fitLevelRepositoryProvider),
+  );
+  vm.start(levelId: levelId);
+  return vm;
+});
+
+final sortLevelRepositoryProvider = Provider<ILevelRepository<ColorStack>>(
+  (_) => LocalSortLevelRepository(),
+);
+
+final sortLevelsProvider = FutureProvider<List<LevelDefinition<ColorStack>>>(
+  (ref) {
+    final decorate = ref.watch(useCaseDecoratorProvider);
+    final useCase = decorate<String, List<LevelDefinition<ColorStack>>>(
+      ListLevelsUseCase<ColorStack>(
+        levels: ref.watch(sortLevelRepositoryProvider),
+      ),
+    );
+    return useCase.execute('hexa-sort');
+  },
+);
+
+final sortProgressProvider = FutureProvider.autoDispose<PlayerProgress?>((ref) {
+  final decorate = ref.watch(useCaseDecoratorProvider);
+  final useCase = decorate<String, PlayerProgress?>(
+    GetProgressUseCase(repository: ref.watch(progressRepositoryProvider)),
+  );
+  return useCase.execute('hexa-sort');
+});
+
+final sortViewModelProvider = StateNotifierProvider.autoDispose.family<
+    GameViewModel<ColorStack, PlaceStackMove, SortState, ColorStack>,
+    GameViewState<ColorStack, SortState>,
+    String>((ref, levelId) {
+  final vm = GameViewModel<ColorStack, PlaceStackMove, SortState, ColorStack>(
+    gameId: 'hexa-sort',
+    factory: const SortFactory(),
+    progressRepository: ref.watch(progressRepositoryProvider),
+    audioService: ref.watch(audioServiceProvider),
+    decorateUseCase: ref.watch(useCaseDecoratorProvider),
+    levelRepository: ref.watch(sortLevelRepositoryProvider),
   );
   vm.start(levelId: levelId);
   return vm;
