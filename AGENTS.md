@@ -37,6 +37,9 @@ Stack: **Flutter 3.44+ / Dart 3.12+**, **Riverpod (MVVM)**, `http`, `shared_pref
   - `Soft White` `#F4F7FF` — primary typography & icons on dark surfaces
 - **Planned Future Mascot:** **HEXI** (hexagonal robot mascot — reserved for a future iteration, not yet implemented).
 
+## Git Branch & PR Workflow
+- **No Direct Commits to `main`:** Never commit or push directly to `main`/`master`. Always check `git branch --show-current` first and work on a dedicated semantic branch (`feat/<slug>`, `fix/<slug>`, `refactor/<slug>`, `test/<slug>`, `docs/<slug>`, `chore/<slug>`), then open a Pull Request targeting `main` (see `.agents/rules/git-branch-workflow.md`).
+
 ## Required Verification Commands
 Run before opening or merging any PR:
 - `flutter analyze` (zero errors/warnings)
