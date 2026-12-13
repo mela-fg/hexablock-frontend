@@ -204,14 +204,42 @@ final class InMemoryLogger implements ILogger {
 /// Isolated in-memory [IAudioService] fake avoiding platform `SystemSound` channels.
 final class FakeAudioService implements IAudioService {
   bool _muted = false;
+  bool _musicRequested = false;
+  bool _musicPlaying = false;
+  int musicStartCount = 0;
+  int musicStopCount = 0;
   final List<String> playedEffects = [];
 
   @override
   bool get isMuted => _muted;
 
   @override
+  bool get isMusicPlaying => _musicPlaying;
+
+  @override
   Future<void> setMuted(bool muted) async {
     _muted = muted;
+    if (_muted) {
+      _musicPlaying = false;
+    } else if (_musicRequested) {
+      _musicPlaying = true;
+    }
+  }
+
+  @override
+  Future<void> startMusic() async {
+    _musicRequested = true;
+    musicStartCount++;
+    if (!_muted) {
+      _musicPlaying = true;
+    }
+  }
+
+  @override
+  Future<void> stopMusic() async {
+    _musicRequested = false;
+    _musicPlaying = false;
+    musicStopCount++;
   }
 
   @override

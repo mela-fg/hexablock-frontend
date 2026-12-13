@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../domain/levels/level_definition.dart';
 import '../../domain/pieces/poly_hex_piece.dart';
@@ -130,6 +131,10 @@ final class HexaFitLevelsScreen extends ConsumerWidget {
                     lockedTooltip: strings.lockedLabel,
                     onTap: isUnlocked
                         ? () async {
+                            final audio = ref.read(audioServiceProvider);
+                            await audio.playEffect(AudioEffectIds.uiClick);
+                            await audio.startMusic();
+                            if (!context.mounted) return;
                             await Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) => HexaFitScreen(
@@ -142,7 +147,9 @@ final class HexaFitLevelsScreen extends ConsumerWidget {
                             );
                             ref.invalidate(fitProgressProvider);
                           }
-                        : null,
+                        : () => ref
+                            .read(audioServiceProvider)
+                            .playEffect(AudioEffectIds.moveRejected),
                   );
                 },
               ),

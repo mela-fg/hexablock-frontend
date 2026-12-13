@@ -119,6 +119,7 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     _activeGame?.eventPublisher.unsubscribe(this);
     _activeLevelId = levelId;
     state = const GameViewState.loading();
+    await _audioService.startMusic();
 
     final saved = await _getProgress.execute(_gameId);
     final startUseCase = _decorateUseCase<StartGameRequest,
@@ -164,12 +165,15 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     );
   }
 
-  Future<void> submitMove(TMove move) async {
+  Future<void> submitMove(TMove move, {String? effectId}) async {
     final applyMove = _applyMove;
     final game = _activeGame;
     if (applyMove == null || game == null) return;
 
     final result = await applyMove.execute(move);
+    if (result.accepted && result.events.isEmpty) {
+      await _audioService.playEffect(effectId ?? AudioEffectIds.movePlaced);
+    }
     final progress = game.progressModel.evaluateProgress(game.engine.session);
     final nextBest = progress.bestScore > state.bestScore
         ? progress.bestScore
@@ -240,6 +244,7 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     if (undoMove == null || game == null || !game.history.canUndo) return;
 
     await undoMove.execute(const NoParams());
+    await _audioService.playEffect(AudioEffectIds.undo);
     _publishSnapshot(bestScore: state.bestScore, errorMessage: null);
   }
 
@@ -249,6 +254,7 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     if (redoMove == null || game == null || !game.history.canRedo) return;
 
     await redoMove.execute(const NoParams());
+    await _audioService.playEffect(AudioEffectIds.redo);
     _publishSnapshot(bestScore: state.bestScore, errorMessage: null);
   }
 
@@ -260,6 +266,7 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     }
 
     await pauseGame.execute(const NoParams());
+    await _audioService.playEffect(AudioEffectIds.pause);
     _publishSnapshot(bestScore: state.bestScore, errorMessage: null);
   }
 
@@ -269,6 +276,7 @@ final class GameViewModel<TCell, TMove, TState extends Object, TPiece>
     if (resumeGame == null || game == null) return;
 
     await resumeGame.execute(const NoParams());
+    await _audioService.playEffect(AudioEffectIds.resume);
     _publishSnapshot(bestScore: state.bestScore, errorMessage: null);
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
@@ -27,6 +28,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   Future<void> _submit() async {
+    ref.read(audioServiceProvider).playEffect(AudioEffectIds.uiClick);
     final vm = ref.read(authViewModelProvider.notifier);
     final email = _emailController.text;
     final password = _passwordController.text;
@@ -106,7 +108,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           if (session != null) ...[
             FilledButton.icon(
               key: const ValueKey('auth-logout-button'),
-              onPressed: authState.isLoading ? null : vm.logout,
+              onPressed: authState.isLoading
+                  ? null
+                  : () {
+                      ref
+                          .read(audioServiceProvider)
+                          .playEffect(AudioEffectIds.uiClick);
+                      vm.logout();
+                    },
               icon: const Icon(Icons.logout_rounded),
               label: Text(strings.logout),
             ),
@@ -132,6 +141,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               ],
               selected: {_isRegisterMode},
               onSelectionChanged: (selection) {
+                ref
+                    .read(audioServiceProvider)
+                    .playEffect(AudioEffectIds.uiClick);
                 vm.clearError();
                 setState(() => _isRegisterMode = selection.first);
               },
@@ -195,7 +207,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               key: const ValueKey('auth-guest-button'),
               onPressed: authState.isLoading
                   ? null
-                  : () => Navigator.of(context).pop(),
+                  : () {
+                      ref
+                          .read(audioServiceProvider)
+                          .playEffect(AudioEffectIds.uiClick);
+                      Navigator.of(context).pop();
+                    },
               child: Text(strings.continueAsGuest),
             ),
           ],

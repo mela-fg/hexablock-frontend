@@ -3,7 +3,7 @@
 [![Flutter CI](https://github.com/mela-fg/hexablock-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/mela-fg/hexablock-frontend/actions/workflows/ci.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.44.x-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3.12+-0175C2?logo=dart)
-![Tests](https://img.shields.io/badge/Unit%20Tests-66%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-138%20passing-brightgreen)
 ![License](https://img.shields.io/badge/License-Pending%20Team%20Decision-lightgrey)
 
 **Four hexagonal puzzle games powered by a single generic Clean Architecture engine.**
@@ -31,16 +31,17 @@
 - **Persistence & Networking:** `shared_preferences`, `http`, `intl`
 - **Testing:** `flutter_test`, `mocktail`
 
-### Current Implementation Status (2026-12-04)
-- **Implemented & Verified (`66/66` passing pure-Dart unit tests):**
+### Current Implementation Status (2026-12-13)
+- **Implemented & Verified (`138/138` passing unit, adapter, and widget tests across 18 suites):**
   - Axial hex geometry: [hex_coord.dart](lib/domain/geometry/hex_coord.dart), [hex_geometry.dart](lib/domain/geometry/hex_geometry.dart), [hex_axis.dart](lib/domain/geometry/hex_axis.dart), [hex_direction.dart](lib/domain/geometry/hex_direction.dart), [board_shape.dart](lib/domain/geometry/board_shape.dart)
   - Generic board & cloning: [cell.dart](lib/domain/board/cell.dart), [hex_board.dart](lib/domain/board/hex_board.dart)
   - Generic engine, session, snapshots, RNG & contracts: [game_status.dart](lib/domain/engine/game_status.dart), [game_session.dart](lib/domain/engine/game_session.dart), [game_snapshot.dart](lib/domain/engine/game_snapshot.dart), [game_engine.dart](lib/domain/engine/game_engine.dart), [seeded_random.dart](lib/domain/engine/seeded_random.dart), [i_game_rules.dart](lib/domain/contracts/i_game_rules.dart), [i_game_factory.dart](lib/domain/contracts/i_game_factory.dart), [i_mergeable.dart](lib/domain/contracts/i_mergeable.dart)
   - Commands, undo policies & Observer events: [command_history.dart](lib/domain/commands/command_history.dart), [move_command.dart](lib/domain/commands/move_command.dart), [undo_policies.dart](lib/domain/commands/undo_policies.dart), [game_event_bus.dart](lib/domain/events/game_event_bus.dart)
-  - Application use cases, output ports & SOLID AOP: [i_use_case.dart](lib/application/i_use_case.dart), [start_game_use_case.dart](lib/application/use_cases/start_game_use_case.dart), [apply_move_use_case.dart](lib/application/use_cases/apply_move_use_case.dart), [undo_move_use_case.dart](lib/application/use_cases/undo_move_use_case.dart), [redo_move_use_case.dart](lib/application/use_cases/redo_move_use_case.dart), [sync_progress_use_case.dart](lib/application/use_cases/sync_progress_use_case.dart), [tracing_use_case_decorator.dart](lib/infrastructure/aop/tracing_use_case_decorator.dart)
+  - Application use cases, output ports & SOLID AOP: [i_use_case.dart](lib/application/i_use_case.dart), [start_game_use_case.dart](lib/application/use_cases/start_game_use_case.dart), [apply_move_use_case.dart](lib/application/use_cases/apply_move_use_case.dart), [undo_move_use_case.dart](lib/application/use_cases/undo_move_use_case.dart), [redo_move_use_case.dart](lib/application/use_cases/redo_move_use_case.dart), [pause_game_use_case.dart](lib/application/use_cases/pause_game_use_case.dart), [resume_game_use_case.dart](lib/application/use_cases/resume_game_use_case.dart), [sync_progress_use_case.dart](lib/application/use_cases/sync_progress_use_case.dart), [tracing_use_case_decorator.dart](lib/infrastructure/aop/tracing_use_case_decorator.dart)
   - Implemented game variants (all 4): **Hexa Lines** ([lines_factory.dart](lib/domain/variants/hexa_lines/lines_factory.dart)), **Hexa Fit** ([fit_factory.dart](lib/domain/variants/hexa_fit/fit_factory.dart), 15 levels via [fit_level_catalog.dart](lib/domain/variants/hexa_fit/fit_level_catalog.dart) & [level_builder.dart](lib/domain/levels/level_builder.dart)), **Hexa Sort** ([sort_factory.dart](lib/domain/variants/hexa_sort/sort_factory.dart), 12 levels via [sort_level_catalog.dart](lib/domain/variants/hexa_sort/sort_level_catalog.dart)), and **Hexa Merge** ([merge_factory.dart](lib/domain/variants/hexa_merge/merge_factory.dart))
-  - Reusable Synthwave UI shell & playable screens: [main.dart](lib/main.dart), [hexa_lines_screen.dart](lib/presentation/screens/hexa_lines_screen.dart), [hexa_fit_levels_screen.dart](lib/presentation/screens/hexa_fit_levels_screen.dart), [hexa_fit_screen.dart](lib/presentation/screens/hexa_fit_screen.dart), [hexa_sort_levels_screen.dart](lib/presentation/screens/hexa_sort_levels_screen.dart), [hexa_sort_screen.dart](lib/presentation/screens/hexa_sort_screen.dart), [hexa_merge_screen.dart](lib/presentation/screens/hexa_merge_screen.dart)
-- **Planned / In Progress by Team:** Remote HTTP adapters (`LevelApiAdapter`, `ProgressSyncApiAdapter`, `AuthApiAdapter`), audio player adapter (`audioplayers`), and Android APK release build.
+  - Layer 3/4 Infrastructure & API Adapters: [http_client_driver.dart](lib/infrastructure/network/http_client_driver.dart), [api_exception.dart](lib/infrastructure/network/api_exception.dart), [session_local_adapter.dart](lib/infrastructure/storage/session_local_adapter.dart), [shared_preferences_progress_adapter.dart](lib/infrastructure/storage/shared_preferences_progress_adapter.dart), [auth_api_adapter.dart](lib/infrastructure/api/auth_api_adapter.dart), [progress_sync_api_adapter.dart](lib/infrastructure/api/progress_sync_api_adapter.dart), [leaderboard_api_adapter.dart](lib/infrastructure/api/leaderboard_api_adapter.dart), [level_api_adapter.dart](lib/infrastructure/api/level_api_adapter.dart), [audio_player_adapter.dart](lib/infrastructure/audio/audio_player_adapter.dart), [audio_players_driver.dart](lib/infrastructure/audio/audio_players_driver.dart) (paired with synthesized Synthwave BGM & 14 SFX `.wav` assets in `assets/audio/`), [console_logger.dart](lib/infrastructure/logging/console_logger.dart)
+  - Reusable Synthwave UI, Auth, Leaderboard & Pause/Resume Parity: [main.dart](lib/main.dart), [auth_view_model.dart](lib/presentation/viewmodels/auth_view_model.dart), [game_view_model.dart](lib/presentation/viewmodels/game_view_model.dart) (with post-match sync hooks), [auth_screen.dart](lib/presentation/screens/auth_screen.dart), [leaderboard_screen.dart](lib/presentation/screens/leaderboard_screen.dart), [hexa_lines_screen.dart](lib/presentation/screens/hexa_lines_screen.dart), [hexa_fit_levels_screen.dart](lib/presentation/screens/hexa_fit_levels_screen.dart), [hexa_fit_screen.dart](lib/presentation/screens/hexa_fit_screen.dart), [hexa_sort_levels_screen.dart](lib/presentation/screens/hexa_sort_levels_screen.dart), [hexa_sort_screen.dart](lib/presentation/screens/hexa_sort_screen.dart), [hexa_merge_screen.dart](lib/presentation/screens/hexa_merge_screen.dart)
+- **Pending / Final Delivery:** Demo / Screenshots captures, Android APK release build, and team license selection.
 
 ---
 
@@ -102,7 +103,7 @@ See the full step-by-step guide (including how to add a 5th variant such as **He
 | **Creational** | **Abstract Factory** *(mandatory)* | Produces coherent variant families (`HexBoard`, `IPieceSource`, `IGameRules`, `IScoringPolicy`, `IProgressModel`, `IUndoPolicy`, initial state) | **Implemented** ([i_game_factory.dart](lib/domain/contracts/i_game_factory.dart), [lines_factory.dart](lib/domain/variants/hexa_lines/lines_factory.dart), [fit_factory.dart](lib/domain/variants/hexa_fit/fit_factory.dart), [sort_factory.dart](lib/domain/variants/hexa_sort/sort_factory.dart), [merge_factory.dart](lib/domain/variants/hexa_merge/merge_factory.dart)) |
 | **Creational** | **Builder** | Assembles `LevelDefinition<TPiece>` step-by-step from JSON/YAML level configs | **Implemented** ([i_level_builder.dart](lib/domain/contracts/i_level_builder.dart), [level_builder.dart](lib/domain/levels/level_builder.dart), [level_definition.dart](lib/domain/levels/level_definition.dart)) |
 | **Creational** | **Prototype** | Clones `HexBoard<TCell>`, `PolyHexPiece`, and `GameSession<TState>` into `GameSnapshot` for atomic moves, rotations, and undo/redo | **Implemented** ([game_snapshot.dart](lib/domain/engine/game_snapshot.dart), [poly_hex_piece.dart](lib/domain/pieces/poly_hex_piece.dart)) |
-| **Structural** | **Adapter** | Wraps `SharedPreferences`, `http`, and audio drivers behind pure-Dart application ports | Planned ([05_adaptadores_infraestructura.mmd](docs/uml/05_adaptadores_infraestructura.mmd)) |
+| **Structural** | **Adapter** | Wraps `SharedPreferences`, `http`, and `audioplayers`/level sources behind pure-Dart application ports | **Implemented** ([shared_preferences_progress_adapter.dart](lib/infrastructure/storage/shared_preferences_progress_adapter.dart), [session_local_adapter.dart](lib/infrastructure/storage/session_local_adapter.dart), [auth_api_adapter.dart](lib/infrastructure/api/auth_api_adapter.dart), [progress_sync_api_adapter.dart](lib/infrastructure/api/progress_sync_api_adapter.dart), [leaderboard_api_adapter.dart](lib/infrastructure/api/leaderboard_api_adapter.dart), [level_api_adapter.dart](lib/infrastructure/api/level_api_adapter.dart), [local_fit_level_repository.dart](lib/infrastructure/levels/local_fit_level_repository.dart), [local_sort_level_repository.dart](lib/infrastructure/levels/local_sort_level_repository.dart), [audio_player_adapter.dart](lib/infrastructure/audio/audio_player_adapter.dart), [in_memory_audio_service.dart](lib/infrastructure/audio/in_memory_audio_service.dart)) |
 | **Structural** | **Decorator** | Applies SOLID-based AOP (tracing, timing, error handling) over `IUseCase<TReq, TRes>` without touching business logic | **Implemented** ([tracing_use_case_decorator.dart](lib/infrastructure/aop/tracing_use_case_decorator.dart)) |
 | **Structural** | **Composite** | Models poly-hex pieces and closed level regions as compositions of `HexCoord` offsets | **Implemented** ([poly_hex_piece.dart](lib/domain/pieces/poly_hex_piece.dart), [board_shape.dart](lib/domain/geometry/board_shape.dart)) |
 | **Behavioral** | **Strategy** *(mandatory)* | Swaps `IGameRules`, `IScoringPolicy`, `IPieceSource`, and `IUndoPolicy` without changing `GameEngine` | **Implemented** ([game_engine.dart](lib/domain/engine/game_engine.dart), [i_game_rules.dart](lib/domain/contracts/i_game_rules.dart)) |
@@ -209,17 +210,18 @@ flutter run -d chrome
 
 ## Running Tests
 
-All tests follow the **AAA (`Arrange / Act / Assert`)** pattern and the naming convention `should_[expected_result]_when_[condition]`:
+All tests follow **Given-When-Then**, the `[SUT]ApiTest` + **Object Mother** pattern, and the naming convention `should_[expected_result]_when_[condition]`:
 
 ```bash
 flutter test
 ```
 
-- Verified test suites (`66` passing unit tests):
+- Verified test suites (`138` passing tests across 18 suites):
   - Geometry & board: [hex_geometry_test.dart](test/domain/hex_geometry_test.dart), [hex_board_test.dart](test/domain/hex_board_test.dart)
   - Generic engine, snapshots, sessions & commands: [game_session_test.dart](test/domain/engine/game_session_test.dart), [game_snapshot_test.dart](test/domain/engine/game_snapshot_test.dart), [move_result_test.dart](test/domain/engine/move_result_test.dart), [game_engine_test.dart](test/domain/engine/game_engine_test.dart), [command_history_test.dart](test/domain/commands/command_history_test.dart)
-  - Application use cases & AOP: [use_cases_and_aop_test.dart](test/application/use_cases_and_aop_test.dart), [remote_use_cases_test.dart](test/application/remote_use_cases_test.dart)
-  - Variants: [hexa_lines_test.dart](test/domain/variants/hexa_lines/hexa_lines_test.dart), [hexa_merge_test.dart](test/domain/variants/hexa_merge/hexa_merge_test.dart)
+  - Application use cases & AOP: [use_cases_and_aop_test.dart](test/application/use_cases_and_aop_test.dart), [use_cases_gwt_test.dart](test/application/use_cases_gwt_test.dart), [remote_use_cases_test.dart](test/application/remote_use_cases_test.dart)
+  - Variants: [hexa_lines_test.dart](test/domain/variants/hexa_lines/hexa_lines_test.dart), [hexa_fit_test.dart](test/domain/variants/hexa_fit/hexa_fit_test.dart), [hexa_sort_test.dart](test/domain/variants/hexa_sort/hexa_sort_test.dart), [hexa_merge_test.dart](test/domain/variants/hexa_merge/hexa_merge_test.dart)
+  - Infrastructure adapters & UI/layout: [http_and_session_adapters_test.dart](test/infrastructure/http_and_session_adapters_test.dart), [audio_player_adapter_test.dart](test/infrastructure/audio_player_adapter_test.dart), [hex_layout_math_test.dart](test/widget/hex_layout_math_test.dart), [app_ui_test.dart](test/widget/app_ui_test.dart)
 
 ---
 

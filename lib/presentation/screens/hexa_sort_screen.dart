@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../domain/board/hex_board.dart';
 import '../../domain/engine/game_status.dart';
@@ -174,6 +175,9 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
         actions: [
           TextButton(
             onPressed: () {
+              ref
+                  .read(audioServiceProvider)
+                  .playEffect(AudioEffectIds.uiClick);
               Navigator.of(dialogContext).pop();
               Navigator.of(context).pop();
             },
@@ -182,6 +186,9 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
           if (won && onNextLevel != null)
             OutlinedButton(
               onPressed: () {
+                ref
+                    .read(audioServiceProvider)
+                    .playEffect(AudioEffectIds.uiClick);
                 Navigator.of(dialogContext).pop();
                 onRetry();
               },
@@ -190,6 +197,9 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
           else
             FilledButton(
               onPressed: () {
+                ref
+                    .read(audioServiceProvider)
+                    .playEffect(AudioEffectIds.uiClick);
                 Navigator.of(dialogContext).pop();
                 onRetry();
               },
@@ -198,6 +208,9 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
           if (won && onNextLevel != null)
             FilledButton(
               onPressed: () {
+                ref
+                    .read(audioServiceProvider)
+                    .playEffect(AudioEffectIds.uiClick);
                 Navigator.of(dialogContext).pop();
                 onNextLevel();
               },
@@ -286,6 +299,9 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
             tooltip: strings.restart,
             icon: const Icon(Icons.refresh),
             onPressed: () {
+              ref
+                  .read(audioServiceProvider)
+                  .playEffect(AudioEffectIds.uiClick);
               _resetLocalUi();
               vm.start(levelId: _currentLevelId);
             },
@@ -469,19 +485,29 @@ class _HexaSortScreenState extends ConsumerState<HexaSortScreen> {
                       stack: tray[i],
                       dimmed: true,
                     ),
-                    onDragStarted: () => setState(() {
-                      _selectedTrayIndex = i;
-                      _draggingPayload =
-                          _TrayStackPayload(index: i, stack: tray[i]);
-                      _hoverCoord = null;
-                    }),
+                    onDragStarted: () {
+                      ref
+                          .read(audioServiceProvider)
+                          .playEffect(AudioEffectIds.pieceSelect);
+                      setState(() {
+                        _selectedTrayIndex = i;
+                        _draggingPayload =
+                            _TrayStackPayload(index: i, stack: tray[i]);
+                        _hoverCoord = null;
+                      });
+                    },
                     onDragEnd: (_) => _clearDragPreview(),
                     onDraggableCanceled: (_, _) => _clearDragPreview(),
                     child: ColorStackPreviewWidget(
                       key: ValueKey('sort-tray-stack-$i'),
                       stack: tray[i],
                       selected: i == effectiveIndex,
-                      onTap: () => setState(() => _selectedTrayIndex = i),
+                      onTap: () {
+                        ref
+                            .read(audioServiceProvider)
+                            .playEffect(AudioEffectIds.pieceSelect);
+                        setState(() => _selectedTrayIndex = i);
+                      },
                     ),
                   ),
               ],

@@ -52,7 +52,7 @@ import '../infrastructure/api/auth_api_adapter.dart';
 import '../infrastructure/api/leaderboard_api_adapter.dart';
 import '../infrastructure/api/level_api_adapter.dart';
 import '../infrastructure/api/progress_sync_api_adapter.dart';
-import '../infrastructure/audio/in_memory_audio_service.dart';
+import '../infrastructure/audio/audio_player_adapter.dart';
 import '../infrastructure/levels/local_fit_level_repository.dart';
 import '../infrastructure/levels/local_sort_level_repository.dart';
 import '../infrastructure/logging/console_logger.dart';
@@ -77,9 +77,12 @@ final useCaseDecoratorProvider = Provider<UseCaseDecorator>((ref) {
 });
 
 final audioServiceProvider = Provider<IAudioService>((ref) {
-  final service = InMemoryAudioService();
-  final isMuted = ref.watch(audioMutedProvider);
-  service.setMuted(isMuted);
+  final service = AudioPlayerAdapter();
+  service.setMuted(ref.read(audioMutedProvider));
+  ref.listen<bool>(audioMutedProvider, (_, next) {
+    service.setMuted(next);
+  });
+  ref.onDispose(service.dispose);
   return service;
 });
 

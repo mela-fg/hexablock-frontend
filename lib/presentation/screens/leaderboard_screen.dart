@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../application/models/leaderboard_entry.dart';
+import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
@@ -52,7 +53,12 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
           IconButton(
             tooltip: strings.retry,
             icon: const Icon(Icons.refresh),
-            onPressed: () => ref.invalidate(leaderboardEntriesProvider(query)),
+            onPressed: () {
+              ref
+                  .read(audioServiceProvider)
+                  .playEffect(AudioEffectIds.uiClick);
+              ref.invalidate(leaderboardEntriesProvider(query));
+            },
           ),
         ],
       ),
@@ -72,10 +78,15 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                     selected: _selectedGameId == gameId,
                     selectedColor: AppPalette.variantAccent(gameId)
                         .withValues(alpha: 0.28),
-                    onSelected: (_) => setState(() {
-                      _selectedGameId = gameId;
-                      _selectedLevelId = null;
-                    }),
+                    onSelected: (_) {
+                      ref
+                          .read(audioServiceProvider)
+                          .playEffect(AudioEffectIds.uiClick);
+                      setState(() {
+                        _selectedGameId = gameId;
+                        _selectedLevelId = null;
+                      });
+                    },
                   ),
               ],
             ),
@@ -92,7 +103,12 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                     child: FilterChip(
                       label: Text(strings.allLevels),
                       selected: _selectedLevelId == null,
-                      onSelected: (_) => setState(() => _selectedLevelId = null),
+                      onSelected: (_) {
+                        ref
+                            .read(audioServiceProvider)
+                            .playEffect(AudioEffectIds.uiClick);
+                        setState(() => _selectedLevelId = null);
+                      },
                     ),
                   ),
                   for (final levelId in levelIds)
@@ -102,8 +118,12 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                         key: ValueKey('leaderboard-level-$levelId'),
                         label: Text(levelId),
                         selected: _selectedLevelId == levelId,
-                        onSelected: (_) =>
-                            setState(() => _selectedLevelId = levelId),
+                        onSelected: (_) {
+                          ref
+                              .read(audioServiceProvider)
+                              .playEffect(AudioEffectIds.uiClick);
+                          setState(() => _selectedLevelId = levelId);
+                        },
                       ),
                     ),
                 ],
@@ -128,8 +148,12 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
-                        onPressed: () =>
-                            ref.invalidate(leaderboardEntriesProvider(query)),
+                        onPressed: () {
+                          ref
+                              .read(audioServiceProvider)
+                              .playEffect(AudioEffectIds.uiClick);
+                          ref.invalidate(leaderboardEntriesProvider(query));
+                        },
                         icon: const Icon(Icons.refresh),
                         label: Text(strings.retry),
                       ),

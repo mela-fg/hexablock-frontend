@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../domain/board/hex_board.dart';
 import '../../domain/engine/game_status.dart';
@@ -98,6 +99,9 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
           won: status == GameStatus.won,
           score: next.session?.state.score ?? 0,
           onRetry: () {
+            ref
+                .read(audioServiceProvider)
+                .playEffect(AudioEffectIds.uiClick);
             _endDialogShown = false;
             _selectedPieceId = null;
             _draggingPiece = null;
@@ -154,6 +158,9 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
             tooltip: strings.restart,
             icon: const Icon(Icons.refresh),
             onPressed: () {
+              ref
+                  .read(audioServiceProvider)
+                  .playEffect(AudioEffectIds.uiClick);
               _endDialogShown = false;
               _selectedPieceId = null;
               _draggingPiece = null;
@@ -327,11 +334,16 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
                       piece: piece,
                       dimmed: true,
                     ),
-                    onDragStarted: () => setState(() {
-                      _selectedPieceId = piece.id;
-                      _draggingPiece = piece;
-                      _hoverOrigin = null;
-                    }),
+                    onDragStarted: () {
+                      ref
+                          .read(audioServiceProvider)
+                          .playEffect(AudioEffectIds.pieceSelect);
+                      setState(() {
+                        _selectedPieceId = piece.id;
+                        _draggingPiece = piece;
+                        _hoverOrigin = null;
+                      });
+                    },
                     onDragEnd: (_) => _clearDragPreview(),
                     onDraggableCanceled: (_, _) => _clearDragPreview(),
                     child: PiecePreviewWidget(
@@ -339,7 +351,12 @@ class _HexaLinesScreenState extends ConsumerState<HexaLinesScreen> {
                       selected: piece.id == effectiveSelection,
                       onTap: isPaused
                           ? null
-                          : () => setState(() => _selectedPieceId = piece.id),
+                          : () {
+                              ref
+                                  .read(audioServiceProvider)
+                                  .playEffect(AudioEffectIds.pieceSelect);
+                              setState(() => _selectedPieceId = piece.id);
+                            },
                     ),
                   ),
               ],
