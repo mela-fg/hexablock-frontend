@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/i_use_case.dart';
+import '../application/models/game_variant_descriptor.dart';
 import '../application/ports/i_audio_service.dart';
 import '../application/ports/i_logger.dart';
 import '../application/ports/i_progress_repository.dart';
+import '../application/use_cases/select_variant_use_case.dart';
 import '../domain/pieces/hex_color.dart';
 import '../domain/pieces/poly_hex_piece.dart';
 import '../domain/variants/hexa_lines/lines_factory.dart';
@@ -43,6 +45,17 @@ final audioServiceProvider = Provider<IAudioService>((ref) {
 final progressRepositoryProvider = Provider<IProgressRepository>(
   (_) => SharedPreferencesProgressAdapter(),
 );
+
+final availableVariantsProvider = Provider<List<GameVariantDescriptor>>(
+  (_) => defaultGameVariants,
+);
+
+final selectVariantUseCaseProvider =
+    Provider<IUseCase<String, GameVariantDescriptor>>((ref) {
+  final decorate = ref.watch(useCaseDecoratorProvider);
+  final variants = ref.watch(availableVariantsProvider);
+  return decorate(SelectVariantUseCase(variants: variants));
+});
 
 final linesViewModelProvider = StateNotifierProvider.autoDispose<
     GameViewModel<HexColor, PlacePieceMove, LinesState, PolyHexPiece>,

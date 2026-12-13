@@ -15,6 +15,18 @@ final class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppStrings.of(ref.watch(appLanguageProvider));
+    final variants = ref.watch(availableVariantsProvider);
+    final selectVariant = ref.watch(selectVariantUseCaseProvider);
+
+    Future<void> onSelectVariant(String gameId) async {
+      final selected = await selectVariant.execute(gameId);
+      if (!context.mounted) return;
+      final destination = _screenForVariant(selected.gameId);
+      if (destination == null) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => destination),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -90,48 +102,54 @@ final class HomeScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 18),
-          _VariantCard(
-            title: strings.hexaLinesTitle,
-            subtitle: strings.hexaLinesDesc,
-            badge: strings.playLabel,
-            icon: Icons.hexagon_outlined,
-            accentColor: AppPalette.variantAccent('hexa-lines'),
-            enabled: true,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const HexaLinesScreen()),
+          for (final variant in variants)
+            _VariantCard(
+              title: _titleForVariant(variant.gameId, strings),
+              subtitle: _descriptionForVariant(variant.gameId, strings),
+              badge: variant.enabled ? strings.playLabel : strings.comingSoon,
+              icon: _iconForVariant(variant.gameId),
+              accentColor: AppPalette.variantAccent(variant.gameId),
+              enabled: variant.enabled,
+              onTap: variant.enabled
+                  ? () => onSelectVariant(variant.gameId)
+                  : null,
             ),
-          ),
-          _VariantCard(
-            title: strings.hexaMergeTitle,
-            subtitle: strings.hexaMergeDesc,
-            badge: strings.playLabel,
-            icon: Icons.merge_type,
-            accentColor: AppPalette.variantAccent('hexa-merge'),
-            enabled: true,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const HexaMergeScreen()),
-            ),
-          ),
-          _VariantCard(
-            title: strings.hexaFitTitle,
-            subtitle: strings.hexaFitDesc,
-            badge: strings.comingSoon,
-            icon: Icons.extension_outlined,
-            accentColor: AppPalette.variantAccent('hexa-fit'),
-            enabled: false,
-          ),
-          _VariantCard(
-            title: strings.hexaSortTitle,
-            subtitle: strings.hexaSortDesc,
-            badge: strings.comingSoon,
-            icon: Icons.layers_outlined,
-            accentColor: AppPalette.variantAccent('hexa-sort'),
-            enabled: false,
-          ),
         ],
       ),
     );
   }
+
+  static Widget? _screenForVariant(String gameId) => switch (gameId) {
+        'hexa-lines' => const HexaLinesScreen(),
+        'hexa-merge' => const HexaMergeScreen(),
+        _ => null,
+      };
+
+  static String _titleForVariant(String gameId, AppStrings strings) =>
+      switch (gameId) {
+        'hexa-lines' => strings.hexaLinesTitle,
+        'hexa-merge' => strings.hexaMergeTitle,
+        'hexa-fit' => strings.hexaFitTitle,
+        'hexa-sort' => strings.hexaSortTitle,
+        _ => gameId,
+      };
+
+  static String _descriptionForVariant(String gameId, AppStrings strings) =>
+      switch (gameId) {
+        'hexa-lines' => strings.hexaLinesDesc,
+        'hexa-merge' => strings.hexaMergeDesc,
+        'hexa-fit' => strings.hexaFitDesc,
+        'hexa-sort' => strings.hexaSortDesc,
+        _ => '',
+      };
+
+  static IconData _iconForVariant(String gameId) => switch (gameId) {
+        'hexa-lines' => Icons.hexagon_outlined,
+        'hexa-merge' => Icons.merge_type,
+        'hexa-fit' => Icons.extension_outlined,
+        'hexa-sort' => Icons.layers_outlined,
+        _ => Icons.hexagon_rounded,
+      };
 }
 
 final class _VariantCard extends StatelessWidget {
