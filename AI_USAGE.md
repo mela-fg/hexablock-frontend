@@ -127,6 +127,14 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Team Modifications:** Team approved the guest-safe `SyncProgressUseCase` contract (`SyncResult(synced: false)` instead of throwing `StateError`) and the 8-character password rule aligned with `hexablock-backend`.
 - **Lessons Learned / Limitations:** Auditing code use cases against `requirements_catalog.md` exposed subtle defects (such as `MergeFactory.createBoard()` ignoring `StartGameRequest.seed` and `SaveProgressUseCase` overwriting prior levels/stars) that are now permanently guarded by specs and tests.
 
+### Entry 15 — Agentic Engineering Harness: `.agents/` Rules, Skills & 3-Layer Deterministic Guardrails
+- **Task / Problem:** Implement Steps 2–5 of the Agentic Engineering + Spec-Driven methodology across the repository: concise `always_on` and `glob`-scoped `.agents/rules/`, progressive-disclosure `.agents/skills/`, and zero-dependency Node.js deterministic guardrails enforced at agent runtime (`.agents/hooks.json` `PreToolUse`), local Git commits (`.githooks/pre-commit`), and GitHub Actions CI (`.github/workflows/ci.yml`).
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Propose and implement Steps 2 & 3 (`.agents/rules/` and `.agents/skills/`) and Step 5 (deterministic guardrails across `.agents/hooks.json`, `.githooks/pre-commit`, and `.github/workflows/ci.yml`), ensuring existing legacy AAA test suites are not broken before their planned Given-When-Then refactor."*
+- **Output Obtained:** 4 scoped rules in `.agents/rules/`, 3 procedural skills in `.agents/skills/`, strict protojson `PreToolUse` hook (`.agents/hooks.json` + `.agents/scripts/pre_tool_guard.mjs`), full-repository scanner (`.agents/scripts/check_guardrails.mjs`), versioned `.githooks/pre-commit`, and CI guardrail step in `.github/workflows/ci.yml`.
+- **Team Modifications:** Team approved wiring all three enforcement checkpoints in both repositories, adopted the branch-aware force-push policy (blocking `--force`/`-f` always and `--force-with-lease` targeting `main`/`master`), and gated repo-wide `// Given`/`// When`/`// Then` comment checks behind `ENFORCE_GWT_REPO_WIDE = false` until legacy AAA tests are migrated while enforcing `should_` test naming immediately.
+- **Lessons Learned / Limitations:** Pairing probabilistic Markdown rules with zero-dependency `.mjs` code gates ensures Clean Architecture inward imports, secret hygiene, and destructive Git commands are blocked deterministically in `< 30 ms` before code reaches Git history.
+
 ---
 
 ## 3. Critical Evaluation
