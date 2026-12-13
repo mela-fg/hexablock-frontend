@@ -52,12 +52,29 @@ final class AppStrings {
   String get streak => _isEs ? 'Racha' : 'Streak';
   String get target => _isEs ? 'Meta' : 'Target';
   String get undo => _isEs ? 'Deshacer' : 'Undo';
+  String get redo => _isEs ? 'Rehacer' : 'Redo';
+  String get pause => _isEs ? 'Pausar' : 'Pause';
+  String get resume => _isEs ? 'Reanudar' : 'Resume';
   String get restart => _isEs ? 'Reiniciar' : 'Restart';
   String get retry => _isEs ? 'Reintentar' : 'Retry';
   String get backToMenu => _isEs ? 'Menú' : 'Menu';
+  String get nextLevel => _isEs ? 'Siguiente nivel' : 'Next Level';
+  String get levels => _isEs ? 'Niveles' : 'Levels';
+  String get level => _isEs ? 'Nivel' : 'Level';
+  String get moves => _isEs ? 'Movimientos' : 'Moves';
+  String get time => _isEs ? 'Tiempo' : 'Time';
+  String get piecesLeft => _isEs ? 'Piezas' : 'Pieces';
+  String get rotateLeft => _isEs ? 'Rotar -60°' : 'Rotate -60°';
+  String get rotateRight => _isEs ? 'Rotar +60°' : 'Rotate +60°';
+  String get lockedLabel => _isEs ? 'Bloqueado' : 'Locked';
+  String get pausedMessage =>
+      _isEs ? 'Partida en pausa' : 'Game paused';
   String get trayHint => _isEs
       ? 'Arrastra una pieza al tablero (o toca para colocar)'
       : 'Drag a piece onto the board (or tap to place)';
+  String get fitHint => _isEs
+      ? 'Arrastra o toca para encajar · Toca una pieza puesta para retirarla'
+      : 'Drag or tap to fit · Tap a placed piece to remove it';
   String get mergeHint => _isEs
       ? 'Desliza en el tablero o usa las flechas en 6 direcciones'
       : 'Swipe on the board or use the 6 direction buttons';
@@ -66,6 +83,9 @@ final class AppStrings {
   String get victoryMessage => _isEs
       ? 'Has alcanzado la ficha objetivo.'
       : 'You reached the target tile!';
+  String get fitVictoryMessage => _isEs
+      ? '¡Nivel completado con encaje exacto!'
+      : 'Level solved with an exact fit!';
   String get gameOverTitle => _isEs ? 'Fin de partida' : 'Game Over';
   String get gameOverMessage => _isEs
       ? 'No quedan movimientos válidos.'

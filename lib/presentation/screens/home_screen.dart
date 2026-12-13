@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/providers.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
+import 'hexa_fit_levels_screen.dart';
 import 'hexa_lines_screen.dart';
 import 'hexa_merge_screen.dart';
 import 'settings_screen.dart';
@@ -121,6 +122,7 @@ final class HomeScreen extends ConsumerWidget {
 
   static Widget? _screenForVariant(String gameId) => switch (gameId) {
         'hexa-lines' => const HexaLinesScreen(),
+        'hexa-fit' => const HexaFitLevelsScreen(),
         'hexa-merge' => const HexaMergeScreen(),
         _ => null,
       };

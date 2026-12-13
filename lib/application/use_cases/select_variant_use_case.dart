@@ -5,7 +5,7 @@ import '../models/game_variant_descriptor.dart';
 const List<GameVariantDescriptor> defaultGameVariants = [
   GameVariantDescriptor(gameId: 'hexa-lines', enabled: true),
   GameVariantDescriptor(gameId: 'hexa-merge', enabled: true),
-  GameVariantDescriptor(gameId: 'hexa-fit', enabled: false),
+  GameVariantDescriptor(gameId: 'hexa-fit', enabled: true),
   GameVariantDescriptor(gameId: 'hexa-sort', enabled: false),
 ];
 

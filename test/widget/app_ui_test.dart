@@ -87,5 +87,25 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'should_open_level_selector_and_play_fit_level_with_rotate_undo_redo_when_selecting_hexa_fit',
+      (tester) async {
+        // Given
+        final api = HexaBlockAppUiApiTest(tester);
+        await api.given_hexa_fit_levels_screen_opened();
+
+        // Then
+        api.then_fit_levels_screen_shows_unlocked_first_and_locked_second();
+
+        // When
+        await api.when_opening_fit_level_and_rotating_placing_undoing_redoing(
+          'fit-01',
+        );
+
+        // Then
+        api.then_fit_piece_is_placed_with_unlimited_undo_available('fit-01');
+      },
+    );
   });
 }

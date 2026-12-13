@@ -12,16 +12,16 @@
 
 | ID | Category | Requirement Description | Priority | Status | Traceability (UC / Code) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **FR-001** | Core / UI | The system shall display a main screen that allows access to all four game variants. | Mandatory | Implemented *(Fit & Sort cards disabled)* | `UC-001` · `HomeScreen` |
-| **FR-002** | Core / UI | The system shall allow the user to select a game variant. | Mandatory | Implemented *(Lines & Merge)* | `UC-001` · `HomeScreen` |
+| **FR-001** | Core / UI | The system shall display a main screen that allows access to all four game variants. | Mandatory | Implemented *(Sort card disabled)* | `UC-001` · `HomeScreen` |
+| **FR-002** | Core / UI | The system shall allow the user to select a game variant. | Mandatory | Implemented *(Lines, Fit & Merge)* | `UC-001` · `HomeScreen` |
 | **FR-003** | Core | The system shall allow starting a game session according to the selected variant. | Mandatory | Implemented | `UC-002` · `StartGameUseCase`, `IGameFactory` |
 | **FR-004** | Core / Board | The system shall generate and render a hexagonal board conforming to the configuration of each variant. | Mandatory | Implemented | `UC-002` · `BoardShape`, `HexBoard<TCell>`, `HexBoardWidget<TCell>` |
 | **FR-005** | Core / Input | The system shall receive and validate moves performed by the player. | Mandatory | Implemented | `UC-003` · `GameViewModel.submitMove`, `ApplyMoveUseCase`, `IGameRules.isValid` |
 | **FR-006** | Core / State | The system shall update the board state after each valid move atomically (leaving no partial mutations on invalid/failed moves). | Mandatory | Implemented | `UC-003` · `GameEngine.processMove`, `GameSnapshot`, `HexBoard.clone` |
-| **FR-007** | Core / Rules | The system shall apply the specific resolution rules of each variant. | Mandatory | Implemented *(Lines & Merge)* | `UC-003` · `IGameRules.resolve`, `RuleResolution` |
-| **FR-008** | Core / Rules | The system shall determine the victory or defeat conditions corresponding to the game variant. | Mandatory | Implemented *(Lines & Merge)* | `UC-003` · `IGameRules.evaluateEnd`, `GameSession.finish`, `GameStatus` |
-| **FR-009** | Core / Scoring | The system shall calculate and display the score according to the variant's rules. | Mandatory | Implemented *(Lines & Merge)* | `UC-003` · `IScoringPolicy`, `GameHudChip` |
-| **FR-010** | Core / UI | The system shall display the match results and allow retrying or continuing when applicable. | Mandatory | Implemented *(Lines & Merge)* | `UC-004` · `showGameEndDialog`, `GameViewModel.start` |
+| **FR-007** | Core / Rules | The system shall apply the specific resolution rules of each variant. | Mandatory | Implemented *(Lines, Fit & Merge)* | `UC-003` · `IGameRules.resolve`, `RuleResolution` |
+| **FR-008** | Core / Rules | The system shall determine the victory or defeat conditions corresponding to the game variant. | Mandatory | Implemented *(Lines, Fit & Merge)* | `UC-003` · `IGameRules.evaluateEnd`, `GameSession.finish`, `GameStatus` |
+| **FR-009** | Core / Scoring | The system shall calculate and display the score according to the variant's rules. | Mandatory | Implemented *(Lines, Fit & Merge)* | `UC-003` · `IScoringPolicy`, `GameHudChip` |
+| **FR-010** | Core / UI | The system shall display the match results and allow retrying or continuing when applicable. | Mandatory | Implemented *(Lines, Fit & Merge)* | `UC-004` · `showGameEndDialog`, `HexaFitScreen`, `GameViewModel.start` |
 | **FR-051** | Core / Lifecycle | The system shall support pausing and resuming an active game session while blocking moves in non-playing states. | Mandatory | Implemented *(Domain)* | `UC-005` · `GameSession.pause/resume`, `GameEngine.pause/resume` |
 
 ### 1.2 Variant A — Hexa Lines (Endless Mode)
@@ -39,13 +39,13 @@
 
 | ID | Category | Requirement Description | Priority | Status | Traceability (UC / Code) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **FR-017** | Hexa Fit | The system shall load the closed board shape and the fixed set of pieces defined for each level. | Mandatory | Planned | `UC-020` · `LevelDefinition`, `FitFactory` *(UML only)* |
-| **FR-018** | Hexa Fit | The player shall be able to place pieces without leaving gaps outside the target shape or overlapping pieces. | Mandatory | Planned | `UC-020` · `FitRules`, `FitMove` *(UML only)* |
-| **FR-019** | Hexa Fit | The player shall be able to rotate pieces in multiples of 60°. | Mandatory | Planned | `UC-020` · `PolyHexPiece.rotate`, `FitMoveAction.rotate` |
-| **FR-020** | Hexa Fit | The player shall be able to remove and relocate placed pieces freely. | Mandatory | Planned | `UC-020` · `FitRules`, `FitMoveAction.remove` *(UML only)* |
-| **FR-021** | Hexa Fit | The system shall allow unlimited undo and redo of moves. | Mandatory | Partial *(Core ready)* | `UC-021` · `UnlimitedUndoPolicy`, `CommandHistory`, `UndoMoveUseCase`, `RedoMoveUseCase` |
-| **FR-022** | Hexa Fit | The system shall recognize victory when all cells of the target shape are covered. | Mandatory | Planned | `UC-020` · `FitRules.evaluateEnd` *(UML only)* |
-| **FR-023** | Hexa Fit | The system shall assign stars based on the number of moves and elapsed time. | Mandatory | Planned | `UC-020` · `ITimed`, `FitState`, `IProgressModel` *(UML only)* |
+| **FR-017** | Hexa Fit | The system shall load the closed board shape and the fixed set of pieces defined for each level. | Mandatory | Implemented | `UC-002`, `UC-050` · `LevelDefinition`, `LevelBuilder`, `FitLevelCatalog`, `FitFactory`, `LocalFitLevelRepository` |
+| **FR-018** | Hexa Fit | The player shall be able to place pieces without leaving gaps outside the target shape or overlapping pieces. | Mandatory | Implemented | `UC-003` · `FitRules`, `FitMove`, `HexaFitScreen` |
+| **FR-019** | Hexa Fit | The player shall be able to rotate pieces in multiples of 60°. | Mandatory | Implemented | `UC-003` · `PolyHexPiece.rotate`, `FitMoveAction.rotate`, `HexaFitScreen` |
+| **FR-020** | Hexa Fit | The player shall be able to remove and relocate placed pieces freely. | Mandatory | Implemented | `UC-003` · `FitRules`, `FitMoveAction.remove`, `HexaFitScreen` |
+| **FR-021** | Hexa Fit | The system shall allow unlimited undo and redo of moves. | Mandatory | Implemented | `UC-004` · `UnlimitedUndoPolicy`, `CommandHistory`, `UndoMoveUseCase`, `RedoMoveUseCase`, `HexaFitScreen` |
+| **FR-022** | Hexa Fit | The system shall recognize victory when all cells of the target shape are covered. | Mandatory | Implemented | `UC-003` · `FitRules.evaluateEnd` |
+| **FR-023** | Hexa Fit | The system shall assign stars based on the number of moves and elapsed time. | Mandatory | Implemented | `UC-003` · `ITimed`, `FitState`, `FitScoringPolicy`, `FitProgressModel` |
 
 ### 1.4 Variant C — Hexa Sort (Color Stacking & Merging)
 
@@ -74,9 +74,9 @@
 
 | ID | Category | Requirement Description | Priority | Status | Traceability (UC / Code) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **FR-037** | Progress / UI | The system shall allow level selection in Hexa Fit and Hexa Sort. | Mandatory | Planned | `UC-050` · `GetLevelUseCase`, `ILevelRepository<TPiece>` |
+| **FR-037** | Progress / UI | The system shall allow level selection in Hexa Fit and Hexa Sort. | Mandatory | Partial *(Hexa Fit implemented; Hexa Sort planned)* | `UC-050` · `ListLevelsUseCase`, `GetLevelUseCase`, `ILevelRepository<TPiece>`, `HexaFitLevelsScreen` |
 | **FR-038** | Auth / UI | The system shall allow the user to log in, register, or play as a guest when opening the suite for the first time. | Mandatory | Partial *(Use cases ready; UI & adapters planned)* | `UC-051` · `LoginUseCase`, `RegisterUserUseCase`, `IAuthGateway`, `ISessionStore` |
-| **FR-039** | Progress / UI | The system shall display player progress and locked levels. | Mandatory | Planned | `UC-050` · `PlayerProgress`, `IProgressRepository` |
+| **FR-039** | Progress / UI | The system shall display player progress and locked levels. | Mandatory | Partial *(Hexa Fit implemented; Hexa Sort planned)* | `UC-050` · `PlayerProgress`, `IProgressRepository`, `HexaFitLevelsScreen` |
 | **FR-040** | Persistence | The system shall locally persist completed levels, earned stars, and scores per variant. | Mandatory | Implemented | `UC-052` · `SaveProgressUseCase`, `SharedPreferencesProgressAdapter` |
 | **FR-041** | Persistence | The system shall record the high score for Hexa Lines and Hexa Merge. | Mandatory | Implemented | `UC-052` · `LinesProgressModel`, `MergeProgressModel`, `GameViewModel` |
 | **FR-042** | Audio / UI | The system shall play sound effects and background music with a mute toggle option. | Mandatory | Partial *(Mute & click SFX done; music & `audioplayers` planned)* | `UC-053` · `IAudioService`, `InMemoryAudioService`, `SettingsScreen` |

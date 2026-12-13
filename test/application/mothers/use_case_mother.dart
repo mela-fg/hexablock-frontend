@@ -108,7 +108,7 @@ abstract final class UseCaseMother {
 
   static String enabledVariantId() => 'hexa-lines';
 
-  static String disabledVariantId() => 'hexa-fit';
+  static String disabledVariantId() => 'hexa-sort';
 
   static String unknownVariantId() => 'hexa-unknown';
 
