@@ -2,9 +2,8 @@
 
 This guide explains how **HexaBlock Suite** implements **four distinct games on a single generic engine** (`GameEngine<TCell, TMove, TState>`) and demonstrates, step by step, how to add a **fifth variant (e.g., Hexa Fill)** without modifying the shared engine.
 
-> **Current Implementation Status (2026-12-13):**
-> - **Implemented:** `HexCoord`, `HexGeometry`, `HexAxis`, `HexDirection`, `BoardShape`, `Cell<TCell>`, `HexBoard<TCell>` (with `clone()`), `GameStatus`, `GameSession<TState extends Object>`, `GameSnapshot`, `GameEngine<TCell, TMove, TState>`, `IGameRules`, `IGameFactory`, `IPieceSource`, `IScoringPolicy`, `IProgressModel`, `IUndoPolicy`, `IMergeable<T>`, `ITimed`, `ILevelBuilder`/`LevelBuilder<TPiece>`, `CommandHistory`, `GameEventBus`, `SeededRandom`, Layer 2 use cases/ports, `TracingUseCaseDecorator` (AOP), `GameViewModel`, `HexBoardWidget<TCell>`, and all four variants (**Hexa Lines**, **Hexa Fit** with 15 levels, **Hexa Sort** with 12 levels, and **Hexa Merge**).
-> - **In Progress by Team:** Remote HTTP adapters (`LevelApiAdapter`, `ProgressSyncApiAdapter`, `AuthApiAdapter`), `audioplayers` adapter, and Android release packaging.
+> **Current Implementation Status (2026-12-14):**
+> - **Implemented:** `HexCoord`, `HexGeometry`, `HexAxis`, `HexDirection`, `BoardShape`, `Cell<TCell>`, `HexBoard<TCell>` (with `clone()`), `GameStatus`, `GameSession<TState extends Object>`, `GameSnapshot`, `GameEngine<TCell, TMove, TState>`, `IGameRules`, `IGameFactory`, `IPieceSource`, `IScoringPolicy`, `IProgressModel`, `IUndoPolicy`, `IMergeable<T>`, `ITimed`, `ILevelBuilder`/`LevelBuilder<TPiece>`, `CommandHistory`, `GameEventBus`, `SeededRandom`, Layer 2 use cases/ports, `TracingUseCaseDecorator` (AOP), `GameViewModel`, `HexBoardWidget<TCell>`, all four variants (**Hexa Lines**, **Hexa Fit** with 15 levels, **Hexa Sort** with 12 levels, and **Hexa Merge**), remote HTTP adapters (`LevelApiAdapter`, `ProgressSyncApiAdapter`, `AuthApiAdapter`, `LeaderboardApiAdapter`), `AudioPlayerAdapter` + `AudioPlayersDriver`, and automated Android APK release packaging (`.github/workflows/release-apk.yml`).
 
 ![Extensibility Diagram](uml/rendered/06_extensibilidad.svg)
 
@@ -22,7 +21,7 @@ Because all variant-specific data types (`TCell`, `TMove`, `TState`, `TPiece`) a
 | `lib/domain/contracts/` (`IGameRules`, `IGameFactory`, `IScoringPolicy`, `IPieceSource`, `IProgressModel`, `IUndoPolicy`, `IRandomSeeded`, `ITimed`) | Layer 1 (Domain) | **No** |
 | `lib/domain/commands/` & `lib/domain/events/` (`CommandHistory`, `MoveCommand`, `IGameEventPublisher`) | Layer 1 (Domain) | **No** |
 | `lib/application/` (`StartGameUseCase`, `ApplyMoveUseCase`, `UndoMoveUseCase`, `RedoMoveUseCase`, `SaveProgressUseCase`, `SyncProgressUseCase`, `GetLeaderboardUseCase`, `GetLevelUseCase`) | Layer 2 (Application) | **No** |
-| `lib/presentation/viewmodels/` (`GameViewModel`) & `lib/infrastructure/` (`TracingUseCaseDecorator`, `ProgressLocalAdapter`, `LevelApiAdapter`) | Layer 3–4 | **No** (except registering the new factory in the composition root `lib/config/`) |
+| `lib/presentation/viewmodels/` (`GameViewModel`) & `lib/infrastructure/` (`TracingUseCaseDecorator`, `SharedPreferencesProgressAdapter`, `LevelApiAdapter`) | Layer 3–4 | **No** (except registering the new factory in the composition root `lib/config/`) |
 
 ---
 
@@ -74,11 +73,11 @@ Create the variant-specific types without touching `HexBoard<TCell>` or `GameEng
    - `createInitialState(level)` returns initial `FillState`.
 
 ### Step 4 — Wire Configuration Only (`lib/config/` & Backend Level Schema)
-8. Register `'hexa-fill': FillFactory()` in the factory registry inside `lib/config/game_registry.dart` and add the menu entry + localized strings (`en` / `es`).
-9. Upload level JSONs using the existing generic backend level endpoint (`POST /levels` with `gameId: "hexa-fill"`). **No backend schema migration or engine code edit is needed.**
+8. Register `'hexa-fill': FillFactory()` in the factory registry inside `lib/config/providers.dart` and add the menu entry + localized strings (`en` / `es`).
+9. Seed level JSONs internally via `UpsertLevelUseCase` / `pnpm seed:levels` from `prisma/seed_levels_catalog.json` with `gameId: "hexa-fill"` (note: per `UC-B06`, `POST /levels` is intentionally unexposed over public HTTP). **No backend schema migration or engine code edit is needed.**
 
 ### Step 5 — Add Isolated Unit Tests (`test/domain/variants/hexa_fill/`)
-10. Add `fill_rules_test.dart` following `should_[expected_result]_when_[condition]` and AAA.
+10. Add `fill_rules_test.dart` following `should_[expected_result]_when_[condition]`, **Given-When-Then**, `[SUT]ApiTest`, and **Object Mother**.
 
 ---
 
