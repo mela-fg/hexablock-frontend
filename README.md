@@ -4,14 +4,32 @@
 [![Release Android APK](https://github.com/mela-fg/hexablock-frontend/actions/workflows/release-apk.yml/badge.svg)](https://github.com/mela-fg/hexablock-frontend/actions/workflows/release-apk.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.44.x-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3.12+-0175C2?logo=dart)
-![Tests](https://img.shields.io/badge/Tests-158%20passing-brightgreen)
 ![License](https://img.shields.io/badge/License-Pending%20Team%20Decision-lightgrey)
 
 **Four hexagonal puzzle games powered by a single generic Clean Architecture engine.**
 
 ---
 
-## Description
+Companion repository: [HexaBlock backend](https://github.com/mela-fg/hexablock-backend).
+
+## Contents
+
+- [Overview](#overview)
+- [Demo / Screenshots](#demo--screenshots)
+- [Architecture](#architecture)
+- [Generic Engine & Bounded Generics](#generic-engine--bounded-generics)
+- [Design Patterns (GoF)](#design-patterns-gof)
+- [SOLID Principles](#solid-principles)
+- [Aspect-Oriented Programming (AOP)](#aspect-oriented-programming-aop)
+- [Getting Started](#getting-started)
+- [Registration and Session Compatibility (FR-054)](#registration-and-session-compatibility-fr-054)
+- [Level Refresh and Offline Play](#level-refresh-and-offline-play)
+- [Testing](#testing)
+- [AI Usage Documentation](#ai-usage-documentation)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Overview
 
 **HexaBlock Suite** unifies four casual hexagonal puzzle variants (**Hexa Lines**, **Hexa Fit**, **Hexa Sort**, and **Hexa Merge**) inside a single Flutter mobile application without duplicating board geometry, turn orchestration, undo/redo history, scoring pipelines, or persistence.
 
@@ -29,11 +47,13 @@
 ### Technologies
 - **Client Framework:** Flutter 3.44.x / Dart 3.12+
 - **State Management:** Riverpod (MVVM presentation layer)
-- **Persistence & Networking:** `shared_preferences`, `http`, `intl`
+- **Storage and HTTP:** `shared_preferences` and `http`
+- **Audio and localization:** `audioplayers`, Flutter localization support, and `intl`
 - **Testing:** `flutter_test`, `mocktail`
 
-### Current Implementation Status (2026-12-13)
-- **Implemented & Verified (`158/158` passing unit, adapter, and widget tests across 18 suites):**
+### Features
+
+- **Shared engine, four variants, and connected play**
   - Axial hex geometry: [hex_coord.dart](lib/domain/geometry/hex_coord.dart), [hex_geometry.dart](lib/domain/geometry/hex_geometry.dart), [hex_axis.dart](lib/domain/geometry/hex_axis.dart), [hex_direction.dart](lib/domain/geometry/hex_direction.dart), [board_shape.dart](lib/domain/geometry/board_shape.dart)
   - Generic board & cloning: [cell.dart](lib/domain/board/cell.dart), [hex_board.dart](lib/domain/board/hex_board.dart)
   - Generic engine, session, snapshots, RNG & contracts: [game_status.dart](lib/domain/engine/game_status.dart), [game_session.dart](lib/domain/engine/game_session.dart), [game_snapshot.dart](lib/domain/engine/game_snapshot.dart), [game_engine.dart](lib/domain/engine/game_engine.dart), [seeded_random.dart](lib/domain/engine/seeded_random.dart), [i_game_rules.dart](lib/domain/contracts/i_game_rules.dart), [i_game_factory.dart](lib/domain/contracts/i_game_factory.dart), [i_mergeable.dart](lib/domain/contracts/i_mergeable.dart)
@@ -43,7 +63,8 @@
   - Layer 3/4 Infrastructure & API Adapters: [http_client_driver.dart](lib/infrastructure/network/http_client_driver.dart), [api_exception.dart](lib/infrastructure/network/api_exception.dart), [session_local_adapter.dart](lib/infrastructure/storage/session_local_adapter.dart), [shared_preferences_progress_adapter.dart](lib/infrastructure/storage/shared_preferences_progress_adapter.dart), [auth_api_adapter.dart](lib/infrastructure/api/auth_api_adapter.dart), [progress_sync_api_adapter.dart](lib/infrastructure/api/progress_sync_api_adapter.dart), [leaderboard_api_adapter.dart](lib/infrastructure/api/leaderboard_api_adapter.dart), [level_api_adapter.dart](lib/infrastructure/api/level_api_adapter.dart), [audio_player_adapter.dart](lib/infrastructure/audio/audio_player_adapter.dart), [audio_players_driver.dart](lib/infrastructure/audio/audio_players_driver.dart) (looping Synthwave BGM with smooth ease-in fade-in, `AndroidAudioFocus.none` SFX mixing so effects never interrupt music, & 14 SFX `.wav` assets in `assets/audio/`), [console_logger.dart](lib/infrastructure/logging/console_logger.dart)
   - Reusable Synthwave UI, Arcade Animations, Auth & Leaderboard: [main.dart](lib/main.dart), [title_screen.dart](lib/presentation/screens/title_screen.dart), [arcade_backdrop.dart](lib/presentation/widgets/arcade_backdrop.dart), [hex_board_widget.dart](lib/presentation/widgets/hex_board_widget.dart) (faceted tiles, directional slide & merge shockwaves, clear bursts), [game_dialogs.dart](lib/presentation/widgets/game_dialogs.dart) (`ArcadeBoardFrame`, tabular `GameHudChip`, `ArcadeCalloutOverlay`), [auth_view_model.dart](lib/presentation/viewmodels/auth_view_model.dart), [game_view_model.dart](lib/presentation/viewmodels/game_view_model.dart) (with post-match sync hooks), [auth_screen.dart](lib/presentation/screens/auth_screen.dart), [leaderboard_screen.dart](lib/presentation/screens/leaderboard_screen.dart), [hexa_lines_screen.dart](lib/presentation/screens/hexa_lines_screen.dart), [hexa_fit_levels_screen.dart](lib/presentation/screens/hexa_fit_levels_screen.dart), [hexa_fit_screen.dart](lib/presentation/screens/hexa_fit_screen.dart), [hexa_sort_levels_screen.dart](lib/presentation/screens/hexa_sort_levels_screen.dart), [hexa_sort_screen.dart](lib/presentation/screens/hexa_sort_screen.dart), [hexa_merge_screen.dart](lib/presentation/screens/hexa_merge_screen.dart)
   - Cloud Integration & Automated Android Releases: Default live Render API URL (`https://hexablock-backend-ugom.onrender.com`) in [providers.dart](lib/config/providers.dart), custom Synthwave Android/Web launcher icons and `HexaBlock` label ([AndroidManifest.xml](android/app/src/main/AndroidManifest.xml)), plus automated APK builds & GitHub Releases via [.github/workflows/release-apk.yml](.github/workflows/release-apk.yml) ([Latest Release](https://github.com/mela-fg/hexablock-frontend/releases/latest)).
-- **Pending / Final Delivery:** Team license selection.
+
+See the [requirements catalog](docs/specs/requirements_catalog.md) and [entity model](docs/specs/entity_model.md) for feature scope and domain contracts.
 
 ---
 
@@ -70,8 +91,8 @@ HexaBlock Suite strictly follows **Clean Architecture** with an **inward-only de
 ### Layer Breakdown
 1. **Layer 1 — Domain (`lib/domain/`):** Axial hex geometry, `HexBoard<TCell>`, `GameSession<TState>`, `GameEngine<TCell, TMove, TState>`, `CommandHistory`, `GameEventBus`, `IGameRules`, `IGameFactory`, `IScoringPolicy`, `IPieceSource`, `IProgressModel`, `IUndoPolicy`, and variant implementations.
 2. **Layer 2 — Application (`lib/application/`):** Generic use cases implementing `IUseCase<TReq, TRes>` (`StartGameUseCase`, `ApplyMoveUseCase`, `UndoMoveUseCase`, `RedoMoveUseCase`, `SaveProgressUseCase`, `SyncProgressUseCase`, `GetLeaderboardUseCase`, `GetLevelUseCase`, `LoginUseCase`, `RegisterUserUseCase`) and output ports (`IProgressRepository`, `IProgressSyncGateway`, `ILevelRepository`, `ILeaderboardGateway`, `IAuthGateway`, `ISessionStore`, `IAudioService`).
-3. **Layer 3 — Interface Adapters (`lib/presentation/` & adapters):** Riverpod `GameViewModel`, `GameInputMapper`, repository/API adapters, and SOLID-based AOP decorators (`TracingUseCaseDecorator`).
-4. **Layer 4 — Frameworks & Infrastructure (`lib/infrastructure/` & `lib/config/`):** Flutter Material UI, Riverpod DI composition root, `HttpClientDriver`, `SharedPreferencesDriver`, and `AudioPlayersDriver`.
+3. **Layer 3 — Interface Adapters (`lib/presentation/` & adapters):** Riverpod `GameViewModel` and `AuthViewModel`, repository/API adapters, and AOP decorators (`TracingUseCaseDecorator`).
+4. **Layer 4 — Frameworks & Infrastructure (`lib/infrastructure/` & `lib/config/`):** Flutter Material UI, Riverpod DI composition root, `HttpClientDriver`, SharedPreferences storage adapters, and `AudioPlayersDriver`.
 
 ### UML Diagrams (Editable Sources + Rendered SVGs)
 
@@ -108,18 +129,20 @@ See the full step-by-step guide (including how to add a 5th variant such as **He
 | Category | Pattern | Purpose in HexaBlock Suite | Status & Location |
 |---|---|---|---|
 | **Creational** | **Abstract Factory** *(mandatory)* | Produces coherent variant families (`HexBoard`, `IPieceSource`, `IGameRules`, `IScoringPolicy`, `IProgressModel`, `IUndoPolicy`, initial state) | **Implemented** ([i_game_factory.dart](lib/domain/contracts/i_game_factory.dart), [lines_factory.dart](lib/domain/variants/hexa_lines/lines_factory.dart), [fit_factory.dart](lib/domain/variants/hexa_fit/fit_factory.dart), [sort_factory.dart](lib/domain/variants/hexa_sort/sort_factory.dart), [merge_factory.dart](lib/domain/variants/hexa_merge/merge_factory.dart)) |
-| **Creational** | **Builder** | Assembles `LevelDefinition<TPiece>` step-by-step from JSON/YAML level configs | **Implemented** ([i_level_builder.dart](lib/domain/contracts/i_level_builder.dart), [level_builder.dart](lib/domain/levels/level_builder.dart), [level_definition.dart](lib/domain/levels/level_definition.dart)) |
-| **Creational** | **Prototype** | Clones `HexBoard<TCell>`, `PolyHexPiece`, and `GameSession<TState>` into `GameSnapshot` for atomic moves, rotations, and undo/redo | **Implemented** ([game_snapshot.dart](lib/domain/engine/game_snapshot.dart), [poly_hex_piece.dart](lib/domain/pieces/poly_hex_piece.dart)) |
+| **Creational** | **Builder** | Assembles `LevelDefinition<TPiece>` step-by-step from parsed JSON level definitions and bundled level data | **Implemented** ([i_level_builder.dart](lib/domain/contracts/i_level_builder.dart), [level_builder.dart](lib/domain/levels/level_builder.dart), [level_definition.dart](lib/domain/levels/level_definition.dart)) |
+| **Creational** | **Prototype** | Copies board state into snapshots for move resolution and undo/redo | **Implemented** ([game_snapshot.dart](lib/domain/engine/game_snapshot.dart), [poly_hex_piece.dart](lib/domain/pieces/poly_hex_piece.dart)) |
 | **Structural** | **Adapter** | Wraps `SharedPreferences`, `http`, and `audioplayers`/level sources behind pure-Dart application ports | **Implemented** ([shared_preferences_progress_adapter.dart](lib/infrastructure/storage/shared_preferences_progress_adapter.dart), [session_local_adapter.dart](lib/infrastructure/storage/session_local_adapter.dart), [auth_api_adapter.dart](lib/infrastructure/api/auth_api_adapter.dart), [progress_sync_api_adapter.dart](lib/infrastructure/api/progress_sync_api_adapter.dart), [leaderboard_api_adapter.dart](lib/infrastructure/api/leaderboard_api_adapter.dart), [level_api_adapter.dart](lib/infrastructure/api/level_api_adapter.dart), [local_fit_level_repository.dart](lib/infrastructure/levels/local_fit_level_repository.dart), [local_sort_level_repository.dart](lib/infrastructure/levels/local_sort_level_repository.dart), [audio_player_adapter.dart](lib/infrastructure/audio/audio_player_adapter.dart), [in_memory_audio_service.dart](lib/infrastructure/audio/in_memory_audio_service.dart)) |
 | **Structural** | **Decorator** | Applies SOLID-based AOP (tracing, timing, error handling) over `IUseCase<TReq, TRes>` without touching business logic | **Implemented** ([tracing_use_case_decorator.dart](lib/infrastructure/aop/tracing_use_case_decorator.dart)) |
-| **Structural** | **Composite** | Models poly-hex pieces and closed level regions as compositions of `HexCoord` offsets | **Implemented** ([poly_hex_piece.dart](lib/domain/pieces/poly_hex_piece.dart), [board_shape.dart](lib/domain/geometry/board_shape.dart)) |
 | **Behavioral** | **Strategy** *(mandatory)* | Swaps `IGameRules`, `IScoringPolicy`, `IPieceSource`, and `IUndoPolicy` without changing `GameEngine` | **Implemented** ([game_engine.dart](lib/domain/engine/game_engine.dart), [i_game_rules.dart](lib/domain/contracts/i_game_rules.dart)) |
 | **Behavioral** | **Command** | Encapsulates moves as `MoveCommand` inside `CommandHistory` for unified undo/redo | **Implemented** ([move_command.dart](lib/domain/commands/move_command.dart), [command_history.dart](lib/domain/commands/command_history.dart)) |
 | **Behavioral** | **Observer** | Publishes domain events (`lineCleared`, `stackMerged`, `tileMerged`, `gameOver`) via `IGameEventPublisher` | **Implemented** ([game_event_bus.dart](lib/domain/events/game_event_bus.dart)) |
-| **Behavioral** | **State** | Models explicit session lifecycle transitions (`playing`, `paused`, `won`, `lost`) | **Implemented** ([game_status.dart](lib/domain/engine/game_status.dart), [game_session.dart](lib/domain/engine/game_session.dart)) |
+
+The variant factories implement **Abstract Factory** by supplying related game components through a shared contract. GoF **Factory Method** requires subclass-based creation in a creator hierarchy.
+
+[GameStatus](lib/domain/engine/game_status.dart) and [GameSession](lib/domain/engine/game_session.dart) use an enum and guarded transitions. GoF **State** delegates behavior to state objects. [PolyHexPiece](lib/domain/pieces/poly_hex_piece.dart) and [BoardShape](lib/domain/geometry/board_shape.dart) hold coordinate collections. GoF **Composite** requires recursive parts and leaves that share a component interface.
 
 ```dart
-// State Pattern (implemented in lib/domain/engine/game_session.dart)
+// Simplified example of a guarded session transition.
 final class GameSession<TState extends Object> {
   const GameSession.start(TState initialState)
       : state = initialState,
@@ -193,32 +216,37 @@ Because `ApplyMoveUseCase`, `UndoMoveUseCase`, and `StartGameUseCase` are generi
 ## Getting Started
 
 ### Prerequisites
-- Flutter SDK `3.44.x` / Dart `3.12+`
-- Android Studio / Android SDK (or Chrome for rapid UI preview)
 
-### Installation & Local Run
-Both `android/` and `web/` platform targets are tracked in the repository. By default, the client connects to the live Render backend (`https://hexablock-backend-ugom.onrender.com`), and you can override it with `--dart-define=HEXABLOCK_API_BASE_URL=...`:
+- Flutter SDK 3.44.x with Dart 3.12+, matching [pubspec.yaml](pubspec.yaml). CI uses Flutter 3.44.2.
+- Chrome for the web target, or the Android SDK and a device or emulator.
+
+### Installation and Local Run
+
+The Android and web project files are checked in.
 
 ```bash
-# Fetch dependencies
 flutter pub get
-
-# Static analysis
-flutter analyze
-
-# Run on Chrome or connected Android device (uses live Render backend by default)
+flutter devices
 flutter run -d chrome
+```
 
-# Or point to a local backend instance
+The app defaults to the [production Render API](https://hexablock-backend-ugom.onrender.com). To use a local backend from Chrome, start it using the [backend setup](https://github.com/mela-fg/hexablock-backend#getting-started) and override the URL:
+
+```bash
 flutter run -d chrome --dart-define=HEXABLOCK_API_BASE_URL=http://localhost:3000
+```
 
-# Build a release Android APK locally (or download prebuilt APKs from GitHub Releases)
+For a connected Android device or emulator, select it from `flutter devices` and use an API URL reachable from that device.
+
+### Android APK
+
+Download the prebuilt APK from [GitHub Releases](https://github.com/mela-fg/hexablock-frontend/releases/latest), or build it locally:
+
+```bash
 flutter build apk --release
 ```
 
-Prebuilt signed-debug release APKs (`HexaBlock-v<version>.apk`) are automatically published on every merge to `main` and `v*` tag via [.github/workflows/release-apk.yml](.github/workflows/release-apk.yml) at [GitHub Releases](https://github.com/mela-fg/hexablock-frontend/releases/latest).
-
----
+The local APK is written to `build/app/outputs/flutter-apk/app-release.apk`. Pass `--dart-define=HEXABLOCK_API_BASE_URL=...` at build time to use a different backend. The [release workflow](.github/workflows/release-apk.yml) runs on pushes to `main`, pushes of `v*` tags, and manual dispatch. It builds and publishes `HexaBlock-v<version>.apk` using the default URL or the configured GitHub Actions override. The APK uses the debug signing configuration defined by the project.
 
 ## Registration and Session Compatibility (FR-054)
 
@@ -231,20 +259,26 @@ Both endpoints return `userId`, `email`, `username` and `accessToken` inside `da
 The frontend localizes invalid requests (HTTP 400) and conflicts (HTTP 409) in
 English and Spanish. New sessions store the server-provided username. Existing
 sessions without it retain their authentication token and UUID. Signing in
-again stores the username. Home and the account card show the username, Account for a legacy
-session, and Guest mode for an unauthenticated player. The leaderboard shows
+again stores the username. Home and the account card show the username or the localized Account / Cuenta fallback for a legacy session. Signed-out players see guest mode. The leaderboard shows
 the username from each ranking entry and retains the player ID only for identity.
 Guest mode and logout retain their existing behavior.
 
-## Running Tests
+
+## Level Refresh and Offline Play
+
+At startup, [the app shell](lib/main.dart) starts a background refresh of the Hexa Fit and Hexa Sort catalogs via `GET /levels?gameId=...`. The title screen can render while the refresh runs. The [level API adapter](lib/infrastructure/api/level_api_adapter.dart) validates definitions before persisting new levels or newer revisions in the SharedPreferences catalog for each game. It keeps existing cached entries if a refresh returns an empty catalog or the request fails. Reads use the cached definitions when available and fall back to the bundled Fit and Sort catalogs when offline without a cache. This covers level definitions. Account operations and online rankings require the API.
+
+## Testing
 
 All tests follow **Given-When-Then**, the `[SUT]ApiTest` + **Object Mother** pattern, and the naming convention `should_[expected_result]_when_[condition]`:
 
 ```bash
+node .agents/scripts/check_guardrails.mjs
+flutter analyze
 flutter test
 ```
 
-- Verified test suites (`158` passing tests across 18 suites):
+- Selected test suites:
   - Geometry & board: [hex_geometry_test.dart](test/domain/hex_geometry_test.dart), [hex_board_test.dart](test/domain/hex_board_test.dart)
   - Generic engine, snapshots, sessions & commands: [game_session_test.dart](test/domain/engine/game_session_test.dart), [game_snapshot_test.dart](test/domain/engine/game_snapshot_test.dart), [move_result_test.dart](test/domain/engine/move_result_test.dart), [game_engine_test.dart](test/domain/engine/game_engine_test.dart), [command_history_test.dart](test/domain/commands/command_history_test.dart)
   - Application use cases & AOP: [use_cases_and_aop_test.dart](test/application/use_cases_and_aop_test.dart), [use_cases_gwt_test.dart](test/application/use_cases_gwt_test.dart), [remote_use_cases_test.dart](test/application/remote_use_cases_test.dart)
@@ -274,4 +308,4 @@ Generative AI usage (tools, models, prompts, team modifications, and critical ev
 
 ## License
 
-Pending team decision (MIT License recommended once confirmed by all team members).
+Pending team decision.
