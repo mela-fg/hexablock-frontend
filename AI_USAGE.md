@@ -218,6 +218,14 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 
 ---
 
+### Entry 27 — Final Cross-Repository Documentation Review (2026-12-14)
+
+- **Tool:** OpenAI Codex.
+- **Objective and request summary:** Reconcile both HexaBlock Suite README files with the current code, requirements, UML, and tooling. Align the structure and repository links while preserving the academic material and limiting edits to README and AI usage documentation.
+- **Result:** Reviewed the Flutter app shell, providers, level and session adapters, CI, Android configuration, specs, and UML references. Updated the feature inventory, startup refresh and offline cache documentation, username display, local and APK commands, and GoF classification. Removed a dated test count and obsolete platform bootstrap instructions while keeping the diagram and example references.
+- **Human involvement:** The project team defined the scope, supplied prior local migration evidence, and retained ownership of the license and final review.
+- **Verification and limits:** Ran the repository guardrail script and checked README link targets and anchors locally. Reviewed install, run, and test commands against the repository configuration. This documentation pass did not run the application or test suites, build an APK, verify a hosted service, or connect to PostgreSQL.
+
 ## 3. Critical Evaluation
 
 - **Approximate Percentage of AI-Assisted Code & Docs:** ~85–90% of the initial scaffolding, test boilerplate, UML Mermaid syntax, and documentation drafts were generated with AI assistance, with 100% reviewed, tested, or modified by the team.
