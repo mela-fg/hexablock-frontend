@@ -125,6 +125,7 @@ final class HexLayoutMathApiTest {
 /// Test API encapsulating widget pumping, navigation, gestures, and UI/state
 /// assertions for `HexaBlockApp` with isolated in-memory Riverpod overrides.
 final class HexaBlockAppUiApiTest {
+  bool _usernameVisibleInLogin = false;
   HexaBlockAppUiApiTest(this._tester);
 
   final WidgetTester _tester;
@@ -149,6 +150,17 @@ final class HexaBlockAppUiApiTest {
       mergeSeed: mergeSeed,
       seededLeaderboard: seededLeaderboard,
     );
+  }
+
+  Future<void> given_home_session({required bool legacy}) async {
+    given_isolated_app_dependencies();
+    await _isolated.sessionStore.saveSession(WidgetUiMother.accountSession(legacy: legacy));
+  }
+
+  void then_home_shows_account_label(String label) {
+    final pill = find.byKey(const ValueKey('home-auth-pill'));
+    expect(find.descendant(of: pill, matching: find.text(label)), findsOneWidget);
+    expect(find.text(WidgetUiMother.accountEmail), findsNothing);
   }
 
   Future<void> given_launched_app({
@@ -361,6 +373,8 @@ final class HexaBlockAppUiApiTest {
     await _tester.tap(find.byKey(const ValueKey('home-auth-pill')));
     await _tester.pumpAndSettle();
 
+    _usernameVisibleInLogin =
+        find.byKey(const ValueKey('auth-username-field')).evaluate().isNotEmpty;
     await _tester.tap(find.byKey(const ValueKey('auth-mode-register')));
     await _tester.pumpAndSettle();
 
@@ -369,6 +383,11 @@ final class HexaBlockAppUiApiTest {
       find.byKey(const ValueKey('auth-password-field')),
       password,
     );
+    await _tester.enterText(
+      find.byKey(const ValueKey('auth-username-field')),
+      ' Arcade_01 ',
+    );
+    await _tester.ensureVisible(find.byKey(const ValueKey('auth-submit-button')));
     await _tester.tap(find.byKey(const ValueKey('auth-submit-button')));
     await _tester.pumpAndSettle();
   }
@@ -515,10 +534,26 @@ final class HexaBlockAppUiApiTest {
     );
   }
 
-  void then_auth_screen_shows_signed_in_email(String email) {
-    expect(find.text(email), findsOneWidget);
+  Future<void> when_opening_auth_screen() async {
+    await _tester.tap(find.byKey(const ValueKey('home-auth-pill')));
+    await _tester.pumpAndSettle();
+  }
+
+  void then_auth_screen_shows_account_identity(String expectedLabel) {
+    final session = _isolated.sessionStore.current!;
+    expect(find.text('Signed in as'), findsOneWidget);
+    final label = _tester.widget<Text>(find.byKey(const ValueKey('auth-identity-label')));
+    expect(label.data, expectedLabel);
+    expect(find.text(session.email), findsNothing);
+    expect(find.text(session.userId), findsNothing);
     expect(find.byKey(const ValueKey('auth-logout-button')), findsOneWidget);
+  }
+
+  void then_auth_screen_shows_registered_username(String email) {
+    expect(_usernameVisibleInLogin, isFalse);
+    expect(_isolated.sessionStore.current?.username, 'arcade_01');
     expect(_isolated.sessionStore.current?.email, email);
+    then_auth_screen_shows_account_identity('arcade_01');
   }
 
   void then_auth_screen_returned_to_guest_mode() {
@@ -527,10 +562,11 @@ final class HexaBlockAppUiApiTest {
   }
 
   void then_leaderboard_shows_entry({
-    required String expectedDisplayName,
+    required String expectedUsername,
     required String expectedScoreText,
   }) {
-    expect(find.text(expectedDisplayName), findsOneWidget);
+    expect(find.text(expectedUsername), findsOneWidget);
+    expect(find.text('u-fit-1'), findsNothing);
     expect(find.text(expectedScoreText), findsOneWidget);
   }
 }

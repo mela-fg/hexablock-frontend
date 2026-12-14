@@ -1,4 +1,6 @@
-/// Email and password payload for registration and login use cases.
+import 'auth_failure.dart';
+
+/// Email and password payload for login.
 final class AuthCredentials {
   const AuthCredentials({
     required this.email,
@@ -7,9 +9,6 @@ final class AuthCredentials {
 
   final String email;
   final String password;
-
-  /// Minimum password length matching `hexablock-backend` (`UC-051`).
-  static const int minRegistrationPasswordLength = 8;
 
   /// Validates that both credential fields are non-blank before calling the API.
   void validate() {
@@ -24,9 +23,22 @@ final class AuthCredentials {
       );
     }
   }
+}
 
-  /// Validates credentials for user registration, enforcing minimum password length.
-  void validateForRegistration() {
+/// Registration-only credentials for FR-054.
+final class RegistrationCredentials extends AuthCredentials {
+  const RegistrationCredentials({
+    required super.email,
+    required super.password,
+    required this.username,
+  });
+
+  static const int minRegistrationPasswordLength = 8;
+  static final RegExp _usernamePattern = RegExp(r'^[A-Za-z0-9_]{3,20}$');
+
+  final String username;
+
+  RegistrationCredentials normalizedForRegistration() {
     validate();
     if (password.length < minRegistrationPasswordLength) {
       throw ArgumentError.value(
@@ -35,5 +47,15 @@ final class AuthCredentials {
         'Password must contain at least $minRegistrationPasswordLength characters.',
       );
     }
+
+    final trimmed = username.trim();
+    if (!_usernamePattern.hasMatch(trimmed)) {
+      throw AuthFailure.invalidUsername;
+    }
+    return RegistrationCredentials(
+      email: email,
+      password: password,
+      username: trimmed.toLowerCase(),
+    );
   }
 }

@@ -21,6 +21,7 @@ final class SessionLocalAdapter implements ISessionStore {
     final payload = jsonEncode({
       'userId': session.userId,
       'email': session.email,
+      if (session.username != null) 'username': session.username,
       'accessToken': session.accessToken,
     });
     await prefs.setString(storageKey, payload);
@@ -39,20 +40,22 @@ final class SessionLocalAdapter implements ISessionStore {
       if (decoded is! Map<String, dynamic>) {
         return null;
       }
-      final userId = decoded['userId'] as String?;
-      final email = decoded['email'] as String?;
-      final accessToken = decoded['accessToken'] as String?;
-      if (userId == null ||
+      final userId = decoded['userId'];
+      final email = decoded['email'];
+      final accessToken = decoded['accessToken'];
+      final username = decoded['username'];
+      if (userId is! String ||
           userId.trim().isEmpty ||
-          email == null ||
+          email is! String ||
           email.trim().isEmpty ||
-          accessToken == null ||
+          accessToken is! String ||
           accessToken.trim().isEmpty) {
         return null;
       }
       return AuthSession(
         userId: userId,
         email: email,
+        username: username is String && username.isNotEmpty ? username : null,
         accessToken: accessToken,
       );
     } on FormatException {

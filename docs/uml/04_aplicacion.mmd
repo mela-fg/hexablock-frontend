@@ -88,7 +88,7 @@ class ListLevelsUseCase~TPiece~ {
 class RegisterUserUseCase {
   -authGateway : IAuthGateway
   -sessionStore : ISessionStore
-  +execute(credentials: AuthCredentials) Future~AuthSession~
+  +execute(credentials: RegistrationCredentials) Future~AuthSession~
 }
 
 class LoginUseCase {
@@ -133,7 +133,7 @@ class ILevelRepository~TPiece~ {
 
 class IAuthGateway {
   <<port>>
-  +register(credentials: AuthCredentials) Future~AuthSession~
+  +register(credentials: RegistrationCredentials) Future~AuthSession~
   +login(credentials: AuthCredentials) Future~AuthSession~
 }
 
@@ -177,10 +177,15 @@ class AuthCredentials {
   +email : String
   +password : String
   +validate() void
-  +validateForRegistration() void
+}
+
+class RegistrationCredentials {
+  +username : String
+  +normalizedForRegistration() RegistrationCredentials
 }
 
 class AuthSession {
+  +username : String?
   +userId : String
   +email : String
   +accessToken : String
@@ -195,7 +200,7 @@ class ScoreSubmission {
 class LeaderboardEntry {
   +rank : int
   +userId : String
-  +displayName : String
+  +username : String
   +gameId : String
   +score : int
   +levelId : String?
@@ -279,7 +284,8 @@ GetLevelUseCase --> ILevelRepository
 ListLevelsUseCase --> ILevelRepository
 RegisterUserUseCase --> IAuthGateway
 RegisterUserUseCase --> ISessionStore
-RegisterUserUseCase ..> AuthCredentials
+RegisterUserUseCase ..> RegistrationCredentials
+AuthCredentials <|-- RegistrationCredentials
 LoginUseCase --> IAuthGateway
 LoginUseCase --> ISessionStore
 LoginUseCase ..> AuthCredentials
@@ -316,6 +322,7 @@ style ILogger fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style StartGameRequest fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style StartedGame fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style AuthCredentials fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
+style RegistrationCredentials fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style AuthSession fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style ScoreSubmission fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500
 style LeaderboardEntry fill:#fff2cc,stroke:#bf9000,stroke-width:2px,color:#4a3500

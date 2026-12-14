@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/i_use_case.dart';
 import '../../application/models/auth_credentials.dart';
 import '../../application/models/auth_session.dart';
+import '../../application/models/auth_failure.dart';
 
 /// Immutable UI state exposed by [AuthViewModel].
 final class AuthViewState {
@@ -10,16 +11,19 @@ final class AuthViewState {
     required this.isLoading,
     this.session,
     this.errorMessage,
+    this.authFailure,
   });
 
   const AuthViewState.initial()
       : isLoading = false,
         session = null,
-        errorMessage = null;
+        errorMessage = null,
+        authFailure = null;
 
   final bool isLoading;
   final AuthSession? session;
   final String? errorMessage;
+  final AuthFailure? authFailure;
 
   bool get isAuthenticated => session != null;
 }
@@ -30,7 +34,7 @@ final class AuthViewModel extends StateNotifier<AuthViewState> {
   AuthViewModel({
     required IUseCase<NoParams, AuthSession?> getSessionUseCase,
     required IUseCase<AuthCredentials, AuthSession> loginUseCase,
-    required IUseCase<AuthCredentials, AuthSession> registerUseCase,
+    required IUseCase<RegistrationCredentials, AuthSession> registerUseCase,
     required IUseCase<NoParams, void> logoutUseCase,
     IUseCase<List<String>, void>? hydrateProgressUseCase,
     List<String> variantGameIds = const [
@@ -51,7 +55,7 @@ final class AuthViewModel extends StateNotifier<AuthViewState> {
 
   final IUseCase<NoParams, AuthSession?> _getSession;
   final IUseCase<AuthCredentials, AuthSession> _login;
-  final IUseCase<AuthCredentials, AuthSession> _register;
+  final IUseCase<RegistrationCredentials, AuthSession> _register;
   final IUseCase<NoParams, void> _logout;
   final IUseCase<List<String>, void>? _hydrateProgress;
   final List<String> _variantGameIds;
@@ -69,7 +73,8 @@ final class AuthViewModel extends StateNotifier<AuthViewState> {
       state = AuthViewState(
         isLoading: false,
         session: state.session,
-        errorMessage: _formatError(error),
+        errorMessage: error is AuthFailure ? null : _formatError(error),
+        authFailure: error is AuthFailure ? error : null,
       );
     }
   }
@@ -90,20 +95,26 @@ final class AuthViewModel extends StateNotifier<AuthViewState> {
       state = AuthViewState(
         isLoading: false,
         session: state.session,
-        errorMessage: _formatError(error),
+        errorMessage: error is AuthFailure ? null : _formatError(error),
+        authFailure: error is AuthFailure ? error : null,
       );
       return false;
     }
   }
 
   Future<bool> register({
+    required String username,
     required String email,
     required String password,
   }) async {
     state = AuthViewState(isLoading: true, session: state.session);
     try {
       final session = await _register.execute(
-        AuthCredentials(email: email.trim(), password: password),
+        RegistrationCredentials(
+          email: email.trim(),
+          password: password,
+          username: username,
+        ),
       );
       state = AuthViewState(isLoading: false, session: session);
       await _hydrateRemoteProgress();
@@ -112,7 +123,8 @@ final class AuthViewModel extends StateNotifier<AuthViewState> {
       state = AuthViewState(
         isLoading: false,
         session: state.session,
-        errorMessage: _formatError(error),
+        errorMessage: error is AuthFailure ? null : _formatError(error),
+        authFailure: error is AuthFailure ? error : null,
       );
       return false;
     }
@@ -140,13 +152,14 @@ final class AuthViewModel extends StateNotifier<AuthViewState> {
       state = AuthViewState(
         isLoading: false,
         session: state.session,
-        errorMessage: _formatError(error),
+        errorMessage: error is AuthFailure ? null : _formatError(error),
+        authFailure: error is AuthFailure ? error : null,
       );
     }
   }
 
   void clearError() {
-    if (state.errorMessage != null) {
+    if (state.errorMessage != null || state.authFailure != null) {
       state = AuthViewState(isLoading: state.isLoading, session: state.session);
     }
   }

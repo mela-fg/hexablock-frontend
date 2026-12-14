@@ -208,6 +208,22 @@ flutter run -d chrome
 
 ---
 
+## Registration and Session Compatibility (FR-054)
+
+The Synthwave account screen asks for a username only in registration mode.
+After trimming, enter 3 to 20 ASCII letters, digits, or underscores. The client
+lowercases the accepted value before sending `email`, `password` and `username`
+to `POST /auth/register`. Login sends only email and password to `POST /auth/login`.
+Both endpoints return `userId`, `email`, `username` and `accessToken` inside `data`.
+
+The frontend localizes invalid requests (HTTP 400) and conflicts (HTTP 409) in
+English and Spanish. New sessions store the server-provided username. Existing
+sessions without it retain their authentication token and UUID. Signing in
+again stores the username. Home and the account card show the username, Account for a legacy
+session, and Guest mode for an unauthenticated player. The leaderboard shows
+the username from each ranking entry and retains the player ID only for identity.
+Guest mode and logout retain their existing behavior.
+
 ## Running Tests
 
 All tests follow **Given-When-Then**, the `[SUT]ApiTest` + **Object Mother** pattern, and the naming convention `should_[expected_result]_when_[condition]`:

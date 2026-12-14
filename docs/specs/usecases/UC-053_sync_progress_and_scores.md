@@ -1,7 +1,7 @@
 # UC-053 — Sync Remote Progress & Leaderboard Scores
 
 - **ID:** `UC-053`
-- **Linked Requirements:** `FR-044`, `FR-048`, `NFR-007`
+- **Linked Requirements:** `FR-044`, `FR-048`, `FR-054`, `NFR-007`
 - **Primary Entities:** `SyncProgressUseCase`, `FetchRemoteProgressUseCase`, `SubmitScoreUseCase`, `GetLeaderboardUseCase`, `PlayerProgress`, `SyncResult`, `ScoreSubmission`, `LeaderboardQuery`, `LeaderboardEntry`, `IProgressSyncGateway`, `ILeaderboardGateway`, `ISessionStore`
 - **Actor:** Player / `GameViewModel`
 
@@ -21,6 +21,8 @@
 ## Main Success Flow — Submit Score & Query Leaderboard (`FR-048`)
 1. `SubmitScoreUseCase.execute(ScoreSubmission(gameId, score, levelId?))` validates non-blank `gameId` and `score >= 0`, checks `session = await _sessionStore.getSession()`, and calls `ILeaderboardGateway.submitScore(request, session.accessToken)`.
 2. `GetLeaderboardUseCase.execute(LeaderboardQuery(gameId, levelId?))` validates non-blank `gameId` and returns `ILeaderboardGateway.getTop(gameId: gameId, levelId: levelId)`.
+
+3. The HTTP adapter maps each required `username` to the visible player label. The client retains `userId` for identity and uses the order delivered by the backend.
 
 ## Alternative Flows
 - **A1 (Guest User on Progress Sync — `FR-044`):** If `session == null`, `SyncProgressUseCase` does **not** throw; it returns `SyncResult(synced: false, syncedAt: DateTime.now().toUtc(), errorMessage: 'Guest session: remote sync skipped.')`.

@@ -172,6 +172,28 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Team Modifications:** Synthesized original deterministic `.wav` audio tracks locally to avoid external licensing ambiguity, wrapped `AudioPlayers` behind `IAudioDriver` so unit/widget tests remain completely isolated from platform audio channels, and added automatic BGM retry on user gesture for browser autoplay policies.
 - **Lessons Learned / Limitations:** Separating `IAudioDriver` (`AudioPlayersDriver`) from `AudioPlayerAdapter` lets every mute, autoplay-retry, SFX-mapping, and lifecycle rule run deterministically in milliseconds under `flutter test`, while `InMemoryAudioService`/`FakeAudioService` keep widget tests free of platform plugin noise.
 
+### Entry 21 — FR-054 Frontend Username Registration
+- **Tool:** OpenAI Codex.
+- **Objective:** Integrate the mandatory username registration contract into the Flutter client.
+- **Prompt (faithful paraphrase):** Add a validated registration-only username, handle authentication response and conflict fields, retain old local sessions, and update tests and architecture documentation without touching the backend or game mechanics.
+- **Results:** Registration credentials normalize usernames in the application layer. The HTTP adapter maps 400 and 409 failures to localized UI states, and session storage remains compatible with JSON saved before FR-054. Two Mermaid diagrams and their SVGs were updated.
+- **Human involvement:** The user supplied the wire contract and reported verifying backend registration and migration in pgAdmin. This frontend pass used isolated test doubles.
+- **Verification:** Guardrails passed and all 151 Flutter tests passed. On Flutter 3.50.1, standard analysis exited with 17 informational deprecations for existing Material imports. Analysis with `--no-fatal-infos` passed with zero errors or warnings. Both regenerated SVGs parsed as XML.
+- **Limitations:** Live frontend-to-backend authentication was not exercised in this pass. The client expects username in successful HTTP responses and accepts legacy local sessions without it.
+
+### Entry 22 — FR-054 Username Labels in Home and Rankings
+- **Tool:** OpenAI Codex.
+- **Objective and prompt (faithful paraphrase):** Display usernames on Home and the leaderboard, retain user IDs for identity, and support sessions saved before username existed.
+- **Results:** Home shows username, the localized Account label for a legacy session, or Guest mode. The leaderboard adapter and screen use the required username in the public response. The user requested that both working trees remain local and that existing game behavior be preserved.
+- **Verification:** Guardrails passed and all 153 Flutter tests passed, including restored sessions and ranking labels. Analysis passed with `--no-fatal-infos`; Flutter 3.50.1 reported the 17 existing Material import deprecations as informational diagnostics. Both updated SVGs were regenerated and parsed as XML.
+- **Limitations:** The frontend suite used test doubles. Live integration with PostgreSQL was outside this pass.
+
+### Entry 23 — FR-054 Signed-In Account Card
+- **Tool:** OpenAI Codex.
+- **Objective and prompt (faithful paraphrase):** Display the session username in the signed-in account card, use the localized Account label for legacy sessions, and audit other visual identity labels.
+- **Results:** The account card uses the same identity policy as Home. Widget tests verify named and legacy sessions, including the absence of both email and user ID from the card. Home and the leaderboard already use usernames as their visible player labels.
+- **Verification:** Guardrails and all 154 Flutter tests passed. Standard analysis reported 17 existing Material import deprecations as informational diagnostics. Analysis with `--no-fatal-infos` passed with zero errors or warnings.
+
 ---
 
 ## 3. Critical Evaluation

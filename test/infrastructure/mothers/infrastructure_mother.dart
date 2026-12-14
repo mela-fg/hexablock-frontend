@@ -17,15 +17,28 @@ abstract final class InfrastructureMother {
   }) =>
       AuthCredentials(email: email, password: password);
 
+  static RegistrationCredentials registrationCredentials() =>
+      const RegistrationCredentials(
+        email: 'player@hexablock.test',
+        password: 'neon-password-123',
+        username: 'player_01',
+      );
+
+  static String legacySessionJson() => jsonEncode(
+        authSessionPayload()..remove('username'),
+      );
+
   static AuthSession session({
     String userId = 'user-42',
     String email = 'player@hexablock.test',
     String accessToken = 'jwt-token-abc',
+    String? username = 'player_01',
   }) =>
       AuthSession(
         userId: userId,
         email: email,
         accessToken: accessToken,
+        username: username,
       );
 
   static PlayerProgress progress({
@@ -72,6 +85,7 @@ abstract final class InfrastructureMother {
         'userId': userId,
         'email': email,
         'accessToken': accessToken,
+        'username': 'player_01',
       };
 
   static Map<String, Object?> progressPayload({
@@ -99,6 +113,7 @@ abstract final class InfrastructureMother {
         {
           'id': 'score-1',
           'userId': 'user-top',
+          'username': 'neon_top',
           'gameId': gameId,
           'levelId': levelId,
           'score': 3200,
@@ -107,7 +122,7 @@ abstract final class InfrastructureMother {
         {
           'id': 'score-2',
           'userId': 'user-second',
-          'displayName': 'NeonAce',
+          'username': 'neon_ace',
           'gameId': gameId,
           'levelId': levelId,
           'score': 2800,

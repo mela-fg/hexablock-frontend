@@ -11,14 +11,38 @@ void main() {
       api.given_empty_session_store();
 
       // When
-      await api.when_registering_with(UseCaseMother.validCredentials());
+      await api.when_registering_with(UseCaseMother.registrationCredentials());
 
       // Then
+      api.then_username_is_saved();
       api.then_session_is_returned_and_persisted(
         expectedUserId: 'user-reg',
         expectedAccessToken: 'jwt-register',
       );
     });
+
+    // FR-054 / UC-051
+    for (final (condition, username) in [
+      ('blank', '   '),
+      ('too_short', 'ab'),
+      ('too_long', 'abcdefghijklmnopqrstu'),
+      ('non_ascii', '\u212Aate'),
+      ('punctuated', 'hexa-player'),
+    ]) {
+      test('should_reject_registration_when_username_is_$condition', () async {
+        // Given
+        final api = AuthSessionUseCasesApiTest();
+        api.given_empty_session_store();
+
+        // When
+        await api.when_registering_with(
+          UseCaseMother.registrationCredentials(username: username),
+        );
+
+        // Then
+        api.then_invalid_username_leaves_session_empty();
+      });
+    }
 
     test('should_login_and_persist_session_when_credentials_are_valid', () async {
       // Given

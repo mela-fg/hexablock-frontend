@@ -1,5 +1,6 @@
 import '../../application/models/auth_credentials.dart';
 import '../../application/models/auth_session.dart';
+import '../../application/models/auth_failure.dart';
 import '../../application/ports/i_auth_gateway.dart';
 import '../network/api_exception.dart';
 import '../network/http_client_driver.dart';
@@ -13,12 +14,13 @@ final class AuthApiAdapter implements IAuthGateway {
   final HttpClientDriver _httpClient;
 
   @override
-  Future<AuthSession> register(AuthCredentials credentials) async {
-    final data = await _httpClient.postJson(
+  Future<AuthSession> register(RegistrationCredentials credentials) async {
+    final data = await _postAuth(
       '/auth/register',
       body: {
         'email': credentials.email,
         'password': credentials.password,
+        'username': credentials.username,
       },
     );
     return _parseSession(data);
@@ -26,7 +28,7 @@ final class AuthApiAdapter implements IAuthGateway {
 
   @override
   Future<AuthSession> login(AuthCredentials credentials) async {
-    final data = await _httpClient.postJson(
+    final data = await _postAuth(
       '/auth/login',
       body: {
         'email': credentials.email,
@@ -36,19 +38,50 @@ final class AuthApiAdapter implements IAuthGateway {
     return _parseSession(data);
   }
 
+  Future<dynamic> _postAuth(
+    String path, {
+    required Map<String, Object?> body,
+  }) async {
+    try {
+      return await _httpClient.postJson(path, body: body);
+    } on ApiException catch (error) {
+      switch (error.statusCode) {
+        case 400:
+          throw AuthFailure.invalidRequest;
+        case 409:
+          throw switch (error.message) {
+            'Username already registered' => AuthFailure.usernameTaken,
+            'Email already registered' => AuthFailure.emailTaken,
+            _ => AuthFailure.conflict,
+          };
+        default:
+          rethrow;
+      }
+    }
+  }
+
   AuthSession _parseSession(dynamic data) {
     if (data is! Map<String, dynamic>) {
       throw const ApiException('Malformed authentication payload from server.');
     }
-    final userId = data['userId'] as String?;
-    final email = data['email'] as String?;
-    final accessToken = data['accessToken'] as String?;
-    if (userId == null || email == null || accessToken == null) {
+    final userId = data['userId'];
+    final email = data['email'];
+    final accessToken = data['accessToken'];
+    final username = data['username'];
+    if (userId is! String ||
+        userId.isEmpty ||
+        email is! String ||
+        email.isEmpty ||
+        username is! String ||
+        username.isEmpty ||
+        accessToken is! String ||
+        accessToken.isEmpty) {
       throw const ApiException('Incomplete authentication session from server.');
     }
     return AuthSession(
       userId: userId,
       email: email,
+      username: username,
       accessToken: accessToken,
     );
   }

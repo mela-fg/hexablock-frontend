@@ -187,6 +187,14 @@ All four games share the exact same `HexBoard<TCell>`, `GameSession<TState>`, `G
 
 ---
 
+### 3.6 Authentication Contracts
+
+- `AuthCredentials` contains email and password for login.
+- `RegistrationCredentials` adds a required username. The client validates ASCII characters and length after trimming, then lowercases the value before submission.
+- `AuthSession` holds the server UUID, email, username, and access token. Older local sessions can omit username and still authenticate by their existing token. Home and the account card display username when available and a localized Account label for a legacy session.
+
+- `LeaderboardEntry` keeps `userId` for internal identity and uses the public `username` for display.
+
 ## 4. Vocabulary Guardrails (Do Not Confuse)
 
 - **`StartedGame` vs. `StartedSession`:** The Layer 2 return bundle of `StartGameUseCase` is **`StartedGame<TCell, TMove, TState>`** (never `StartedSession`).

@@ -3,6 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_frontend/application/i_use_case.dart';
 import 'package:hexablock_frontend/application/models/auth_credentials.dart';
+import 'package:hexablock_frontend/application/models/auth_failure.dart';
 import 'package:hexablock_frontend/application/models/auth_session.dart';
 import 'package:hexablock_frontend/application/models/game_variant_descriptor.dart';
 import 'package:hexablock_frontend/application/models/leaderboard_entry.dart';
@@ -163,7 +164,7 @@ final class AuthSessionUseCasesApiTest {
     await useCase.execute(const NoParams());
   }
 
-  Future<void> when_registering_with(AuthCredentials credentials) async {
+  Future<void> when_registering_with(RegistrationCredentials credentials) async {
     final useCase = RegisterUserUseCase(
       authGateway: _authGateway,
       sessionStore: _store,
@@ -173,6 +174,16 @@ final class AuthSessionUseCasesApiTest {
     } catch (e) {
       _errors.add(e);
     }
+  }
+
+  void then_invalid_username_leaves_session_empty() {
+    expect(_errors, [AuthFailure.invalidUsername]);
+    expect(_store.current, isNull);
+  }
+
+  void then_username_is_saved() {
+    expect(_session?.username, 'player_01');
+    expect(_store.current?.username, 'player_01');
   }
 
   Future<void> when_logging_in_with(AuthCredentials credentials) async {

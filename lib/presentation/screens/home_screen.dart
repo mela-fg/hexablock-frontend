@@ -189,7 +189,9 @@ final class HomeScreen extends ConsumerWidget {
                             ),
                             const SizedBox(width: 5),
                             Text(
-                              session?.email ?? strings.guestMode,
+                              session == null
+                                  ? strings.guestMode
+                                  : session.username ?? strings.account,
                               style: TextStyle(
                                 color: session != null
                                     ? AppPalette.neonMint
