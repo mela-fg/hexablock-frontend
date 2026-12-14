@@ -208,6 +208,14 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Results:** Preserved both histories in this log, regenerated the infrastructure SVG from the merged Mermaid source, and added widget coverage for a restored username displayed after the TitleScreen-to-Home transition.
 - **Verification:** The merged working tree passed Flutter analysis with `--no-fatal-infos` and all 157 Flutter tests. Software integration was verified with isolated test doubles.
 
+### Entry 26 — Production Render API Default, Android AudioFocus Fix, Synthwave App Icon, Automated APK Releases & Final Docs Sync
+- **Task / Problem:** Point the client by default to the live Render + Neon backend, fix Android background music stopping when sound effects play, replace default Flutter launcher icons with a Synthwave HexaBlock icon and app label, automate APK builds via GitHub Releases, and synchronize READMEs and screenshots.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Wire the frontend client to the live Render server by default, set the app name and Synthwave launcher icon, fix the Android bug where SFX stops BGM, automate Android APK releases directly in GitHub Actions, and update all documentation with the real Android UI screenshots."*
+- **Output Obtained:** Updated `apiBaseUrlProvider` default in `lib/config/providers.dart` to `https://hexablock-backend-ugom.onrender.com`; set `android:label="HexaBlock"` in `android/app/src/main/AndroidManifest.xml`; configured `bgmAudioContext` (`AndroidAudioFocus.gain`) and `sfxAudioContext` (`AndroidAudioFocus.none`) in `lib/infrastructure/audio/audio_players_driver.dart` with a new Given-When-Then test (`should_not_steal_android_audio_focus_when_configuring_sfx_and_bgm_contexts`); generated Synthwave 3D-hex cluster launcher icons across Android `mipmap-*` and Web targets; created `.github/workflows/release-apk.yml` publishing `HexaBlock-v0.1.0.apk` to GitHub Releases; added Android screenshots under `docs/screenshots/`, linked `00_dominio_unificado` in `README.md`, and updated `AI_USAGE.md`.
+- **Team Modifications:** Caught an `AudioContextIOS` assertion during unit testing (`AVAudioSessionCategory.ambient` disallows `mixWithOthers`) and simplified the iOS context before release; verified on a physical Android device (`v0.1.0`) and via GitHub Actions CI/Release pipelines.
+- **Lessons Learned / Limitations:** Setting explicit `AudioContextAndroid(audioFocus: AndroidAudioFocus.none)` on transient SFX players prevents Android's `AudioManager` from revoking music focus from the looping BGM player, while automating `flutter build apk --release` in GitHub Actions ensures reproducible signed-debug APKs without committing large binaries to git.
+
 ---
 
 ## 3. Critical Evaluation
