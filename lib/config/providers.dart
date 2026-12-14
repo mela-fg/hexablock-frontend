@@ -100,7 +100,7 @@ final progressRepositoryProvider = Provider<IProgressRepository>(
 final apiBaseUrlProvider = Provider<String>(
   (_) => const String.fromEnvironment(
     'HEXABLOCK_API_BASE_URL',
-    defaultValue: 'http://localhost:3000',
+    defaultValue: 'https://hexablock-backend-ugom.onrender.com',
   ),
 );
 
