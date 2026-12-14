@@ -6,6 +6,7 @@ import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/arcade_backdrop.dart';
 
 /// Global & per-level leaderboard screen wired to [GetLeaderboardUseCase]
 /// (`FR-048`, `UC-053`).
@@ -62,8 +63,9 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
+      body: ArcadeBackdrop(
+        child: Column(
+          children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Wrap(
@@ -187,6 +189,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
 
 /// Low-level audio playback driver abstraction wrapped by [AudioPlayerAdapter].
@@ -38,7 +40,9 @@ final class AudioPlayersDriver implements IAudioDriver {
       await player.stop();
       await player.setReleaseMode(ReleaseMode.stop);
       await player.setVolume(volume.clamp(0.0, 1.0));
-      await player.play(AssetSource(assetPath));
+      await player
+          .play(AssetSource(assetPath))
+          .timeout(const Duration(milliseconds: 500));
     } catch (_) {
       // Ignore platform/codec playback errors so gameplay is never disrupted.
     }
@@ -55,7 +59,9 @@ final class AudioPlayersDriver implements IAudioDriver {
         _bgmLoopConfigured = true;
       }
       await _bgmPlayer.setVolume(volume.clamp(0.0, 1.0));
-      await _bgmPlayer.play(AssetSource(assetPath));
+      await _bgmPlayer
+          .play(AssetSource(assetPath))
+          .timeout(const Duration(milliseconds: 500));
       return true;
     } catch (_) {
       // Web browsers can block autoplay before the first user gesture.

@@ -7,6 +7,7 @@ import '../../domain/levels/level_definition.dart';
 import '../../domain/variants/hexa_sort/color_stack.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/arcade_backdrop.dart';
 import 'hexa_sort_screen.dart';
 
 /// Level selector for Hexa Sort showing earned stars and locked levels (`FR-037`, `FR-039`).
@@ -24,7 +25,8 @@ final class HexaSortLevelsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text('${strings.hexaSortTitle} · ${strings.levels}'),
       ),
-      body: levelsAsync.when(
+      body: ArcadeBackdrop(
+        child: levelsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
           child: Text(
@@ -160,6 +162,7 @@ final class HexaSortLevelsScreen extends ConsumerWidget {
           );
         },
       ),
+    ),
     );
   }
 

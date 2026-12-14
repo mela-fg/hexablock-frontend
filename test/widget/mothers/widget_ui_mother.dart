@@ -94,6 +94,7 @@ abstract final class WidgetUiMother {
     final logger = InMemoryLogger();
 
     final overrides = <Override>[
+      ambientAnimationsProvider.overrideWithValue(false),
       loggerProvider.overrideWithValue(logger),
       progressRepositoryProvider.overrideWithValue(progressRepository),
       levelCacheStoreProvider.overrideWithValue(InMemoryLevelCacheStore()),

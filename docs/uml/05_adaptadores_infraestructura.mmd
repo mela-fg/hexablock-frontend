@@ -190,8 +190,26 @@ class HexBoardWidget~TCell~ {
   +board : HexBoard~TCell~
   +cellBuilder : HexCellBuilder~TCell~
   +ghostPreview : HexGhostPreview?
+  +animationRevision : int
+  +slideDirection : HexDirection?
   +onCellTap : ValueChanged~HexCoord~?
   +onSwipeDirection : ValueChanged~HexDirection~?
+}
+
+class ArcadeBackdrop {
+  <<Infrastructure / Layer 4>>
+  +intensity : ArcadeBackdropIntensity
+  +showRetroSun : bool
+}
+
+class ArcadeBoardFrame {
+  <<Infrastructure / Layer 4>>
+  +accentColor : Color
+}
+
+class TitleScreen {
+  <<Infrastructure / Layer 4>>
+  +pressToStart() Future~void~
 }
 
 class HexGhostPreview {
@@ -277,10 +295,15 @@ LeaderboardApiAdapter --> HttpClientDriver
 note for LeaderboardApiAdapter "Maps public usernames and retains user IDs for identity."
 AuthApiAdapter --> HttpClientDriver
 FlutterUi ..> GameViewModel
+FlutterUi --> TitleScreen : launches
 FlutterUi --> AppTheme
 FlutterUi --> AppStrings : localizes
 AppStrings --> AppLanguage
+FlutterUi --> ArcadeBackdrop : renders ambient particles
+FlutterUi --> ArcadeBoardFrame : frames boards
 FlutterUi --> HexBoardWidget : renders
+TitleScreen --> ArcadeBackdrop : composes retro sun
+TitleScreen --> IAudioService : fades in BGM
 FlutterUi --> PiecePreviewWidget : renders
 AppTheme --> AppPalette : reads tokens
 HexBoardWidget --> HexGhostPreview : overlays
@@ -320,6 +343,9 @@ style AppStrings fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style AppTheme fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style AppPalette fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style HexBoardWidget fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style ArcadeBackdrop fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style ArcadeBoardFrame fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
+style TitleScreen fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style HexGhostPreview fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style PiecePreviewWidget fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18
 style HexLayoutMath fill:#f8cecc,stroke:#b85450,stroke-width:2px,color:#5c1a18

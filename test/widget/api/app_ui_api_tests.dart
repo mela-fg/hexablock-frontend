@@ -200,13 +200,26 @@ final class HexaBlockAppUiApiTest {
     await when_opening_variant('Hexa Sort');
   }
 
-  Future<void> when_launching_app() async {
+  Future<void> given_launched_title_screen() async {
+    given_isolated_app_dependencies();
+    await when_launching_app(showTitleScreen: true);
+  }
+
+  Future<void> when_launching_app({bool showTitleScreen = false}) async {
     await _tester.pumpWidget(
       ProviderScope(
         overrides: _isolated.overrides,
-        child: const HexaBlockApp(),
+        child: HexaBlockApp(showTitleScreen: showTitleScreen),
       ),
     );
+    await _tester.pumpAndSettle();
+  }
+
+  Future<void> when_pressing_start_on_title_screen() async {
+    await _tester.ensureVisible(
+      find.byKey(const ValueKey('title-press-to-start')),
+    );
+    await _tester.tap(find.byKey(const ValueKey('title-press-to-start')));
     await _tester.pumpAndSettle();
   }
 
@@ -568,6 +581,19 @@ final class HexaBlockAppUiApiTest {
     expect(find.text(expectedUsername), findsOneWidget);
     expect(find.text('u-fit-1'), findsNothing);
     expect(find.text(expectedScoreText), findsOneWidget);
+  }
+
+  void then_title_screen_displays_press_to_start() {
+    expect(find.byKey(const ValueKey('title-press-to-start')), findsOneWidget);
+    expect(find.text('PRESS TO START'), findsOneWidget);
+    expect(_isolated.audioService.isMusicPlaying, isTrue);
+  }
+
+  void then_title_transitioned_to_home_and_started_music() {
+    expect(find.byKey(const ValueKey('title-press-to-start')), findsNothing);
+    expect(find.text('HexaBlock Suite'), findsOneWidget);
+    expect(_isolated.audioService.isMusicPlaying, isTrue);
+    expect(_isolated.audioService.playedEffects, contains('uiClick'));
   }
 }
 

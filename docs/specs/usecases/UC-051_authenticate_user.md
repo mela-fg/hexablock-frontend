@@ -23,7 +23,8 @@
 
 ## Main Success Flow — Startup Session Check & Logout
 1. On launch, `GetAuthSessionUseCase.execute(NoParams())` returns `ISessionStore.getSession()` (`AuthSession?` — `null` indicates guest mode).
-2. On logout, `LogoutUseCase.execute(NoParams())` invokes `ISessionStore.clearSession()`.
+2. The arcade title screen opens Home when the player presses Start. Home presents the restored account using its username or localized legacy label.
+3. On logout, `LogoutUseCase.execute(NoParams())` invokes `ISessionStore.clearSession()`.
 
 ## Alternative Flows
 - **A1 (Guest Mode):** If the player skips authentication or logs out, `GetAuthSessionUseCase` returns `null` and all offline gameplay + local persistence (`UC-052`) continue working normally.

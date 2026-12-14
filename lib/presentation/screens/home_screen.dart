@@ -5,6 +5,7 @@ import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/arcade_backdrop.dart';
 import 'auth_screen.dart';
 import 'hexa_fit_levels_screen.dart';
 import 'hexa_lines_screen.dart';
@@ -104,8 +105,10 @@ final class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+      body: ArcadeBackdrop(
+        intensity: ArcadeBackdropIntensity.full,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -230,7 +233,8 @@ final class HomeScreen extends ConsumerWidget {
                   ? () => onSelectVariant(variant.gameId)
                   : null,
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

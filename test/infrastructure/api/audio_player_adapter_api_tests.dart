@@ -13,10 +13,12 @@ final class AudioPlayerAdapterApiTest {
   void given_audio_adapter({
     bool blockPlayBgm = false,
     bool failResumeBgm = false,
+    Duration bgmFadeInDuration = Duration.zero,
   }) {
     final bundle = AudioMother.createAdapter(
       blockPlayBgm: blockPlayBgm,
       failResumeBgm: failResumeBgm,
+      bgmFadeInDuration: bgmFadeInDuration,
     );
     _driver = bundle.driver;
     _adapter = bundle.adapter;
@@ -94,6 +96,17 @@ final class AudioPlayerAdapterApiTest {
   }) {
     expect(_driver.pauseCount, pauses);
     expect(_driver.resumeCount, resumes);
+  }
+
+  Future<void> when_waiting_for_bgm_fade(Duration duration) async {
+    await Future<void>.delayed(duration);
+  }
+
+  void then_bgm_ramped_to_target_volume(double targetVolume) {
+    expect(_driver.bgmPlayCalls, isNotEmpty);
+    expect(_driver.bgmPlayCalls.first.volume, lessThan(targetVolume));
+    expect(_driver.bgmVolumes, isNotEmpty);
+    expect(_driver.bgmVolumes.last, closeTo(targetVolume, 0.001));
   }
 
   void then_stopped_and_disposed() {

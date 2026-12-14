@@ -245,6 +245,41 @@ void main() {
         );
       },
     );
+
+    // FR-054 / UC-051 with the production title route.
+    testWidgets(
+      'should_show_username_when_title_screen_opens_home_for_signed_in_player',
+      (tester) async {
+        // Given
+        final api = HexaBlockAppUiApiTest(tester);
+        await api.given_home_session(legacy: false);
+
+        // When
+        await api.when_launching_app(showTitleScreen: true);
+        await api.when_pressing_start_on_title_screen();
+
+        // Then
+        api.then_home_shows_account_label(WidgetUiMother.accountUsername);
+      },
+    );
+
+    testWidgets(
+      'should_transition_from_title_screen_to_home_and_start_music_when_pressing_start',
+      (tester) async {
+        // Given
+        final api = HexaBlockAppUiApiTest(tester);
+        await api.given_launched_title_screen();
+
+        // Then
+        api.then_title_screen_displays_press_to_start();
+
+        // When
+        await api.when_pressing_start_on_title_screen();
+
+        // Then
+        api.then_title_transitioned_to_home_and_started_music();
+      },
+    );
   });
 
   group('GameViewModel Post-Match Sync Hooks', () {

@@ -194,6 +194,20 @@ This document tracks all generative AI usage in `hexablock-frontend` in accordan
 - **Results:** The account card uses the same identity policy as Home. Widget tests verify named and legacy sessions, including the absence of both email and user ID from the card. Home and the leaderboard already use usernames as their visible player labels.
 - **Verification:** Guardrails and all 154 Flutter tests passed. Standard analysis reported 17 existing Material import deprecations as informational diagnostics. Analysis with `--no-fatal-infos` passed with zero errors or warnings.
 
+### Entry 24 — Arcade Title Screen, Ambient Particles, Faceted Board Animations & Cabinet HUD
+- **Task / Problem:** Elevate the visual presentation with a Synthwave "PRESS TO START" opening screen featuring a smooth BGM fade-in, ambient floating particles + perspective grid across menus and boards, directional slide/merge/clear animations inside `HexBoardWidget<TCell>`, glossy faceted hex gems, tabular HUD chips, floating combo/merge callouts, and a 6-way hexagonal compass pad for Hexa Merge.
+- **Tool:** Antigravity (Gemini)
+- **Prompt (faithful paraphrase):** *"Build a Synthwave arcade UI upgrade in two stages: first add `ArcadeBackdrop` ambient particles and a 'PRESS TO START' `TitleScreen` where background music fades in directly on the title screen without extra booming intro SFX, then upgrade `HexBoardWidget<TCell>` with glossy faceted hex tiles, directional slide/merge and clear-burst animations, `ArcadeBoardFrame`, tabular HUD chips, floating event callouts, and a 6-way compass pad for Hexa Merge."*
+- **Output Obtained:** 1800 ms quadratic ease-in BGM fade-in in `AudioPlayerAdapter` paired with Web `AudioContext` timeout guard in `AudioPlayersDriver` and non-flat `TitleScreen` BGM entry (`lib/presentation/screens/title_screen.dart`), `ArcadeBackdrop` (`lib/presentation/widgets/arcade_backdrop.dart`), `ambientAnimationsProvider` (test-isolated), upgraded `HexBoardWidget<TCell>` (directional slide interpolation, elastic placement pop, merge shockwaves, radial vertex clear sparks, faceted jewel tiles), `ArcadeBoardFrame` + `ArcadeCalloutOverlay` + tabular `GameHudChip` (`lib/presentation/widgets/game_dialogs.dart`), 6-way compass pad on `HexaMergeScreen`, 2 new Given-When-Then tests (`140/140` passing), and updated `05_adaptadores_infraestructura` UML, `README.md`, and `AI_USAGE.md`.
+- **Team Modifications:** Kept all animations strictly inside Layer 4 (`HexBoardWidget<TCell>`, `ArcadeBackdrop`, `ArcadeCalloutOverlay`) so Layer 1 engine & variant rules stayed untouched, used finite one-shot controllers for board/callout animations, and gated continuous ambient tickers behind `ambientAnimationsProvider` so widget tests never hang.
+- **Lessons Learned / Limitations:** Performing board-diff transition estimation inside `HexBoardWidget.didUpdateWidget` via `animationRevision` and optional `slideDirection` adds tactile juice across all four games without duplicating animation logic per variant.
+
+### Entry 25 — FR-054 and Arcade Integration
+- **Tool:** OpenAI Codex.
+- **Objective and prompt (faithful paraphrase):** Resolve the local merge conflicts while preserving FR-054 and the arcade features from PR #12. Leave staging and merge completion to the user.
+- **Results:** Preserved both histories in this log, regenerated the infrastructure SVG from the merged Mermaid source, and added widget coverage for a restored username displayed after the TitleScreen-to-Home transition.
+- **Verification:** The merged working tree passed Flutter analysis with `--no-fatal-infos` and all 157 Flutter tests. Software integration was verified with isolated test doubles.
+
 ---
 
 ## 3. Critical Evaluation
