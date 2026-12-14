@@ -76,6 +76,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **FR-037** | Progress / UI | The system shall allow level selection in Hexa Fit and Hexa Sort. | Mandatory | Implemented | `UC-050` · `ListLevelsUseCase`, `GetLevelUseCase`, `ILevelRepository<TPiece>`, `HexaFitLevelsScreen`, `HexaSortLevelsScreen` |
 | **FR-038** | Auth / UI | The system shall allow the user to log in, register, or play as a guest when opening the suite for the first time. | Mandatory | Implemented | `UC-051` · `LoginUseCase`, `RegisterUserUseCase`, `AuthApiAdapter`, `SessionLocalAdapter`, `AuthViewModel`, `AuthScreen` |
+| **FR-054** | Auth / UI | Registration requires a unique username of 3 to 20 ASCII letters, digits, or underscores. Trim and lowercase before sending it. Login uses email and password. Both auth responses include username. Home and the leaderboard show usernames as player labels. | Mandatory | Implemented locally | `UC-051` |
 | **FR-039** | Progress / UI | The system shall display player progress and locked levels. | Mandatory | Implemented | `UC-050` · `PlayerProgress`, `IProgressRepository`, `HexaFitLevelsScreen`, `HexaSortLevelsScreen` |
 | **FR-040** | Persistence | The system shall locally persist completed levels, earned stars, and scores per variant. | Mandatory | Implemented | `UC-052` · `SaveProgressUseCase`, `SharedPreferencesProgressAdapter` |
 | **FR-041** | Persistence | The system shall record the high score for Hexa Lines and Hexa Merge. | Mandatory | Implemented | `UC-052` · `LinesProgressModel`, `MergeProgressModel`, `GameViewModel` |

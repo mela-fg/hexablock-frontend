@@ -138,7 +138,7 @@ final leaderboardGatewayProvider = Provider<ILeaderboardGateway>(
 );
 
 final registerUserUseCaseProvider =
-    Provider<IUseCase<AuthCredentials, AuthSession>>((ref) {
+    Provider<IUseCase<RegistrationCredentials, AuthSession>>((ref) {
   final decorate = ref.watch(useCaseDecoratorProvider);
   return decorate(
     RegisterUserUseCase(

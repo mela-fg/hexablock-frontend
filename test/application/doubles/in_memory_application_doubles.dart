@@ -68,11 +68,12 @@ final class InMemorySessionStore implements ISessionStore {
 /// Out-of-process HTTP boundary fake for [IAuthGateway].
 final class FakeAuthGateway implements IAuthGateway {
   @override
-  Future<AuthSession> register(AuthCredentials credentials) async {
+  Future<AuthSession> register(RegistrationCredentials credentials) async {
     return AuthSession(
       userId: 'user-reg',
       email: credentials.email,
       accessToken: 'jwt-register',
+      username: credentials.username,
     );
   }
 
@@ -82,6 +83,7 @@ final class FakeAuthGateway implements IAuthGateway {
       userId: 'user-login',
       email: credentials.email,
       accessToken: 'jwt-login',
+      username: 'player_01',
     );
   }
 }
@@ -143,7 +145,7 @@ final class FakeLeaderboardGateway implements ILeaderboardGateway {
       LeaderboardEntry(
         rank: 1,
         userId: 'u1',
-        displayName: 'Player1',
+        username: 'Player1',
         gameId: gameId,
         score: 1500,
         levelId: levelId,

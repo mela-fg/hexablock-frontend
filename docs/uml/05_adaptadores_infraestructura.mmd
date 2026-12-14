@@ -134,7 +134,7 @@ class LeaderboardApiAdapter {
 
 class AuthApiAdapter {
   <<Adapter / Layer 4>>
-  +register(credentials: AuthCredentials) Future~AuthSession~
+  +register(credentials: RegistrationCredentials) Future~AuthSession~
   +login(credentials: AuthCredentials) Future~AuthSession~
 }
 
@@ -279,6 +279,8 @@ IProgressSyncGateway <|.. ProgressSyncApiAdapter
 ILevelRepository <|.. LevelApiAdapter
 ILeaderboardGateway <|.. LeaderboardApiAdapter
 IAuthGateway <|.. AuthApiAdapter
+note for AuthApiAdapter "Registration sends username. Both responses include it."
+note for SessionLocalAdapter "Legacy sessions can omit username."
 ISessionStore <|.. SessionLocalAdapter
 IAudioService <|.. InMemoryAudioService
 IAudioService <|.. AudioPlayerAdapter
@@ -290,6 +292,7 @@ SessionLocalAdapter --> SharedPreferencesDriver
 ProgressSyncApiAdapter --> HttpClientDriver
 LevelApiAdapter --> HttpClientDriver
 LeaderboardApiAdapter --> HttpClientDriver
+note for LeaderboardApiAdapter "Maps public usernames and retains user IDs for identity."
 AuthApiAdapter --> HttpClientDriver
 FlutterUi ..> GameViewModel
 FlutterUi --> TitleScreen : launches

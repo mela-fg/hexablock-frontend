@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock_frontend/application/models/auth_failure.dart';
 import 'package:hexablock_frontend/infrastructure/storage/session_local_adapter.dart';
 import 'package:http/http.dart' as http;
 
@@ -45,11 +46,24 @@ void main() {
     });
   });
 
+  // FR-054 / UC-051
+  test('should_keep_session_when_legacy_storage_omits_username', () async {
+    // Given
+    final api = SessionLocalAdapterApiTest();
+    api.given_legacy_session();
+
+    // When
+    await api.when_reading_session();
+
+    // Then
+    api.then_session_matches(InfrastructureMother.session(username: null));
+  });
+
   group('AuthApiAdapter', () {
     test('should_parse_session_when_register_endpoint_returns_201', () async {
       // Given
       final api = AuthApiAdapterApiTest();
-      final credentials = InfrastructureMother.credentials();
+      final credentials = InfrastructureMother.registrationCredentials();
       api.given_auth_server_response(
         statusCode: 201,
         body: InfrastructureMother.envelopeJson(
@@ -70,6 +84,28 @@ void main() {
         accessToken: 'jwt-token-abc',
       );
     });
+
+    // FR-054 / UC-051
+    for (final (scenario, status, message, failure) in [
+      ('input_is_invalid', 400, 'Invalid registration data', AuthFailure.invalidRequest),
+      ('username_is_taken', 409, 'Username already registered', AuthFailure.usernameTaken),
+      ('email_is_taken', 409, 'Email already registered', AuthFailure.emailTaken),
+    ]) {
+      test('should_return_typed_failure_when_$scenario', () async {
+        // Given
+        final api = AuthApiAdapterApiTest();
+        api.given_auth_server_response(
+          statusCode: status,
+          body: InfrastructureMother.envelopeJson(success: false, data: null, message: message),
+        );
+
+        // When
+        await api.when_registering(InfrastructureMother.registrationCredentials());
+
+        // Then
+        api.then_auth_failure_is(failure);
+      });
+    }
 
     test('should_throw_api_exception_when_login_credentials_are_rejected', () async {
       // Given

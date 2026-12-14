@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../application/models/auth_failure.dart';
 import '../../application/ports/i_audio_service.dart';
 import '../../config/providers.dart';
 import '../../l10n/app_strings.dart';
@@ -19,12 +20,14 @@ final class AuthScreen extends ConsumerStatefulWidget {
 class _AuthScreenState extends ConsumerState<AuthScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _usernameController = TextEditingController();
   bool _isRegisterMode = false;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _usernameController.dispose();
     super.dispose();
   }
 
@@ -34,10 +37,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final email = _emailController.text;
     final password = _passwordController.text;
     final succeeded = _isRegisterMode
-        ? await vm.register(email: email, password: password)
+        ? await vm.register(
+            email: email,
+            password: password,
+            username: _usernameController.text,
+          )
         : await vm.login(email: email, password: password);
     if (succeeded && mounted) {
       _passwordController.clear();
+      _usernameController.clear();
     }
   }
 
@@ -47,6 +55,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final authState = ref.watch(authViewModelProvider);
     final vm = ref.read(authViewModelProvider.notifier);
     final session = authState.session;
+    final errorMessage = switch (authState.authFailure) {
+      AuthFailure.invalidUsername => strings.usernameHint,
+      AuthFailure.invalidRequest => strings.invalidAuthRequest,
+      AuthFailure.usernameTaken => strings.usernameTaken,
+      AuthFailure.emailTaken => strings.emailTaken,
+      AuthFailure.conflict => strings.authConflict,
+      null => authState.errorMessage,
+    };
 
     return Scaffold(
       appBar: AppBar(title: Text(strings.account)),
@@ -96,7 +112,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  session?.email ?? strings.authSubtitle,
+                  session == null
+                      ? strings.authSubtitle
+                      : session.username ?? strings.account,
+                  key: const ValueKey('auth-identity-label'),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: session != null
                             ? AppPalette.neonMint
@@ -162,6 +181,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 border: const OutlineInputBorder(),
               ),
             ),
+            if (_isRegisterMode) ...[
+              const SizedBox(height: 14),
+              TextField(
+                key: const ValueKey('auth-username-field'),
+                controller: _usernameController,
+                enabled: !authState.isLoading,
+                autocorrect: false,
+                decoration: InputDecoration(
+                  labelText: strings.usernameLabel,
+                  helperText: strings.usernameHint,
+                  helperMaxLines: 2,
+                  prefixIcon: const Icon(Icons.alternate_email),
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
             const SizedBox(height: 14),
             TextField(
               key: const ValueKey('auth-password-field'),
@@ -176,10 +211,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               ),
               onSubmitted: (_) => _submit(),
             ),
-            if (authState.errorMessage != null) ...[
+            if (errorMessage != null) ...[
               const SizedBox(height: 12),
               Text(
-                authState.errorMessage!,
+                errorMessage,
                 key: const ValueKey('auth-error-message'),
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.error,

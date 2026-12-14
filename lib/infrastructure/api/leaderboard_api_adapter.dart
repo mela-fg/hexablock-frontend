@@ -39,15 +39,15 @@ final class LeaderboardApiAdapter implements ILeaderboardGateway {
       final userId = raw['userId'] as String?;
       final entryGameId = (raw['gameId'] as String?) ?? gameId;
       final score = (raw['score'] as num?)?.toInt();
-      if (userId == null || score == null) {
+      final username = raw['username'];
+      if (userId == null || score == null || username is! String || username.trim().isEmpty) {
         throw const ApiException('Incomplete leaderboard entry from server.');
       }
-      final displayName = (raw['displayName'] as String?) ?? userId;
       entries.add(
         LeaderboardEntry(
           rank: i + 1,
           userId: userId,
-          displayName: displayName,
+          username: username,
           gameId: entryGameId,
           score: score,
           levelId: raw['levelId'] as String?,

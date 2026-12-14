@@ -117,6 +117,23 @@ final class AppStrings {
   String get signedInAs => _isEs ? 'Conectado como' : 'Signed in as';
   String get emailLabel => _isEs ? 'Correo electrónico' : 'Email';
   String get passwordLabel => _isEs ? 'Contraseña' : 'Password';
+  String get usernameLabel => _isEs ? 'Nombre de usuario' : 'Username';
+  String get usernameHint => _isEs
+      ? 'De 3 a 20 letras ASCII, d\u00edgitos o guiones bajos'
+      : '3 to 20 ASCII letters, digits, or underscores';
+  String get usernameTaken => _isEs
+      ? 'Ese nombre de usuario ya est\u00e1 en uso.'
+      : 'That username is already taken.';
+  String get emailTaken => _isEs
+      ? 'Ese correo ya est\u00e1 registrado.'
+      : 'That email is already registered.';
+  String get invalidAuthRequest => _isEs
+      ? 'Revisa los datos ingresados.'
+      : 'Check the information you entered.';
+  String get authConflict => _isEs
+      ? 'Ya existe una cuenta con esos datos.'
+      : 'An account already exists with those details.';
+
   String get passwordHint =>
       _isEs ? 'Mínimo 8 caracteres' : 'At least 8 characters';
   String get authSubtitle => _isEs

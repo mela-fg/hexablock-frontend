@@ -34,7 +34,11 @@ abstract final class UseCaseMother {
         password: '',
       );
 
-  static AuthCredentials shortPasswordCredentials() => const AuthCredentials(
+  static RegistrationCredentials registrationCredentials({String username = ' Player_01 '}) =>
+      RegistrationCredentials(email: 'dev@hexablock.app', password: 'secret123', username: username);
+
+  static RegistrationCredentials shortPasswordCredentials() => const RegistrationCredentials(
+        username: 'player_01',
         email: 'player@hexablock.app',
         password: 'short',
       );

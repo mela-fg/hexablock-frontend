@@ -18,6 +18,46 @@ void main() {
 
       // Then
       api.then_home_screen_shows_four_variants_and_settings();
+      api.then_home_shows_account_label('Guest mode');
+    });
+
+    // FR-054 / UC-051
+    testWidgets('should_show_username_when_home_restores_named_session', (tester) async {
+      // Given
+      final api = HexaBlockAppUiApiTest(tester);
+      await api.given_home_session(legacy: false);
+
+      // When
+      await api.when_launching_app();
+
+      // Then
+      api.then_home_shows_account_label(WidgetUiMother.accountUsername);
+    });
+
+    testWidgets('should_show_account_when_home_restores_legacy_session', (tester) async {
+      // Given
+      final api = HexaBlockAppUiApiTest(tester);
+      await api.given_home_session(legacy: true);
+
+      // When
+      await api.when_launching_app();
+
+      // Then
+      api.then_home_shows_account_label('Account');
+    });
+
+    // FR-054 / UC-051
+    testWidgets('should_show_account_on_auth_card_when_legacy_session_lacks_username', (tester) async {
+      // Given
+      final api = HexaBlockAppUiApiTest(tester);
+      await api.given_home_session(legacy: true);
+
+      // When
+      await api.when_launching_app();
+      await api.when_opening_auth_screen();
+
+      // Then
+      api.then_auth_screen_shows_account_identity('Account');
     });
 
     testWidgets('should_switch_language_between_english_and_spanish_when_toggling_in_settings', (
@@ -176,7 +216,7 @@ void main() {
         );
 
         // Then
-        api.then_auth_screen_shows_signed_in_email('arcade@hexablock.test');
+        api.then_auth_screen_shows_registered_username('arcade@hexablock.test');
 
         // When
         await api.when_logging_out_from_auth_screen();
@@ -200,9 +240,26 @@ void main() {
 
         // Then
         api.then_leaderboard_shows_entry(
-          expectedDisplayName: 'HexArchitect',
+          expectedUsername: 'hex_architect',
           expectedScoreText: '1850 pts',
         );
+      },
+    );
+
+    // FR-054 / UC-051 with the production title route.
+    testWidgets(
+      'should_show_username_when_title_screen_opens_home_for_signed_in_player',
+      (tester) async {
+        // Given
+        final api = HexaBlockAppUiApiTest(tester);
+        await api.given_home_session(legacy: false);
+
+        // When
+        await api.when_launching_app(showTitleScreen: true);
+        await api.when_pressing_start_on_title_screen();
+
+        // Then
+        api.then_home_shows_account_label(WidgetUiMother.accountUsername);
       },
     );
 

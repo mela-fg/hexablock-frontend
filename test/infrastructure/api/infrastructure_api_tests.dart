@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_frontend/application/models/auth_credentials.dart';
 import 'package:hexablock_frontend/application/models/auth_session.dart';
+import 'package:hexablock_frontend/application/models/auth_failure.dart';
 import 'package:hexablock_frontend/application/models/leaderboard_entry.dart';
 import 'package:hexablock_frontend/application/models/score_submission.dart';
 import 'package:hexablock_frontend/application/models/sync_result.dart';
@@ -40,6 +41,10 @@ final class SessionLocalAdapterApiTest {
     );
   }
 
+  void given_legacy_session() => given_mock_preferences({
+        SessionLocalAdapter.storageKey: InfrastructureMother.legacySessionJson(),
+      });
+
   Future<void> when_saving_and_reading_session(AuthSession session) async {
     await _adapter.saveSession(session);
     _readSession = await _adapter.getSession();
@@ -59,6 +64,7 @@ final class SessionLocalAdapterApiTest {
     expect(_readSession, isNotNull);
     expect(_readSession!.userId, expected.userId);
     expect(_readSession!.email, expected.email);
+    expect(_readSession!.username, expected.username);
     expect(_readSession!.accessToken, expected.accessToken);
   }
 
@@ -90,7 +96,7 @@ final class AuthApiAdapterApiTest {
     );
   }
 
-  Future<void> when_registering(AuthCredentials credentials) async {
+  Future<void> when_registering(RegistrationCredentials credentials) async {
     try {
       _session = await _adapter.register(credentials);
     } catch (error) {
@@ -113,6 +119,11 @@ final class AuthApiAdapterApiTest {
     final decoded = jsonDecode(_capturedRequest!.body) as Map<String, dynamic>;
     expect(decoded['email'], expected.email);
     expect(decoded['password'], expected.password);
+    if (expected is RegistrationCredentials) {
+      expect(decoded['username'], expected.username);
+    } else {
+      expect(decoded, isNot(contains('username')));
+    }
   }
 
   void then_authenticated_session_matches({
@@ -124,7 +135,13 @@ final class AuthApiAdapterApiTest {
     expect(_session, isNotNull);
     expect(_session!.userId, userId);
     expect(_session!.email, email);
+    expect(_session!.username, 'player_01');
     expect(_session!.accessToken, accessToken);
+  }
+
+  void then_auth_failure_is(AuthFailure expected) {
+    expect(_thrownError, expected);
+    expect(_session, isNull);
   }
 
   void then_api_exception_was_thrown({
@@ -255,10 +272,10 @@ final class LeaderboardApiAdapterApiTest {
     expect(_entries, hasLength(2));
     expect(_entries![0].rank, 1);
     expect(_entries![0].userId, 'user-top');
-    expect(_entries![0].displayName, 'user-top');
+    expect(_entries![0].username, 'neon_top');
     expect(_entries![0].score, 3200);
     expect(_entries![1].rank, 2);
-    expect(_entries![1].displayName, 'NeonAce');
+    expect(_entries![1].username, 'neon_ace');
     expect(_entries![1].score, 2800);
   }
 

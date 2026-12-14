@@ -3,7 +3,7 @@ final class LeaderboardEntry {
   const LeaderboardEntry({
     required this.rank,
     required this.userId,
-    required this.displayName,
+    required this.username,
     required this.gameId,
     required this.score,
     this.levelId,
@@ -11,7 +11,7 @@ final class LeaderboardEntry {
 
   final int rank;
   final String userId;
-  final String displayName;
+  final String username;
   final String gameId;
   final int score;
   final String? levelId;

@@ -277,7 +277,7 @@ final class _LeaderboardRowCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  entry.displayName,
+                  entry.username,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppPalette.softWhite,

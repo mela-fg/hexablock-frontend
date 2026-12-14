@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hexablock_frontend/application/models/auth_session.dart';
 import 'package:hexablock_frontend/application/models/leaderboard_entry.dart';
 import 'package:hexablock_frontend/config/providers.dart';
 import 'package:hexablock_frontend/domain/geometry/board_shape.dart';
@@ -153,18 +154,28 @@ abstract final class WidgetUiMother {
     );
   }
 
+  static const accountEmail = 'private@hexablock.test';
+  static const accountUsername = 'neon_player';
+
+  static AuthSession accountSession({required bool legacy}) => AuthSession(
+        userId: 'account-uuid',
+        email: accountEmail,
+        username: legacy ? null : accountUsername,
+        accessToken: 'test-token',
+      );
+
   static List<LeaderboardEntry> sampleLeaderboardEntries() => const [
         LeaderboardEntry(
           rank: 1,
           userId: 'u-lines-1',
-          displayName: 'SynthMaster',
+          username: 'synth_master',
           gameId: 'hexa-lines',
           score: 4200,
         ),
         LeaderboardEntry(
           rank: 1,
           userId: 'u-fit-1',
-          displayName: 'HexArchitect',
+          username: 'hex_architect',
           gameId: 'hexa-fit',
           levelId: 'fit-01',
           score: 1850,

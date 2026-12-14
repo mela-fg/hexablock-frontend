@@ -6,7 +6,7 @@ import '../ports/i_session_store.dart';
 
 /// Registers a new user account and stores the resulting authenticated session.
 final class RegisterUserUseCase
-    implements IUseCase<AuthCredentials, AuthSession> {
+    implements IUseCase<RegistrationCredentials, AuthSession> {
   RegisterUserUseCase({
     required IAuthGateway authGateway,
     required ISessionStore sessionStore,
@@ -17,9 +17,9 @@ final class RegisterUserUseCase
   final ISessionStore _sessionStore;
 
   @override
-  Future<AuthSession> execute(AuthCredentials request) async {
-    request.validateForRegistration();
-    final session = await _authGateway.register(request);
+  Future<AuthSession> execute(RegistrationCredentials request) async {
+    final normalized = request.normalizedForRegistration();
+    final session = await _authGateway.register(normalized);
     await _sessionStore.saveSession(session);
     return session;
   }
