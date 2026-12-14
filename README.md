@@ -1,9 +1,10 @@
 # HexaBlock Suite — Flutter Mobile Client
 
 [![Flutter CI](https://github.com/mela-fg/hexablock-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/mela-fg/hexablock-frontend/actions/workflows/ci.yml)
+[![Release Android APK](https://github.com/mela-fg/hexablock-frontend/actions/workflows/release-apk.yml/badge.svg)](https://github.com/mela-fg/hexablock-frontend/actions/workflows/release-apk.yml)
 ![Flutter](https://img.shields.io/badge/Flutter-3.44.x-02569B?logo=flutter)
 ![Dart](https://img.shields.io/badge/Dart-3.12+-0175C2?logo=dart)
-![Tests](https://img.shields.io/badge/Tests-140%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-158%20passing-brightgreen)
 ![License](https://img.shields.io/badge/License-Pending%20Team%20Decision-lightgrey)
 
 **Four hexagonal puzzle games powered by a single generic Clean Architecture engine.**
@@ -32,26 +33,31 @@
 - **Testing:** `flutter_test`, `mocktail`
 
 ### Current Implementation Status (2026-12-13)
-- **Implemented & Verified (`140/140` passing unit, adapter, and widget tests across 18 suites):**
+- **Implemented & Verified (`158/158` passing unit, adapter, and widget tests across 18 suites):**
   - Axial hex geometry: [hex_coord.dart](lib/domain/geometry/hex_coord.dart), [hex_geometry.dart](lib/domain/geometry/hex_geometry.dart), [hex_axis.dart](lib/domain/geometry/hex_axis.dart), [hex_direction.dart](lib/domain/geometry/hex_direction.dart), [board_shape.dart](lib/domain/geometry/board_shape.dart)
   - Generic board & cloning: [cell.dart](lib/domain/board/cell.dart), [hex_board.dart](lib/domain/board/hex_board.dart)
   - Generic engine, session, snapshots, RNG & contracts: [game_status.dart](lib/domain/engine/game_status.dart), [game_session.dart](lib/domain/engine/game_session.dart), [game_snapshot.dart](lib/domain/engine/game_snapshot.dart), [game_engine.dart](lib/domain/engine/game_engine.dart), [seeded_random.dart](lib/domain/engine/seeded_random.dart), [i_game_rules.dart](lib/domain/contracts/i_game_rules.dart), [i_game_factory.dart](lib/domain/contracts/i_game_factory.dart), [i_mergeable.dart](lib/domain/contracts/i_mergeable.dart)
   - Commands, undo policies & Observer events: [command_history.dart](lib/domain/commands/command_history.dart), [move_command.dart](lib/domain/commands/move_command.dart), [undo_policies.dart](lib/domain/commands/undo_policies.dart), [game_event_bus.dart](lib/domain/events/game_event_bus.dart)
   - Application use cases, output ports & SOLID AOP: [i_use_case.dart](lib/application/i_use_case.dart), [start_game_use_case.dart](lib/application/use_cases/start_game_use_case.dart), [apply_move_use_case.dart](lib/application/use_cases/apply_move_use_case.dart), [undo_move_use_case.dart](lib/application/use_cases/undo_move_use_case.dart), [redo_move_use_case.dart](lib/application/use_cases/redo_move_use_case.dart), [pause_game_use_case.dart](lib/application/use_cases/pause_game_use_case.dart), [resume_game_use_case.dart](lib/application/use_cases/resume_game_use_case.dart), [sync_progress_use_case.dart](lib/application/use_cases/sync_progress_use_case.dart), [tracing_use_case_decorator.dart](lib/infrastructure/aop/tracing_use_case_decorator.dart)
   - Implemented game variants (all 4): **Hexa Lines** ([lines_factory.dart](lib/domain/variants/hexa_lines/lines_factory.dart)), **Hexa Fit** ([fit_factory.dart](lib/domain/variants/hexa_fit/fit_factory.dart), 15 levels via [fit_level_catalog.dart](lib/domain/variants/hexa_fit/fit_level_catalog.dart) & [level_builder.dart](lib/domain/levels/level_builder.dart)), **Hexa Sort** ([sort_factory.dart](lib/domain/variants/hexa_sort/sort_factory.dart), 12 levels via [sort_level_catalog.dart](lib/domain/variants/hexa_sort/sort_level_catalog.dart)), and **Hexa Merge** ([merge_factory.dart](lib/domain/variants/hexa_merge/merge_factory.dart))
-  - Layer 3/4 Infrastructure & API Adapters: [http_client_driver.dart](lib/infrastructure/network/http_client_driver.dart), [api_exception.dart](lib/infrastructure/network/api_exception.dart), [session_local_adapter.dart](lib/infrastructure/storage/session_local_adapter.dart), [shared_preferences_progress_adapter.dart](lib/infrastructure/storage/shared_preferences_progress_adapter.dart), [auth_api_adapter.dart](lib/infrastructure/api/auth_api_adapter.dart), [progress_sync_api_adapter.dart](lib/infrastructure/api/progress_sync_api_adapter.dart), [leaderboard_api_adapter.dart](lib/infrastructure/api/leaderboard_api_adapter.dart), [level_api_adapter.dart](lib/infrastructure/api/level_api_adapter.dart), [audio_player_adapter.dart](lib/infrastructure/audio/audio_player_adapter.dart), [audio_players_driver.dart](lib/infrastructure/audio/audio_players_driver.dart) (paired with looping Synthwave BGM with smooth ease-in fade-in & 14 SFX `.wav` assets in `assets/audio/`), [console_logger.dart](lib/infrastructure/logging/console_logger.dart)
+  - Layer 3/4 Infrastructure & API Adapters: [http_client_driver.dart](lib/infrastructure/network/http_client_driver.dart), [api_exception.dart](lib/infrastructure/network/api_exception.dart), [session_local_adapter.dart](lib/infrastructure/storage/session_local_adapter.dart), [shared_preferences_progress_adapter.dart](lib/infrastructure/storage/shared_preferences_progress_adapter.dart), [auth_api_adapter.dart](lib/infrastructure/api/auth_api_adapter.dart), [progress_sync_api_adapter.dart](lib/infrastructure/api/progress_sync_api_adapter.dart), [leaderboard_api_adapter.dart](lib/infrastructure/api/leaderboard_api_adapter.dart), [level_api_adapter.dart](lib/infrastructure/api/level_api_adapter.dart), [audio_player_adapter.dart](lib/infrastructure/audio/audio_player_adapter.dart), [audio_players_driver.dart](lib/infrastructure/audio/audio_players_driver.dart) (looping Synthwave BGM with smooth ease-in fade-in, `AndroidAudioFocus.none` SFX mixing so effects never interrupt music, & 14 SFX `.wav` assets in `assets/audio/`), [console_logger.dart](lib/infrastructure/logging/console_logger.dart)
   - Reusable Synthwave UI, Arcade Animations, Auth & Leaderboard: [main.dart](lib/main.dart), [title_screen.dart](lib/presentation/screens/title_screen.dart), [arcade_backdrop.dart](lib/presentation/widgets/arcade_backdrop.dart), [hex_board_widget.dart](lib/presentation/widgets/hex_board_widget.dart) (faceted tiles, directional slide & merge shockwaves, clear bursts), [game_dialogs.dart](lib/presentation/widgets/game_dialogs.dart) (`ArcadeBoardFrame`, tabular `GameHudChip`, `ArcadeCalloutOverlay`), [auth_view_model.dart](lib/presentation/viewmodels/auth_view_model.dart), [game_view_model.dart](lib/presentation/viewmodels/game_view_model.dart) (with post-match sync hooks), [auth_screen.dart](lib/presentation/screens/auth_screen.dart), [leaderboard_screen.dart](lib/presentation/screens/leaderboard_screen.dart), [hexa_lines_screen.dart](lib/presentation/screens/hexa_lines_screen.dart), [hexa_fit_levels_screen.dart](lib/presentation/screens/hexa_fit_levels_screen.dart), [hexa_fit_screen.dart](lib/presentation/screens/hexa_fit_screen.dart), [hexa_sort_levels_screen.dart](lib/presentation/screens/hexa_sort_levels_screen.dart), [hexa_sort_screen.dart](lib/presentation/screens/hexa_sort_screen.dart), [hexa_merge_screen.dart](lib/presentation/screens/hexa_merge_screen.dart)
-- **Pending / Final Delivery:** Demo / Screenshots captures, Android APK release build, and team license selection.
+  - Cloud Integration & Automated Android Releases: Default live Render API URL (`https://hexablock-backend-ugom.onrender.com`) in [providers.dart](lib/config/providers.dart), custom Synthwave Android/Web launcher icons and `HexaBlock` label ([AndroidManifest.xml](android/app/src/main/AndroidManifest.xml)), plus automated APK builds & GitHub Releases via [.github/workflows/release-apk.yml](.github/workflows/release-apk.yml) ([Latest Release](https://github.com/mela-fg/hexablock-frontend/releases/latest)).
+- **Pending / Final Delivery:** Team license selection.
 
 ---
 
 ## Demo / Screenshots
 
-> Provisional launcher verified on Chrome; Android playable builds and gameplay captures will replace the placeholders below as each variant is completed.
+Download the latest Android APK directly from [GitHub Releases](https://github.com/mela-fg/hexablock-frontend/releases/latest).
+
+<p align="center">
+  <img src="docs/screenshots/title_screen.jpg" alt="HexaBlock Suite Title Screen" width="240" />
+</p>
 
 | Hexa Lines | Hexa Fit | Hexa Sort | Hexa Merge |
 |---|---|---|---|
-| *Pending playable UI* | *Pending playable UI* | *Pending playable UI* | *Pending playable UI* |
+| ![Hexa Lines](docs/screenshots/hexa_lines.jpg) | ![Hexa Fit](docs/screenshots/hexa_fit.jpg) | ![Hexa Sort](docs/screenshots/hexa_sort.jpg) | ![Hexa Merge](docs/screenshots/hexa_merge.jpg) |
 
 ---
 
@@ -72,6 +78,7 @@ HexaBlock Suite strictly follows **Clean Architecture** with an **inward-only de
 | Diagram | Source (`.mmd`) | Rendered SVG |
 |---|---|---|
 | Clean Architecture Layers | [07_clean_capas.mmd](docs/uml/07_clean_capas.mmd) | [07_clean_capas.svg](docs/uml/rendered/07_clean_capas.svg) |
+| Unified Domain (Core + Variants + Events/Commands) | [00_dominio_unificado.mmd](docs/uml/00_dominio_unificado.mmd) | [00_dominio_unificado.svg](docs/uml/rendered/00_dominio_unificado.svg) |
 | Domain Core (Geometry, Board, Engine) | [01_dominio_nucleo.mmd](docs/uml/01_dominio_nucleo.mmd) | [01_dominio_nucleo.svg](docs/uml/rendered/01_dominio_nucleo.svg) |
 | Variants, Bounded Generics, Strategy & Factory | [02_dominio_variantes.mmd](docs/uml/02_dominio_variantes.mmd) | [02_dominio_variantes.svg](docs/uml/rendered/02_dominio_variantes.svg) |
 | Events, Snapshots & Command History | [03_dominio_eventos.mmd](docs/uml/03_dominio_eventos.mmd) | [03_dominio_eventos.svg](docs/uml/rendered/03_dominio_eventos.svg) |
@@ -190,21 +197,26 @@ Because `ApplyMoveUseCase`, `UndoMoveUseCase`, and `StartGameUseCase` are generi
 - Android Studio / Android SDK (or Chrome for rapid UI preview)
 
 ### Installation & Local Run
-This repository keeps platform build folders (`android/`, `ios/`, `web/`) out of the starter template until generated locally:
+Both `android/` and `web/` platform targets are tracked in the repository. By default, the client connects to the live Render backend (`https://hexablock-backend-ugom.onrender.com`), and you can override it with `--dart-define=HEXABLOCK_API_BASE_URL=...`:
 
 ```bash
-# Generate platform folders if not present (do NOT overwrite lib/main.dart or pubspec.yaml)
-flutter create --project-name hexablock_frontend .
-
 # Fetch dependencies
 flutter pub get
 
 # Static analysis
 flutter analyze
 
-# Run on Chrome (provisional preview) or Android device/emulator
+# Run on Chrome or connected Android device (uses live Render backend by default)
 flutter run -d chrome
+
+# Or point to a local backend instance
+flutter run -d chrome --dart-define=HEXABLOCK_API_BASE_URL=http://localhost:3000
+
+# Build a release Android APK locally (or download prebuilt APKs from GitHub Releases)
+flutter build apk --release
 ```
+
+Prebuilt signed-debug release APKs (`HexaBlock-v<version>.apk`) are automatically published on every merge to `main` and `v*` tag via [.github/workflows/release-apk.yml](.github/workflows/release-apk.yml) at [GitHub Releases](https://github.com/mela-fg/hexablock-frontend/releases/latest).
 
 ---
 
@@ -232,7 +244,7 @@ All tests follow **Given-When-Then**, the `[SUT]ApiTest` + **Object Mother** pat
 flutter test
 ```
 
-- Verified test suites (`140` passing tests across 18 suites):
+- Verified test suites (`158` passing tests across 18 suites):
   - Geometry & board: [hex_geometry_test.dart](test/domain/hex_geometry_test.dart), [hex_board_test.dart](test/domain/hex_board_test.dart)
   - Generic engine, snapshots, sessions & commands: [game_session_test.dart](test/domain/engine/game_session_test.dart), [game_snapshot_test.dart](test/domain/engine/game_snapshot_test.dart), [move_result_test.dart](test/domain/engine/move_result_test.dart), [game_engine_test.dart](test/domain/engine/game_engine_test.dart), [command_history_test.dart](test/domain/commands/command_history_test.dart)
   - Application use cases & AOP: [use_cases_and_aop_test.dart](test/application/use_cases_and_aop_test.dart), [use_cases_gwt_test.dart](test/application/use_cases_gwt_test.dart), [remote_use_cases_test.dart](test/application/remote_use_cases_test.dart)
