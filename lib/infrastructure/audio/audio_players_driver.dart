@@ -21,10 +21,42 @@ final class AudioPlayersDriver implements IAudioDriver {
         _sfxPool = [
           for (var i = 0; i < sfxPoolSize; i++)
             AudioPlayer(playerId: 'hexablock_sfx_$i'),
-        ];
+        ],
+        _sfxContextConfigured = List<bool>.filled(sfxPoolSize, false);
+
+  /// Dedicated music context so looping BGM holds game music focus on Android
+  /// and mixes cleanly on iOS.
+  static final AudioContext bgmAudioContext = AudioContext(
+    android: AudioContextAndroid(
+      isSpeakerphoneOn: false,
+      stayAwake: false,
+      contentType: AndroidContentType.music,
+      usageType: AndroidUsageType.game,
+      audioFocus: AndroidAudioFocus.gain,
+    ),
+    iOS: AudioContextIOS(
+      category: AVAudioSessionCategory.ambient,
+    ),
+  );
+
+  /// Transient SFX context with `AndroidAudioFocus.none` so sound effects mix
+  /// over the looping BGM instead of stealing focus and pausing/stopping music.
+  static final AudioContext sfxAudioContext = AudioContext(
+    android: AudioContextAndroid(
+      isSpeakerphoneOn: false,
+      stayAwake: false,
+      contentType: AndroidContentType.sonification,
+      usageType: AndroidUsageType.game,
+      audioFocus: AndroidAudioFocus.none,
+    ),
+    iOS: AudioContextIOS(
+      category: AVAudioSessionCategory.ambient,
+    ),
+  );
 
   final AudioPlayer _bgmPlayer;
   final List<AudioPlayer> _sfxPool;
+  final List<bool> _sfxContextConfigured;
   int _nextSfxIndex = 0;
   bool _bgmLoopConfigured = false;
   bool _disposed = false;
@@ -34,9 +66,14 @@ final class AudioPlayersDriver implements IAudioDriver {
     if (_disposed || _sfxPool.isEmpty) {
       return;
     }
-    final player = _sfxPool[_nextSfxIndex];
+    final sfxIndex = _nextSfxIndex;
+    final player = _sfxPool[sfxIndex];
     _nextSfxIndex = (_nextSfxIndex + 1) % _sfxPool.length;
     try {
+      if (!_sfxContextConfigured[sfxIndex]) {
+        await player.setAudioContext(sfxAudioContext);
+        _sfxContextConfigured[sfxIndex] = true;
+      }
       await player.stop();
       await player.setReleaseMode(ReleaseMode.stop);
       await player.setVolume(volume.clamp(0.0, 1.0));
@@ -55,6 +92,7 @@ final class AudioPlayersDriver implements IAudioDriver {
     }
     try {
       if (!_bgmLoopConfigured) {
+        await _bgmPlayer.setAudioContext(bgmAudioContext);
         await _bgmPlayer.setReleaseMode(ReleaseMode.loop);
         _bgmLoopConfigured = true;
       }

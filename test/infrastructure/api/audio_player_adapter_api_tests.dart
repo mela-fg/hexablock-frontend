@@ -1,7 +1,9 @@
 // ignore_for_file: non_constant_identifier_names
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_frontend/infrastructure/audio/audio_player_adapter.dart';
+import 'package:hexablock_frontend/infrastructure/audio/audio_players_driver.dart';
 
 import '../mothers/audio_mother.dart';
 
@@ -113,5 +115,24 @@ final class AudioPlayerAdapterApiTest {
     expect(_driver.stopCount, 1);
     expect(_driver.disposeCount, 1);
     expect(_adapter.isMusicPlaying, isFalse);
+  }
+
+  void then_android_audio_contexts_avoid_sfx_focus_stealing() {
+    expect(
+      AudioPlayersDriver.bgmAudioContext.android.audioFocus,
+      AndroidAudioFocus.gain,
+    );
+    expect(
+      AudioPlayersDriver.bgmAudioContext.android.usageType,
+      AndroidUsageType.game,
+    );
+    expect(
+      AudioPlayersDriver.sfxAudioContext.android.audioFocus,
+      AndroidAudioFocus.none,
+    );
+    expect(
+      AudioPlayersDriver.sfxAudioContext.android.usageType,
+      AndroidUsageType.game,
+    );
   }
 }

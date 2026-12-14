@@ -127,5 +127,19 @@ void main() {
         await api.when_stopping_and_disposing();
       },
     );
+
+    test(
+      'should_not_steal_android_audio_focus_when_configuring_sfx_and_bgm_contexts',
+      () {
+        // Given
+        final api = AudioPlayerAdapterApiTest();
+
+        // When
+        api.given_audio_adapter();
+
+        // Then
+        api.then_android_audio_contexts_avoid_sfx_focus_stealing();
+      },
+    );
   });
 }
